@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.24-pg-compact-v3)</title>
+  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.24-pg-compact-v4)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -11,7 +11,7 @@
   <script src="https://unpkg.com/html5-qrcode"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root { --nav-h: 64px; }
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; }
@@ -49,7 +49,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white">NTH - ĐỐI CHIẾU THIẾT KẾ, QUÉT PASS & BÁO CÁO QC</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.24-pg-compact-v3</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.24-pg-compact-v4</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -66,7 +66,6 @@
   <main class="max-w-[1760px] mx-auto px-3 sm:px-4 py-3">
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 items-start">
       <aside class="lg:col-span-1 space-y-2.5 lg:sticky lg:top-[70px] lg:max-h-[calc(100vh-82px)] lg:overflow-y-auto pr-0.5">
-        <!-- Khu chọn chức năng nổi bật, khác biệt, tự ẩn khi không dùng -->
         <div id="navDrawerWrap" class="nav-drawer-wrap relative rounded-xl border-2 border-sky-500/40 bg-slate-900 shadow-md">
           <button type="button" onclick="toggleNavDrawer()" class="nav-drawer-btn w-full px-3 py-2.5 flex items-center justify-between gap-2 text-xs font-extrabold tracking-wide rounded-xl cursor-pointer">
             <span class="flex items-center gap-2 min-w-0">
@@ -147,10 +146,10 @@
       <section class="lg:col-span-4 space-y-4">
         <div id="panel_scan">
           <div id="designMainCard" class="bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200 shadow-xs space-y-2 min-h-[90vh] flex flex-col transition-colors">
-            <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
-              <div id="orderHeaderBox" data-code="" data-missing="0" class="flex items-center gap-1.5 flex-wrap min-w-0 text-xs">
-                <span class="font-bold text-slate-500">📐 Bản vẽ thiết kế chuẩn (TRA_CUU)</span>
-                <span id="scanOrderBadge" class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[11px] font-mono font-bold">Chưa chọn đơn</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+              <div id="orderHeaderBox" data-code="" data-missing="0" class="flex items-center gap-2 flex-wrap min-w-0">
+                <span class="font-mono font-black text-base sm:text-lg tracking-tight text-slate-950 bg-amber-300 px-2.5 py-0.5 rounded-lg border border-amber-400">Chưa chọn đơn</span>
+                <span class="text-xs font-semibold text-slate-500">Bản vẽ thiết kế chuẩn (TRA_CUU)</span>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap shrink-0">
                 <span id="folderCountBadge" class="hidden px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">📁 0 file</span>
@@ -431,8 +430,8 @@ window.onerror = function(msg, src, line) {
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbyR2mc5lBYYQJPRntXXOiNLpQ63cf8WeE2VGpg2957vLSjwZTjlAZD0NSzh6NxJ5M2v/exec';
 const PG_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbwAJ1tBcHpvCoLpX1xcrKlJa1TnQ1IJ5dORwLjPL0e2TVDjuwfAow5ysPaNErYWray0/exec';
-const CACHE_KEY = 'NTH_QC_V424_PG_COMPACT_V3_CACHE';
-const PG_PRELOAD_KEY = 'nth_qc_pg_preload_v424c3';
+const CACHE_KEY = 'NTH_QC_V424_PG_COMPACT_V4_CACHE';
+const PG_PRELOAD_KEY = 'nth_qc_pg_preload_v424c4';
 const AUTO_REFRESH_MS = 4 * 60 * 1000;
 
 let RECORDS = [], PASS_LOGS = [], ACTIVE_ORDERS = [], STAFF_ACCOUNTS = [], LISTS = {}, LAST_FILTERED = [];
@@ -621,7 +620,7 @@ function fetchDesignFromProgress_(code, seq) {
     }
     const hdr = document.getElementById('orderHeaderBox');
     if (hdr && hdr.dataset.code === code && hdr.dataset.missing === '1') {
-      hdr.innerHTML = `<span class="font-mono font-bold text-slate-900">#${esc(code)}</span><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">TRA_CUU</span><span class="text-[11px] text-slate-500 truncate" title="${escAttr(entry.sku || '')}">SKU: ${esc(entry.sku || '—')}</span>`;
+      hdr.innerHTML = `<span class="font-mono font-black text-lg sm:text-xl tracking-tight text-slate-950 bg-amber-300 px-2.5 py-0.5 rounded-lg border border-amber-400 shrink-0">#${esc(code)}</span><span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-bold shrink-0">TRA_CUU</span><span class="text-xs font-medium text-slate-600 truncate" title="${escAttr(entry.sku || '')}">SKU: <b>${esc(entry.sku || '—')}</b></span>`;
     }
     applyProgressDesignToUI_(code, entry, seq);
     document.getElementById('scanAlert').classList.add('hidden');
@@ -708,8 +707,8 @@ function renderOrderTextInstant_(code, ord, pgEntry) {
 
   const hdr = document.getElementById('orderHeaderBox');
   hdr.dataset.code = code; hdr.dataset.missing = srcOrd._missing ? '1' : '0';
-  const metaTitle = `SKU: ${sku} • SL: ${fmt(qty)} • Nhóm: ${sheet} • DS: ${dsTag}`;
-  hdr.innerHTML = `<span class="font-mono font-bold text-slate-900">#${esc(code)}</span><span class="text-slate-400">•</span><span class="font-semibold text-slate-700">${esc(cust)}</span><span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">${esc(statusText)}</span><span class="text-[11px] text-slate-500 truncate max-w-[420px]" title="${escAttr(metaTitle)}">${esc(metaTitle)}</span>`;
+  const metaFull = `SKU: ${sku} • SL: ${fmt(qty)} • Nhóm: ${sheet} • DS: ${dsTag}`;
+  hdr.innerHTML = `<span class="font-mono font-black text-lg sm:text-xl tracking-tight text-slate-950 bg-amber-300 px-2.5 py-0.5 rounded-lg border border-amber-400 shrink-0">#${esc(code)}</span><span class="font-extrabold text-sm sm:text-base text-slate-800 shrink-0">${esc(cust)}</span><span class="px-2 py-0.5 rounded-md bg-sky-600 text-white text-xs font-bold shrink-0">${esc(statusText)}</span><span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 text-xs font-extrabold shrink-0">SL: ${fmt(qty)}</span><span class="text-xs font-medium text-slate-600 truncate max-w-[360px]" title="${escAttr(metaFull)}">SKU: <b>${esc(sku)}</b> • ${esc(sheet)}</span>`;
 
   document.getElementById('orderStagesBox').innerHTML = buildStageStatuses_(CURRENT_SCAN_ORD, code).join('');
 
