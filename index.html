@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Điều Khiển, Quét Pass & Báo Cáo QC (v4.14)</title>
+  <title>NTH - Điều Khiển, Đối Chiếu Thiết Kế & Quét Pass QC (v4.15)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
@@ -11,50 +11,109 @@
   <style>body{font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums}</style>
 </head>
 <body class="bg-slate-50 text-slate-800 text-sm">
-<header class="sticky top-0 z-30 bg-slate-900 text-white shadow-sm">
+<header id="topNavbar" class="sticky top-0 z-30 bg-slate-900 text-white shadow-sm">
   <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap justify-between items-center gap-2">
-    <div><h1 class="font-bold text-sm sm:text-base">🛡️ NTH - QUÉT PASS & BÁO CÁO QC <span class="px-1.5 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300">v4.14</span></h1><p id="scopeHint" class="text-[11px] text-slate-300">Đang nạp dữ liệu...</p></div>
+    <div>
+      <h1 class="font-bold text-sm sm:text-base">🛡️ NTH - ĐỐI CHIẾU THIẾT KẾ, QUÉT PASS & BÁO CÁO QC <span class="px-1.5 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300">v4.15</span></h1>
+      <p id="scopeHint" class="text-[11px] text-slate-300">Đang khởi tạo dữ liệu nhanh...</p>
+    </div>
     <div class="flex flex-wrap items-center gap-2">
+      <span id="syncTime" class="text-[11px] bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg">⏳ Đang tải 7 ngày...</span>
       <button onclick="openLoginModal()" id="authBtn" class="text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg cursor-pointer">🔐 Đăng nhập QC</button>
       <button onclick="openEditModal(null)" class="text-xs bg-rose-600 hover:bg-rose-500 text-white font-semibold px-3 py-1.5 rounded-lg cursor-pointer">+ Báo lỗi QC</button>
-      <button onclick="loadData(true)" class="text-xs bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3 py-1.5 rounded-lg cursor-pointer">↻ Làm mới</button>
+      <button onclick="startProgressiveLoad(true)" class="text-xs bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3 py-1.5 rounded-lg cursor-pointer">↻ Làm mới</button>
     </div>
   </div>
   <div class="max-w-7xl mx-auto px-4 pb-2 flex gap-1.5 overflow-x-auto">
-    <button onclick="setMainTab('scan')" data-tab="scan" class="mtab px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white cursor-pointer">📷 Quét Pass QC</button>
-    <button onclick="setMainTab('exec')" data-tab="exec" class="mtab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">📊 Điều hành</button>
-    <button onclick="setMainTab('deep')" data-tab="deep" class="mtab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">🔬 Chuyên sâu</button>
-    <button onclick="setMainTab('custgroup')" data-tab="custgroup" class="mtab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">👥 Nhóm khách</button>
-    <button onclick="setMainTab('dept')" data-tab="dept" class="mtab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">🏢 Phòng ban</button>
-    <button onclick="setMainTab('staff')" data-tab="staff" class="mtab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">🧑‍🔧 Nhân sự</button>
-    <button onclick="setMainTab('awards')" data-tab="awards" class="mtab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">🏆 Vinh danh</button>
-    <button onclick="setMainTab('cases')" data-tab="cases" class="mtab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">📋 Sổ QC & Xử lý</button>
+    <button onclick="setMainTab('scan')" data-tab="scan" class="mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white cursor-pointer">📷 Quét & Đối chiếu QC</button>
+    <button onclick="setMainTab('exec')" data-tab="exec" class="mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">📊 Báo cáo điều hành</button>
+    <button onclick="setMainTab('deep')" data-tab="deep" class="mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">🔬 Chuyên sâu & NVL</button>
+    <button onclick="setMainTab('custgroup')" data-tab="custgroup" class="mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">👥 Nhóm khách</button>
+    <button onclick="setMainTab('dept')" data-tab="dept" class="mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">🏢 Phòng ban</button>
+    <button onclick="setMainTab('staff')" data-tab="staff" class="mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">🧑‍🔧 Nhân sự</button>
+    <button onclick="setMainTab('awards')" data-tab="awards" class="mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">🏆 Vinh danh</button>
+    <button onclick="setMainTab('cases')" data-tab="cases" class="mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer">📋 Sổ QC & Xử lý</button>
   </div>
 </header>
+
 <main class="max-w-7xl mx-auto px-4 py-4 space-y-4">
-  <section id="panel_scan" class="tab-panel space-y-4">
+  <!-- TAB 0: QUÉT MÃ, HIỆN BẢN VẼ THIẾT KẾ & ĐỐI CHIẾU PASS QC -->
+  <section id="panel_scan" class="space-y-4">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-5 bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3">
-        <div class="flex justify-between items-center"><h2 class="font-bold text-slate-800 text-xs uppercase">📷 Quét mã đơn hàng (Pass QC)</h2><span class="text-[11px] text-emerald-700 font-semibold">⚡ Cảnh báo trùng 0s</span></div>
-        <div id="reader" class="w-full rounded-lg overflow-hidden bg-slate-100 min-h-[180px]"></div>
-        <div class="flex gap-2"><button onclick="startScanner()" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold cursor-pointer">🎥 Bật Camera</button><button onclick="stopScanner()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs cursor-pointer">⏹ Dừng</button></div>
-        <form onsubmit="event.preventDefault();handleScanCode(document.getElementById('scanInput').value)" class="flex gap-2">
-          <input id="scanInput" type="text" placeholder="Bắn máy quét hoặc nhập mã Order rồi Enter..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono" autofocus>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer">Kiểm tra</button>
-        </form>
-        <div id="scanAlert" class="hidden p-3 rounded-lg border text-xs"></div>
+      <!-- Cột trái: Quét mã + Tiến độ đơn -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3">
+          <div class="flex justify-between items-center"><h2 class="font-bold text-slate-800 text-xs uppercase">📷 Quét mã đơn hàng (Đối chiếu trước khi Pass)</h2><span class="text-[11px] text-emerald-700 font-semibold">⚡ Cảnh báo trùng 0s</span></div>
+          <div id="reader" class="w-full rounded-lg overflow-hidden bg-slate-100 min-h-[160px]"></div>
+          <div class="flex gap-2">
+            <button onclick="startScanner()" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold cursor-pointer">🎥 Bật Camera</button>
+            <button onclick="stopScanner()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs cursor-pointer">⏹ Dừng</button>
+          </div>
+          <form onsubmit="event.preventDefault();handleScanCode(document.getElementById('scanInput').value)" class="flex gap-2">
+            <input id="scanInput" type="text" placeholder="Bắn mã vạch / QR hoặc nhập mã Order..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono" autofocus>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-sky-600 text-white text-xs font-bold cursor-pointer">Tra cứu</button>
+          </form>
+          <div id="scanAlert" class="hidden p-3 rounded-lg border text-xs font-semibold"></div>
+        </div>
+        <!-- Nhật ký quét gần đây -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-2">
+          <div class="flex justify-between items-center"><h3 class="font-bold text-slate-700 text-xs uppercase">🕒 Nhật ký Pass (LOG_CONG_DOAN)</h3><span id="passRateBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Pass: 100%</span></div>
+          <div class="overflow-x-auto max-h-60">
+            <table class="w-full text-xs text-left whitespace-nowrap">
+              <thead class="bg-slate-800 text-white text-[11px]"><tr><th class="px-2.5 py-1.5">Thời gian</th><th class="px-2.5 py-1.5">Mã đơn</th><th class="px-2.5 py-1.5">Công đoạn</th><th class="px-2.5 py-1.5">Nhân sự</th></tr></thead>
+              <tbody id="passLogRows" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
+
+      <!-- Cột phải: BẢN VẼ THIẾT KẾ + TIẾN ĐỘ ĐƠN + NÚT ĐỐI CHIẾU OK / BÁO LỖI -->
       <div class="lg:col-span-7 bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3">
-        <div class="flex justify-between items-center"><h2 class="font-bold text-slate-800 text-xs uppercase">🕒 Nhật ký QC Kiểm tra (LOG_CONG_DOAN)</h2><span id="passRateBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Tỷ lệ Pass: 100%</span></div>
-        <div id="scanOrderCard" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-2"></div>
-        <div class="overflow-x-auto max-h-80"><table class="w-full text-xs text-left whitespace-nowrap"><thead class="bg-slate-800 text-white uppercase text-[11px]"><tr><th class="px-3 py-2">Mã Log</th><th class="px-3 py-2">Thời gian</th><th class="px-3 py-2">Mã đơn</th><th class="px-3 py-2">Khách</th><th class="px-3 py-2 text-right">SL</th><th class="px-3 py-2">Nhân sự QC</th><th class="px-3 py-2">Trạng thái</th><th class="px-3 py-2">Nguồn</th></tr></thead><tbody id="passLogRows" class="divide-y divide-slate-100"></tbody></table></div>
+        <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+          <h2 class="font-bold text-slate-800 text-xs uppercase">🖼️ Bản vẽ thiết kế & Tiến độ đơn hàng</h2>
+          <span id="scanOrderBadge" class="text-xs font-mono font-bold text-sky-700">Chưa chọn đơn</span>
+        </div>
+        <div id="scanOrderEmpty" class="py-16 text-center text-slate-400 text-xs">⚡ Bắn mã vạch / QR hoặc nhập mã Order để mở Bản vẽ thiết kế & Đối chiếu QC.</div>
+        <div id="scanOrderDetail" class="hidden space-y-3">
+          <div id="orderHeaderBox" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap justify-between items-center gap-2"></div>
+          <div id="orderErrWarning" class="hidden p-3 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-xs font-semibold"></div>
+          <!-- Tiến độ 6 công đoạn -->
+          <div>
+            <div class="text-[11px] font-bold text-slate-500 uppercase mb-1.5">📍 Tiến độ công đoạn sản xuất</div>
+            <div id="orderStagesBox" class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 text-[11px]"></div>
+          </div>
+          <!-- Khung xem Bản vẽ & Ảnh mẫu -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50">
+              <div class="flex justify-between items-center text-xs font-bold text-slate-700"><span>🎨 Ảnh mẫu / Link DS</span><span id="linkImgBtn"></span></div>
+              <div id="previewImgBox" class="h-56 bg-white rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden text-xs text-slate-400">Không có ảnh</div>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50">
+              <div class="flex justify-between items-center text-xs font-bold text-slate-700"><span>📐 Bản vẽ NTH (File SX)</span><span id="linkFileBtn"></span></div>
+              <div id="previewFileBox" class="h-56 bg-white rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden text-xs text-slate-400">Không có file</div>
+            </div>
+          </div>
+          <!-- Nút quyết định sau khi đối chiếu -->
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
+            <button id="btnConfirmPass" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm cursor-pointer">✅ Đối chiếu OK ➔ Xác nhận PASS QC</button>
+            <button id="btnReportFail" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-sm cursor-pointer">⚠️ Không đạt ➔ Báo lỗi QC</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
+
+  <!-- KHU VỰC BÁO CÁO & SỔ QC (7 PHÂN MỤC) -->
   <section id="panel_report" class="hidden space-y-4">
+    <div class="sticky top-[92px] z-20 bg-[#1E3A5F]/95 backdrop-blur text-white px-4 py-2.5 rounded-xl shadow flex flex-wrap items-center justify-between gap-2">
+      <span id="sectionTitleBadge" class="text-xs font-bold uppercase">📊 Báo cáo điều hành QC</span>
+      <span id="stickyPeriodBadge" class="px-2.5 py-0.5 text-[11px] font-semibold rounded bg-white/15 text-sky-100">Kỳ: 7 ngày</span>
+    </div>
     <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap gap-2 items-center justify-between">
       <div class="flex flex-wrap gap-1" id="quickButtons">
         <button data-range="today" class="qbtn px-2.5 py-1 rounded text-xs bg-slate-100 cursor-pointer">Hôm nay</button>
+        <button data-range="yesterday" class="qbtn px-2.5 py-1 rounded text-xs bg-slate-100 cursor-pointer">Hôm qua</button>
+        <button data-range="3d" class="qbtn px-2.5 py-1 rounded text-xs bg-slate-100 cursor-pointer">3 ngày</button>
         <button data-range="7d" class="qbtn px-2.5 py-1 rounded text-xs bg-[#1E3A5F] text-white font-semibold cursor-pointer">7 ngày</button>
         <button data-range="30d" class="qbtn px-2.5 py-1 rounded text-xs bg-slate-100 cursor-pointer">30 ngày</button>
         <button data-range="all" class="qbtn px-2.5 py-1 rounded text-xs bg-slate-100 cursor-pointer">Tất cả</button>
@@ -63,39 +122,253 @@
         <input id="fromDate" type="date" class="border rounded px-2 py-1"><input id="toDate" type="date" class="border rounded px-2 py-1">
         <select id="fDept" class="border rounded px-2 py-1"><option value="">Bộ phận: Tất cả</option></select>
         <select id="fCust" class="border rounded px-2 py-1"><option value="">Khách: Tất cả</option></select>
-        <input id="fSearch" type="text" placeholder="Tìm nhanh..." class="border rounded px-2 py-1">
+        <input id="fSearch" type="text" placeholder="Tìm mã QC, đơn, nhân sự..." class="border rounded px-2 py-1">
       </div>
     </div>
     <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
-    <div id="reportBody" class="bg-white p-4 rounded-xl border border-slate-200 overflow-x-auto"></div>
+    <div id="reportBody" class="space-y-4"></div>
   </section>
 </main>
-<div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 items-center justify-center p-4"><form onsubmit="submitLogin(event)" class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-xl"><h3 class="font-bold text-sm">🔐 Đăng nhập nhân sự (DM_NHAN_SU)</h3><select id="lStaff" required class="w-full border rounded-lg px-3 py-2 text-xs"></select><input id="lPass" type="password" required placeholder="Mật khẩu trong DM_NHAN_SU" class="w-full border rounded-lg px-3 py-2 text-xs"><div id="lErr" class="text-xs text-rose-600 hidden"></div><div class="flex justify-end gap-2"><button type="button" onclick="closeLoginModal()" class="px-3 py-1.5 rounded-lg border text-xs">Hủy</button><button type="submit" class="px-4 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">Đăng nhập</button></div></form></div>
-<div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 items-center justify-center p-4"><form onsubmit="submitQcForm(event)" class="bg-white w-full max-w-xl rounded-2xl p-5 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto text-xs"><div class="flex justify-between items-center"><h3 id="editTitle" class="font-bold text-sm">✏️ Ghi nhận / Xử lý lỗi QC</h3><button type="button" onclick="closeEditModal()" class="px-2 py-1 border rounded">✕</button></div><input type="hidden" id="eQcId"><div class="grid grid-cols-2 gap-2"><select id="eCust" required class="border rounded px-2 py-1.5"></select><input id="eOrder" required placeholder="Mã đơn hàng" class="border rounded px-2 py-1.5"></div><div class="grid grid-cols-3 gap-2"><input id="eQty" type="number" min="1" value="1" class="border rounded px-2 py-1.5"><select id="eStage" required class="border rounded px-2 py-1.5"></select><select id="eDept" required class="border rounded px-2 py-1.5"></select></div><div class="grid grid-cols-2 gap-2"><select id="eErrGroup" required class="border rounded px-2 py-1.5"></select><select id="eStatus" required class="border rounded px-2 py-1.5"></select></div><textarea id="eDetail" rows="2" placeholder="Mô tả chi tiết..." class="w-full border rounded px-2 py-1.5"></textarea><div class="flex justify-end gap-2"><button type="button" onclick="closeEditModal()" class="px-3 py-1.5 border rounded">Hủy</button><button id="eSubmitBtn" type="submit" class="px-4 py-1.5 bg-sky-600 text-white font-bold rounded">💾 Lưu lên Sheets</button></div></form></div>
+
+<!-- Modal Đăng nhập (giống nthscan) -->
+<div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 items-center justify-center p-4">
+  <form onsubmit="submitLogin(event)" class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-xl">
+    <h3 class="font-bold text-sm">🔐 Xác thực nhân sự (DM_NHAN_SU)</h3>
+    <div><label class="block text-xs font-semibold mb-1">1. Nhân sự</label><select id="lStaff" required class="w-full border rounded-lg px-3 py-2 text-xs"></select></div>
+    <div><label class="block text-xs font-semibold mb-1">2. Mật khẩu</label><input id="lPass" type="password" required class="w-full border rounded-lg px-3 py-2 text-xs"></div>
+    <div><label class="block text-xs font-semibold mb-1">3. Công đoạn</label>
+      <select id="lStage" class="w-full border rounded-lg px-3 py-2 text-xs">
+        <option value="QC Kiểm tra">🔎 QC Kiểm tra</option><option value="Thiết kế">🎨 Thiết kế</option>
+        <option value="In UV">🖨️ In UV</option><option value="Cắt Laser / CNC">✂️ Cắt Laser / CNC</option>
+        <option value="Gia công / Lắp ráp">🛠️ Gia công / Lắp ráp</option><option value="Đóng gói / Xuất kho">📦 Đóng gói / Xuất kho</option>
+      </select>
+    </div>
+    <div id="lErr" class="text-xs text-rose-600 hidden"></div>
+    <div class="flex justify-end gap-2"><button type="button" onclick="closeLoginModal()" class="px-3 py-1.5 rounded-lg border text-xs">Hủy</button><button type="submit" class="px-4 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">Đăng nhập</button></div>
+  </form>
+</div>
+
+<!-- Modal Báo lỗi / Xử lý QC -->
+<div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 items-center justify-center p-4">
+  <form onsubmit="submitQcForm(event)" class="bg-white w-full max-w-xl rounded-2xl p-5 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto text-xs">
+    <div class="flex justify-between items-center"><h3 id="editTitle" class="font-bold text-sm">✏️ Báo lỗi / Xử lý QC</h3><button type="button" onclick="closeEditModal()" class="px-2 py-1 border rounded">✕</button></div>
+    <input type="hidden" id="eQcId">
+    <div class="grid grid-cols-2 gap-2"><select id="eCust" required class="border rounded px-2 py-1.5"></select><input id="eOrder" required placeholder="Mã đơn hàng" class="border rounded px-2 py-1.5"></div>
+    <div class="grid grid-cols-3 gap-2"><input id="eQty" type="number" min="1" value="1" class="border rounded px-2 py-1.5"><select id="eStage" required class="border rounded px-2 py-1.5"></select><select id="eDept" required class="border rounded px-2 py-1.5"></select></div>
+    <div class="grid grid-cols-2 gap-2"><select id="eErrGroup" required class="border rounded px-2 py-1.5"></select><select id="eStatus" required class="border rounded px-2 py-1.5"></select></div>
+    <textarea id="eDetail" rows="2" placeholder="Mô tả chi tiết lỗi / hướng xử lý..." class="w-full border rounded px-2 py-1.5"></textarea>
+    <div class="flex justify-end gap-2"><button type="button" onclick="closeEditModal()" class="px-3 py-1.5 border rounded">Hủy</button><button id="eSubmitBtn" type="submit" class="px-4 py-1.5 bg-sky-600 text-white font-bold rounded">💾 Lưu lên Sheets</button></div>
+  </form>
+</div>
+
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbyR2mc5lBYYQJPRntXXOiNLpQ63cf8WeE2VGpg2957vLSjwZTjlAZD0NSzh6NxJ5M2v/exec';
-let DATA={master_qc:[],pass_logs:[],orders_lookup:[],staff_accounts:[],master_lists:{}}, AUTH=JSON.parse(localStorage.getItem('NTH_QC_AUTH')||'null'), TAB='scan', QR=null, LAST_SCAN_MAP=new Map();
+const CACHE_KEY='NTH_QC_V415_CACHE';
+let RECORDS=[], PASS_LOGS=[], ACTIVE_ORDERS=[], STAFF_ACCOUNTS=[], LISTS={}, LAST_FILTERED=[];
+let AUTH=JSON.parse(localStorage.getItem('NTH_QC_AUTH')||'null'), TAB='scan', currentRange='7d', QR=null, LAST_SCAN=new Map(), CHARTS={};
+
 const fmt=n=>(Number(n)||0).toLocaleString('vi-VN'), esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const isDone=r=>/Đã khắc phục|Đã nghiệm thu|Đóng|Hủy/i.test(r['Trạng thái xử lý']||'');
-function updateAuthUI(){ const b=document.getElementById('authBtn'); if(AUTH){b.textContent='👤 '+AUTH.staff+' (Thoát)';b.onclick=()=>{AUTH=null;localStorage.removeItem('NTH_QC_AUTH');updateAuthUI();};}else{b.textContent='🔐 Đăng nhập QC';b.onclick=openLoginModal;} }
-function openLoginModal(){ document.getElementById('lStaff').innerHTML=(DATA.staff_accounts||[]).map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join(''); document.getElementById('loginModal').classList.replace('hidden','flex'); }
+const escAttr=s=>String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+const fmtVi=iso=>(iso&&iso.length>=10)?`${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}`:'';
+const getDay=off=>{const d=new Date();d.setDate(d.getDate()+off);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const isDone=r=>/Đã khắc phục|Đã nghiệm thu|Đóng|Hủy/i.test(r.status||'');
+const isL34=r=>/L3|L4/i.test(r.rca||'');
+const isLeak=r=>(r.leak||'').toUpperCase().includes('KHÁCH');
+
+function unpackPayload(raw){
+  if(!raw||!raw.dict) return [];
+  const d=raw.dict;
+  return (raw.qc_rows||[]).map(r=>({
+    id:r[0], _date:r[1], ngay:r[2], cust:d.cust[r[3]]||'', grp:d.grp[r[4]]||'', order:r[5]||'', qty:r[6]||0,
+    stage:d.stg[r[7]]||'', dept:d.dpt[r[8]]||'', staff:d.stf[r[9]]||'', err:d.err[r[10]]||'',
+    detail:r[11]||'', rca:d.rca[r[12]]||'', status:d.sts[r[13]]||'', nvl:d.nvl[r[14]]||'', leak:d.leak[r[15]]||'', reporter:r[16]||''
+  }));
+}
+
+function applyPayload(raw, label){
+  RECORDS=unpackPayload(raw); PASS_LOGS=raw.pass_logs||[]; ACTIVE_ORDERS=raw.active_orders||[];
+  STAFF_ACCOUNTS=raw.staff_accounts||[]; LISTS=raw.master_lists||{};
+  document.getElementById('syncTime').textContent=`${label} ${new Date(raw.updated_at||Date.now()).toLocaleTimeString('vi-VN')}`;
+  document.getElementById('scopeHint').textContent=`${fmt(RECORDS.length)} vụ QC • ${fmt(PASS_LOGS.length)} lượt Pass (LOG_CONG_DOAN)`;
+  const tp=PASS_LOGS.length, te=RECORDS.length;
+  document.getElementById('passRateBadge').textContent=`Tỷ lệ Pass: ${tp+te?((tp/(tp+te))*100).toFixed(1):'100.0'}%`;
+  fillDrops(); renderPassLogs();
+  if(TAB==='scan') return;
+  applyQuickRange(currentRange);
+}
+
+async function startProgressiveLoad(force=false){
+  if(!force){ try{const c=localStorage.getItem(CACHE_KEY); if(c) applyPayload(JSON.parse(c),'⚡ Cache');}catch(e){} }
+  try{
+    document.getElementById('syncTime').textContent='⏳ Đang tải 7 ngày...';
+    const r7=await (await fetch(API_URL+'?days=7&t='+Date.now())).json();
+    applyPayload(r7,'✅ 7 ngày •');
+    try{localStorage.setItem(CACHE_KEY,JSON.stringify(r7));}catch(e){}
+    const r60=await (await fetch(API_URL+'?days=60&t='+Date.now())).json();
+    applyPayload(r60,'✅ 60 ngày •');
+    try{localStorage.setItem(CACHE_KEY,JSON.stringify(r60));}catch(e){}
+    setTimeout(async()=>{ try{const ra=await (await fetch(API_URL+'?days=all&t='+Date.now())).json(); applyPayload(ra,'✅ Cả năm •');}catch(e){} }, 2500);
+  }catch(e){ document.getElementById('syncTime').textContent='⚠️ Lỗi kết nối'; }
+}
+
+function updateAuthUI(){
+  const b=document.getElementById('authBtn');
+  if(AUTH){ b.textContent=`👤 ${AUTH.staff} (${AUTH.stage})`; b.onclick=()=>{AUTH=null;localStorage.removeItem('NTH_QC_AUTH');updateAuthUI();}; }
+  else{ b.textContent='🔐 Đăng nhập QC'; b.onclick=openLoginModal; }
+}
+function openLoginModal(){
+  document.getElementById('lStaff').innerHTML=STAFF_ACCOUNTS.map(s=>`<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
+  document.getElementById('loginModal').classList.replace('hidden','flex');
+}
 function closeLoginModal(){ document.getElementById('loginModal').classList.replace('flex','hidden'); }
-async function submitLogin(e){ e.preventDefault(); const staff=document.getElementById('lStaff').value, password=document.getElementById('lPass').value; const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'login',staff,password})}); const out=await res.json(); if(!out.ok){document.getElementById('lErr').textContent=out.error;document.getElementById('lErr').classList.remove('hidden');return;} AUTH={staff:out.staff,password,stage:out.stage}; localStorage.setItem('NTH_QC_AUTH',JSON.stringify(AUTH)); updateAuthUI(); closeLoginModal(); }
-async function loadData(force){ const res=await fetch(API_URL+'?days=all&t='+Date.now()); DATA=await res.json(); document.getElementById('scopeHint').textContent=`Tổng ${fmt(DATA.master_qc.length)} vụ lỗi QC • ${fmt(DATA.pass_logs.length)} lượt Pass (LOG_CONG_DOAN) • ${fmt(DATA.orders_lookup.length)} đơn tra cứu`; const totP=DATA.pass_logs.length, totE=DATA.master_qc.length; document.getElementById('passRateBadge').textContent=`Tỷ lệ Pass: ${totP+totE?((totP/(totP+totE))*100).toFixed(1):'100.0'}%`; renderPassLogs(); fillDrops(); if(TAB!=='scan') renderReport(); }
-function renderPassLogs(){ document.getElementById('passLogRows').innerHTML=[...DATA.pass_logs].reverse().slice(0,50).map(r=>`<tr class="hover:bg-slate-50"><td class="px-3 py-2 font-mono font-bold text-emerald-700">${esc(r['Mã Pass QC'])}</td><td class="px-3 py-2">${esc(r['Thời gian quét'])}</td><td class="px-3 py-2 font-mono">${esc(r['Mã đơn hàng'])}</td><td class="px-3 py-2">${esc(r['Khách hàng'])}</td><td class="px-3 py-2 text-right font-bold">${fmt(r['Số lượng SP'])}</td><td class="px-3 py-2">${esc(r['Nhân sự QC'])}</td><td class="px-3 py-2 text-[11px]">${esc(r['Trạng thái lỗi cũ'])}</td><td class="px-3 py-2 text-[11px]">${esc(r['Đồng bộ nthscan'])}</td></tr>`).join('')||'<tr><td colspan="8" class="p-4 text-center text-slate-400">Chưa có lượt quét Pass QC nào</td></tr>'; }
-function handleScanCode(raw){ const code=String(raw||'').trim(); document.getElementById('scanInput').value=''; if(!code)return; const now=Date.now(); if(LAST_SCAN_MAP.has(code)&&now-LAST_SCAN_MAP.get(code)<8000){ showScanAlert('⚠️ Cảnh báo trùng 0s: Đơn '+code+' vừa mới được quét!','amber'); return; } LAST_SCAN_MAP.set(code,now); const ord=DATA.orders_lookup.find(x=>String(x.o).trim().toLowerCase()===code.toLowerCase())||{o:code,c:'',g:'',s:''}; const openErrs=DATA.master_qc.filter(r=>String(r['Mã đơn hàng']).trim().toLowerCase()===code.toLowerCase()&&!isDone(r)); const card=document.getElementById('scanOrderCard'); card.classList.remove('hidden'); card.innerHTML=`<div class="flex justify-between items-start"><div><div class="font-bold text-sky-900">Đơn: #${esc(ord.o)} • ${esc(ord.c||'Khách lẻ')} (${esc(ord.g||'Custom')})</div><div class="text-xs text-slate-600">SKU: ${esc(ord.s||'Chưa rõ')}</div></div><button onclick="openReportFromScan('${esc(ord.o)}','${esc(ord.c)}')" class="px-2.5 py-1 rounded bg-rose-600 text-white text-xs font-semibold cursor-pointer">⚠️ Báo lỗi QC</button></div>`+(openErrs.length?`<div class="p-2 rounded bg-rose-100 text-rose-800 text-xs font-semibold">🚨 Đơn đang có ${openErrs.length} lỗi QC mở (${openErrs.map(x=>x['Mã QC']).join(', ')}). Bấm xác nhận Pass để tự động đóng lỗi!</div>`:'')+`<div class="flex gap-2 pt-1"><button onclick="confirmPassQc('${esc(ord.o)}','${esc(ord.c)}','${esc(ord.g)}','${esc(ord.s)}',${JSON.stringify(openErrs.map(x=>x['Mã QC'])).replace(/"/g,'&quot;')})" class="px-4 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold cursor-pointer">✅ Xác nhận PASS QC</button></div>`; }
+async function submitLogin(e){
+  e.preventDefault();
+  const staff=document.getElementById('lStaff').value, password=document.getElementById('lPass').value, stage=document.getElementById('lStage').value;
+  const out=await (await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'login',staff,password})})).json();
+  if(!out.ok){document.getElementById('lErr').textContent=out.error;document.getElementById('lErr').classList.remove('hidden');return;}
+  AUTH={staff:out.staff,password,stage:stage||out.stage}; localStorage.setItem('NTH_QC_AUTH',JSON.stringify(AUTH)); updateAuthUI(); closeLoginModal();
+}
+
+function drivePreviewHtml(url, label){
+  const u=String(url||'').trim();
+  if(!u||u==='—') return `<span class="text-slate-400">Chưa có ${label}</span>`;
+  const m=u.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if(m) return `<img src="https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000" class="max-h-full max-w-full object-contain cursor-pointer" onclick="window.open('${escAttr(u)}','_blank')">`;
+  if(/\.(jpg|jpeg|png|webp|gif)/i.test(u)||u.includes('etsystatic')||u.includes('cdn')) return `<img src="${escAttr(u)}" class="max-h-full max-w-full object-contain cursor-pointer" onclick="window.open('${escAttr(u)}','_blank')">`;
+  return `<div class="p-3 text-center space-y-2"><div class="text-slate-700 font-semibold">${esc(u)}</div><a href="${escAttr(u)}" target="_blank" class="inline-block px-3 py-1 bg-sky-600 text-white rounded">↗ Mở link</a></div>`;
+}
+function linkBtnHtml(url){ const u=String(url||'').trim(); return (u.startsWith('http'))?`<a href="${escAttr(u)}" target="_blank" class="text-[11px] text-sky-600 hover:underline">↗ Mở gốc</a>`:''; }
+
+async function handleScanCode(raw){
+  const code=String(raw||'').trim(); document.getElementById('scanInput').value=''; if(!code)return;
+  const now=Date.now();
+  if(LAST_SCAN.has(code)&&now-LAST_SCAN.get(code)<8000){ showScanAlert(`⚠️ Cảnh báo trùng 0s: Đơn #${code} vừa mới quét!`,'amber'); return; }
+  LAST_SCAN.set(code,now);
+  let ord=ACTIVE_ORDERS.find(x=>String(x.o).trim().toLowerCase()===code.toLowerCase());
+  if(!ord){
+    showScanAlert(`🔍 Đang tra cứu bản vẽ đơn #${code}...`,'sky');
+    try{ const res=await (await fetch(`${API_URL}?action=lookup&order=${encodeURIComponent(code)}`)).json(); if(res.ok) ord=res.order; }catch(e){}
+  }
+  if(!ord) ord={o:code, c:'Chưa rõ', s:'Chưa rõ', q:1, status:'Không tìm thấy trong TIEN_DO_SX'};
+  renderScanDetail(ord);
+}
+
+function renderScanDetail(ord){
+  document.getElementById('scanAlert').classList.add('hidden');
+  document.getElementById('scanOrderEmpty').classList.add('hidden');
+  document.getElementById('scanOrderDetail').classList.remove('hidden');
+  document.getElementById('scanOrderBadge').textContent=`Đơn: #${ord.o}`;
+  document.getElementById('orderHeaderBox').innerHTML=`<div><div class="font-bold text-slate-900 text-sm">#${esc(ord.o)} • ${esc(ord.c)} <span class="text-xs font-normal text-slate-500">(${esc(ord.sheet||'')})</span></div><div class="text-xs text-slate-600">SKU: <b>${esc(ord.s)}</b> • SL: <b>${fmt(ord.q)}</b> • Tag DS: <b>${esc(ord.ds_tag||'—')}</b></div></div><span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">${esc(ord.cur||ord.status||'')}</span>`;
+
+  const stgs=[['🎨 Thiết kế',ord.ds_tag?'✅':'⏳'],['🖨️ In UV',ord.p_uv||'—'],['✂️ Cắt',ord.p_cut||'—'],['🛠️ Gia công',ord.p_gc||'—'],['🔎 QC',ord.p_qc||'—'],['📦 Đóng gói',ord.p_pack||'—']];
+  document.getElementById('orderStagesBox').innerHTML=stgs.map(([n,v])=>`<div class="p-1.5 rounded-lg border text-center ${String(v).includes('✅')?'bg-emerald-50 border-emerald-200 text-emerald-800':'bg-slate-50 border-slate-200 text-slate-600'}"><div class="font-bold">${n}</div><div class="truncate">${esc(v)}</div></div>`).join('');
+
+  document.getElementById('linkImgBtn').innerHTML=linkBtnHtml(ord.img);
+  document.getElementById('previewImgBox').innerHTML=drivePreviewHtml(ord.img,'ảnh mẫu');
+  document.getElementById('linkFileBtn').innerHTML=linkBtnHtml(ord.file);
+  document.getElementById('previewFileBox').innerHTML=drivePreviewHtml(ord.file,'file thiết kế');
+
+  const openErrs=RECORDS.filter(r=>String(r.order).trim().toLowerCase()===String(ord.o).trim().toLowerCase()&&!isDone(r));
+  const warn=document.getElementById('orderErrWarning');
+  warn.classList.toggle('hidden',!openErrs.length);
+  if(openErrs.length) warn.textContent=`🚨 CẢNH BÁO: Đơn này đang có ${openErrs.length} lỗi QC mở (${openErrs.map(x=>x.id).join(', ')}). Nếu đối chiếu OK và bấm PASS, hệ thống sẽ tự đóng lỗi cũ!`;
+
+  document.getElementById('btnConfirmPass').onclick=()=>confirmPassQc(ord, openErrs.map(x=>x.id));
+  document.getElementById('btnReportFail').onclick=()=>{ openEditModal(null); document.getElementById('eOrder').value=ord.o; document.getElementById('eQty').value=ord.q||1; if(ord.c)document.getElementById('eCust').value=ord.c; };
+}
+
 function showScanAlert(msg,col){ const el=document.getElementById('scanAlert'); el.textContent=msg; el.className=`p-3 rounded-lg border text-xs font-semibold bg-${col}-50 border-${col}-200 text-${col}-800`; el.classList.remove('hidden'); }
-async function confirmPassQc(o,c,g,s,openIds){ if(!AUTH){openLoginModal();return;} showScanAlert('⏳ Đang ghi nhận Pass QC sang LOG_CONG_DOAN...','sky'); const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'record_pass',staff:AUTH.staff,password:AUTH.password,stage:AUTH.stage,order_id:o,customer:c,cust_group:g,sku:s,qty:1,close_open_qc:openIds.length>0,open_qc_ids:openIds})}); const out=await res.json(); if(!out.ok){showScanAlert('⚠️ Lỗi: '+out.error,'rose');return;} showScanAlert(`✅ Đã ghi nhận ${out.pass_id} • ${out.old_status} • ${out.sync_status}`,'emerald'); loadData(true); }
-function openReportFromScan(o,c){ openEditModal(null); document.getElementById('eOrder').value=o; if(c)document.getElementById('eCust').value=c; }
+
+async function confirmPassQc(ord, openIds){
+  if(!AUTH){ openLoginModal(); return; }
+  const btn=document.getElementById('btnConfirmPass'); btn.disabled=true; btn.textContent='⏳ Đang ghi LOG_CONG_DOAN...';
+  try{
+    const out=await (await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'record_pass',staff:AUTH.staff,password:AUTH.password,stage:AUTH.stage,order_id:ord.o,customer:ord.c,cust_group:ord.sheet,sku:ord.s,qty:ord.q||1,close_open_qc:openIds.length>0,open_qc_ids:openIds})})).json();
+    if(!out.ok) throw new Error(out.error);
+    showScanAlert(`✅ Đã PASS QC: #${ord.o} (${out.pass_id}) • ${out.sync_status}`,'emerald');
+    PASS_LOGS.push({id:out.pass_id, time:out.time, order:ord.o, stage:AUTH.stage, staff:AUTH.staff});
+    renderPassLogs();
+  }catch(e){ showScanAlert('⚠️ Lỗi ghi log: '+e.message,'rose'); }
+  finally{ btn.disabled=false; btn.textContent='✅ Đối chiếu OK ➔ Xác nhận PASS QC'; }
+}
+
+function renderPassLogs(){
+  document.getElementById('passLogRows').innerHTML=[...PASS_LOGS].reverse().slice(0,40).map(r=>`<tr><td class="px-2.5 py-1.5 text-[11px]">${esc(r.time)}</td><td class="px-2.5 py-1.5 font-mono font-bold">${esc(r.order)}</td><td class="px-2.5 py-1.5">${esc(r.stage)}</td><td class="px-2.5 py-1.5">${esc(r.staff)}</td></tr>`).join('')||'<tr><td colspan="4" class="p-4 text-center text-slate-400">Chưa có log</td></tr>';
+}
+
 function startScanner(){ if(QR)return; QR=new Html5Qrcode('reader'); QR.start({facingMode:'environment'},{fps:10,qrbox:200},txt=>handleScanCode(txt)); }
 function stopScanner(){ if(QR){QR.stop().then(()=>{QR.clear();QR=null;});} }
-function setMainTab(t){ TAB=t; document.querySelectorAll('.mtab').forEach(b=>b.className=b.dataset.tab===t?'mtab px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white cursor-pointer':'mtab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer'); document.getElementById('panel_scan').classList.toggle('hidden',t!=='scan'); document.getElementById('panel_report').classList.toggle('hidden',t==='scan'); if(t!=='scan') renderReport(); }
-function fillDrops(){ const set=(id,arr)=>{const el=document.getElementById(id);if(el)el.innerHTML=(id==='fDept'||id==='fCust'?'<option value="">Tất cả</option>':'')+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');}; const ml=DATA.master_lists||{}; set('fDept',ml['Bộ phận gây lỗi']||[]); set('fCust',ml['Khách hàng']||[]); set('eCust',ml['Khách hàng']||[]); set('eStage',ml['Công đoạn phát hiện']||[]); set('eDept',ml['Bộ phận gây lỗi']||[]); set('eErrGroup',ml['Nhóm mã lỗi']||[]); set('eStatus',ml['Trạng thái xử lý']||[]); }
-function renderReport(){ const f=DATA.master_qc; const totQ=f.reduce((s,r)=>s+(Number(r['Số lượng SP'])||0),0), openC=f.filter(r=>!isDone(r)).length, passC=DATA.pass_logs.length; document.getElementById('kpiGrid').innerHTML=[['Đơn Pass QC',fmt(passC),'text-emerald-700'],['Tỷ lệ Pass QC',(passC+f.length?((passC/(passC+f.length))*100).toFixed(1):100)+'%','text-sky-700'],['Tổng vụ lỗi',fmt(f.length),'text-slate-800'],['Tổng SP lỗi',fmt(totQ),'text-rose-600'],['Đang mở',fmt(openC),'text-amber-600'],['Đã khắc phục',fmt(f.length-openC),'text-teal-700']].map(([t,v,c])=>`<div class="bg-white p-3 rounded-xl border border-slate-200"><div class="text-[11px] text-slate-500 font-semibold uppercase">${t}</div><div class="text-xl font-extrabold mt-1 ${c}">${v}</div></div>`).join(''); document.getElementById('reportBody').innerHTML='<table class="w-full text-xs text-left whitespace-nowrap"><thead class="bg-slate-800 text-white uppercase text-[11px]"><tr><th class="px-3 py-2">Thao tác</th><th class="px-3 py-2">Mã QC</th><th class="px-3 py-2">Ngày</th><th class="px-3 py-2">Khách</th><th class="px-3 py-2">Mã đơn</th><th class="px-3 py-2 text-right">SL</th><th class="px-3 py-2">Bộ phận</th><th class="px-3 py-2">Nhóm lỗi</th><th class="px-3 py-2">Trạng thái</th></tr></thead><tbody class="divide-y divide-slate-100">'+f.slice(-100).reverse().map(r=>`<tr><td class="px-3 py-2"><button onclick="openEditModal('${esc(r['Mã QC'])}')" class="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded cursor-pointer">✏️ Xử lý</button></td><td class="px-3 py-2 font-mono">${esc(r['Mã QC'])}</td><td class="px-3 py-2">${esc(r['Ngày'])}</td><td class="px-3 py-2">${esc(r['Khách hàng'])}</td><td class="px-3 py-2 font-mono">${esc(r['Mã đơn hàng'])}</td><td class="px-3 py-2 text-right font-bold">${fmt(r['Số lượng SP'])}</td><td class="px-3 py-2">${esc(r['Bộ phận gây lỗi'])}</td><td class="px-3 py-2 max-w-[180px] truncate">${esc(r['Nhóm mã lỗi'])}</td><td class="px-3 py-2">${esc(r['Trạng thái xử lý'])}</td></tr>`).join('')+'</tbody></table>'; }
-function openEditModal(id){ const r=id?(DATA.master_qc.find(x=>x['Mã QC']===id)||{}):{}; document.getElementById('eQcId').value=id||''; document.getElementById('editTitle').textContent=id?'✏️ Xử lý '+id:'➕ Báo lỗi QC mới'; if(r['Khách hàng'])document.getElementById('eCust').value=r['Khách hàng']; document.getElementById('eOrder').value=r['Mã đơn hàng']||''; document.getElementById('eQty').value=r['Số lượng SP']||1; if(r['Công đoạn phát hiện'])document.getElementById('eStage').value=r['Công đoạn phát hiện']; if(r['Bộ phận gây lỗi'])document.getElementById('eDept').value=r['Bộ phận gây lỗi']; if(r['Nhóm mã lỗi'])document.getElementById('eErrGroup').value=r['Nhóm mã lỗi']; if(r['Trạng thái xử lý'])document.getElementById('eStatus').value=r['Trạng thái xử lý']; document.getElementById('eDetail').value=r['Chi tiết lỗi']||''; document.getElementById('editModal').classList.replace('hidden','flex'); }
+
+// --- 7 PHÂN MỤC BÁO CÁO ---
+function setMainTab(t){
+  TAB=t;
+  document.querySelectorAll('.mtab').forEach(b=>b.className=b.dataset.tab===t?'mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white cursor-pointer':'mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 cursor-pointer');
+  document.getElementById('panel_scan').classList.toggle('hidden',t!=='scan');
+  document.getElementById('panel_report').classList.toggle('hidden',t==='scan');
+  const titles={exec:'📊 Báo cáo điều hành QC',deep:'🔬 Chuyên sâu Pareto & NVL',custgroup:'👥 Báo cáo theo Nhóm khách',dept:'🏢 Báo cáo theo Phòng ban',staff:'🧑‍🔧 Tra cứu theo Nhân sự',awards:'🏆 Vinh danh Zero Defects',cases:'📋 Sổ QC & Xử lý trực tiếp'};
+  if(t!=='scan'){ document.getElementById('sectionTitleBadge').textContent=titles[t]||''; applyQuickRange(currentRange); }
+}
+
+function applyQuickRange(type){
+  currentRange=type; const t=getDay(0); let f=t, to=t;
+  if(type==='yesterday') f=to=getDay(-1); else if(type==='3d') f=getDay(-2); else if(type==='7d') f=getDay(-6); else if(type==='30d') f=getDay(-29); else if(type==='all'){f='';to='';}
+  document.getElementById('fromDate').value=f; document.getElementById('toDate').value=to;
+  document.querySelectorAll('.qbtn').forEach(b=>b.className=b.dataset.range===type?'qbtn px-2.5 py-1 rounded text-xs bg-[#1E3A5F] text-white font-semibold cursor-pointer':'qbtn px-2.5 py-1 rounded text-xs bg-slate-100 cursor-pointer');
+  renderReport();
+}
+
+function renderReport(){
+  const f=document.getElementById('fromDate').value, to=document.getElementById('toDate').value, d=document.getElementById('fDept').value, c=document.getElementById('fCust').value, q=document.getElementById('fSearch').value.trim().toLowerCase();
+  document.getElementById('stickyPeriodBadge').textContent=(f&&to)?`Kỳ: ${fmtVi(f)} ➔ ${fmtVi(to)}`:'Kỳ: Toàn bộ';
+  LAST_FILTERED=RECORDS.filter(r=>(!f||(r._date&&r._date>=f))&&(!to||(r._date&&r._date<=to))&&(!d||r.dept===d)&&(!c||r.cust===c)&&(!q||JSON.stringify(r).toLowerCase().includes(q)));
+  const arr=LAST_FILTERED, totQ=arr.reduce((s,r)=>s+r.qty,0)||0, openC=arr.filter(r=>!isDone(r)).length, l34C=arr.filter(isL34).length, leakC=arr.filter(isLeak).length;
+  document.getElementById('kpiGrid').innerHTML=[['Tổng vụ QC',fmt(arr.length),'text-slate-900'],['Tổng SP lỗi',fmt(totQ),'text-sky-700'],['Chưa khắc phục',fmt(openC),'text-amber-600'],['Sự cố L3/L4',fmt(l34C),'text-rose-600'],['Lọt khách',fmt(leakC),'text-orange-600'],['Tỷ lệ đóng',(arr.length?((arr.length-openC)/arr.length*100).toFixed(1):'100.0')+'%','text-emerald-600']].map(([t,v,cl])=>`<div class="bg-white p-3 rounded-xl border border-slate-200"><div class="text-[11px] text-slate-500 font-semibold uppercase">${t}</div><div class="text-xl font-extrabold mt-1 ${cl}">${v}</div></div>`).join('');
+  const body=document.getElementById('reportBody');
+  if(TAB==='cases'){
+    body.innerHTML=`<div class="bg-white rounded-xl border overflow-x-auto"><table class="w-full text-xs text-left whitespace-nowrap"><thead class="bg-slate-800 text-white text-[11px]"><tr><th class="px-3 py-2">Thao tác</th><th class="px-3 py-2">Mã QC</th><th class="px-3 py-2">Ngày</th><th class="px-3 py-2">Khách</th><th class="px-3 py-2">Mã đơn</th><th class="px-3 py-2 text-right">SL</th><th class="px-3 py-2">Bộ phận</th><th class="px-3 py-2">Nhân sự</th><th class="px-3 py-2">Nhóm lỗi</th><th class="px-3 py-2">Trạng thái</th></tr></thead><tbody class="divide-y">${arr.slice(-150).reverse().map(r=>`<tr><td class="px-3 py-2"><button onclick="openEditModal('${escAttr(r.id)}')" class="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded cursor-pointer">✏️ Xử lý</button></td><td class="px-3 py-2 font-mono font-bold">${esc(r.id)}</td><td class="px-3 py-2">${esc(r.ngay)}</td><td class="px-3 py-2">${esc(r.cust)}</td><td class="px-3 py-2 font-mono">${esc(r.order)}</td><td class="px-3 py-2 text-right font-bold">${fmt(r.qty)}</td><td class="px-3 py-2">${esc(r.dept)}</td><td class="px-3 py-2">${esc(r.staff)}</td><td class="px-3 py-2 max-w-[180px] truncate">${esc(r.err)}</td><td class="px-3 py-2">${esc(r.status)}</td></tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
+  const groupBy=(fld)=>{ const m=new Map(); arr.forEach(r=>{const k=r[fld]||'Khác'; if(!m.has(k))m.set(k,{k,c:0,q:0,open:0,l34:0,leak:0}); const g=m.get(k); g.c++; g.q+=r.qty; if(!isDone(r))g.open++; if(isL34(r))g.l34++; if(isLeak(r))g.leak++; }); return [...m.values()].sort((a,b)=>b.q-a.q); };
+  const tbl=(title,rows)=>`<div class="bg-white rounded-xl border overflow-hidden"><div class="px-4 py-2.5 bg-slate-50 border-b font-bold text-xs uppercase">${title}</div><div class="overflow-x-auto"><table class="w-full text-xs text-left whitespace-nowrap"><thead class="bg-slate-800 text-white text-[11px]"><tr><th class="px-3 py-2">#</th><th class="px-3 py-2">Hạng mục</th><th class="px-3 py-2 text-right">Số vụ</th><th class="px-3 py-2 text-right">SP lỗi</th><th class="px-3 py-2 text-right">Tỷ trọng</th><th class="px-3 py-2 text-right">Đang mở</th><th class="px-3 py-2 text-right">L3/L4</th><th class="px-3 py-2 text-right">Lọt KH</th></tr></thead><tbody class="divide-y">${rows.map((x,i)=>`<tr><td class="px-3 py-2 text-slate-400 font-bold">${i+1}</td><td class="px-3 py-2 font-semibold">${esc(x.k)}</td><td class="px-3 py-2 text-right">${fmt(x.c)}</td><td class="px-3 py-2 text-right font-bold text-sky-700">${fmt(x.q)}</td><td class="px-3 py-2 text-right">${totQ?(x.q/totQ*100).toFixed(1):'0.0'}%</td><td class="px-3 py-2 text-right text-amber-700">${fmt(x.open)}</td><td class="px-3 py-2 text-right text-rose-600 font-bold">${fmt(x.l34)}</td><td class="px-3 py-2 text-right text-orange-600">${fmt(x.leak)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  if(TAB==='exec') body.innerHTML=`<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${tbl('🏆 Top Khách hàng phát sinh lỗi',groupBy('cust').slice(0,10))}${tbl('⚠️ Top Nhóm mã lỗi Pareto',groupBy('err').slice(0,10))}</div>`;
+  else if(TAB==='deep') body.innerHTML=tbl('📐 Phân tích Pareto Nhóm mã lỗi & NVL',groupBy('err'));
+  else if(TAB==='custgroup') body.innerHTML=tbl('👥 So sánh theo Nhóm khách hàng (Custom vs FBA)',groupBy('grp'))+tbl('🏷️ Chi tiết theo Khách hàng',groupBy('cust'));
+  else if(TAB==='dept') body.innerHTML=tbl('🏢 Theo Bộ phận gây lỗi',groupBy('dept'))+tbl('🔍 Theo Công đoạn phát hiện',groupBy('stage'));
+  else if(TAB==='staff') body.innerHTML=tbl('🧑‍🔧 Theo Nhân sự chịu trách nhiệm',groupBy('staff'));
+  else if(TAB==='awards'){
+    const errSet=new Set(arr.map(r=>r.staff).filter(Boolean));
+    const zeros=(LISTS['Nhân sự chịu trách nhiệm']||[]).filter(s=>s&&!errSet.has(s));
+    body.innerHTML=`<div class="bg-white rounded-xl border border-emerald-200 overflow-hidden"><div class="px-4 py-2.5 bg-emerald-50 border-b font-bold text-emerald-800 text-xs uppercase">🌟 Vinh danh Zero Defects (${zeros.length} nhân sự 0 lỗi trong kỳ)</div><div class="p-4 flex flex-wrap gap-2">${zeros.map(s=>`<span class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-xs">🏅 ${esc(s)}</span>`).join('')||'Không có dữ liệu'}</div></div>`;
+  }
+}
+
+function fillDrops(){
+  const set=(id,arr)=>{const el=document.getElementById(id);if(el)el.innerHTML=(id==='fDept'||id==='fCust'?'<option value="">Tất cả</option>':'')+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');};
+  set('fDept',LISTS['Bộ phận gây lỗi']||[]); set('fCust',LISTS['Khách hàng']||[]);
+  set('eCust',LISTS['Khách hàng']||[]); set('eStage',LISTS['Công đoạn phát hiện']||[]);
+  set('eDept',LISTS['Bộ phận gây lỗi']||[]); set('eErrGroup',LISTS['Nhóm mã lỗi']||[]); set('eStatus',LISTS['Trạng thái xử lý']||[]);
+}
+function openEditModal(id){
+  const r=id?(RECORDS.find(x=>x.id===id)||{}):{}; document.getElementById('eQcId').value=id||'';
+  document.getElementById('editTitle').textContent=id?`✏️ Xử lý ${id}`:'➕ Báo lỗi QC mới';
+  if(r.cust)document.getElementById('eCust').value=r.cust; document.getElementById('eOrder').value=r.order||''; document.getElementById('eQty').value=r.qty||1;
+  if(r.stage)document.getElementById('eStage').value=r.stage; if(r.dept)document.getElementById('eDept').value=r.dept;
+  if(r.err)document.getElementById('eErrGroup').value=r.err; if(r.status)document.getElementById('eStatus').value=r.status;
+  document.getElementById('eDetail').value=r.detail||''; document.getElementById('editModal').classList.replace('hidden','flex');
+}
 function closeEditModal(){ document.getElementById('editModal').classList.replace('flex','hidden'); }
-async function submitQcForm(e){ e.preventDefault(); const id=document.getElementById('eQcId').value; const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:id?'update_qc':'create_qc',qc_id:id,customer:document.getElementById('eCust').value,order_id:document.getElementById('eOrder').value,qty:document.getElementById('eQty').value,stage:document.getElementById('eStage').value,dept:document.getElementById('eDept').value,error_group:document.getElementById('eErrGroup').value,status:document.getElementById('eStatus').value,detail:document.getElementById('eDetail').value})}); const out=await res.json(); closeEditModal(); loadData(true); alert(out.ok?'✅ '+out.message:'⚠️ '+out.error); }
-updateAuthUI(); loadData(false);
+async function submitQcForm(e){
+  e.preventDefault(); const btn=document.getElementById('eSubmitBtn'); btn.disabled=true; btn.textContent='⏳ Đang lưu...';
+  const id=document.getElementById('eQcId').value;
+  try{
+    const out=await (await fetch(API_URL,{method:'POST',body:JSON.stringify({action:id?'update_qc':'create_qc',qc_id:id,customer:document.getElementById('eCust').value,order_id:document.getElementById('eOrder').value,qty:document.getElementById('eQty').value,stage:document.getElementById('eStage').value,dept:document.getElementById('eDept').value,error_group:document.getElementById('eErrGroup').value,status:document.getElementById('eStatus').value,detail:document.getElementById('eDetail').value,reporter:AUTH?AUTH.staff:''})})).json();
+    closeEditModal(); alert(out.ok?'✅ '+out.message:'⚠️ '+out.error); startProgressiveLoad(true);
+  }finally{ btn.disabled=false; btn.textContent='💾 Lưu lên Sheets'; }
+}
+
+document.querySelectorAll('.qbtn').forEach(b=>b.addEventListener('click',()=>applyQuickRange(b.dataset.range)));
+['fromDate','toDate','fDept','fCust','fSearch'].forEach(id=>document.getElementById(id).addEventListener('input',renderReport));
+updateAuthUI(); startProgressiveLoad(false);
 </script>
 </body>
 </html>
