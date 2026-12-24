@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.18)</title>
+  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.19)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -30,7 +30,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white">NTH - ĐỐI CHIẾU THIẾT KẾ, QUÉT PASS & BÁO CÁO QC</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.18</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.19</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -96,12 +96,12 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50">
-                <div class="flex justify-between items-center text-xs font-bold text-slate-700"><span>🎨 Ảnh mẫu / Link DS</span><span id="linkImgBtn"></span></div>
-                <div id="previewImgBox" class="h-56 bg-white rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden text-xs text-slate-400">Không có ảnh</div>
+                <div class="flex justify-between items-center text-xs font-bold text-slate-700"><span>🎨 Ảnh mẫu / Link DS</span><span class="text-[10px] text-slate-400">Chạm ảnh để phóng to</span></div>
+                <div id="previewImgBox" class="min-h-[14rem] max-h-96 overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 flex items-center justify-center text-xs text-slate-400">Không có ảnh</div>
               </div>
               <div class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50">
-                <div class="flex justify-between items-center text-xs font-bold text-slate-700"><span>📐 Bản vẽ NTH (File SX)</span><span id="linkFileBtn"></span></div>
-                <div id="previewFileBox" class="h-56 bg-white rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden text-xs text-slate-400">Không có file</div>
+                <div class="flex justify-between items-center text-xs font-bold text-slate-700"><span>📐 Bản vẽ NTH (File SX)</span><span class="text-[10px] text-slate-400">Chạm ảnh để phóng to</span></div>
+                <div id="previewFileBox" class="min-h-[14rem] max-h-96 overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 flex items-center justify-center text-xs text-slate-400">Không có file</div>
               </div>
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
@@ -364,7 +364,7 @@
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyR2mc5lBYYQJPRntXXOiNLpQ63cf8WeE2VGpg2957vLSjwZTjlAZD0NSzh6NxJ5M2v/exec';
-const CACHE_KEY = 'NTH_QC_V418_CACHE';
+const CACHE_KEY = 'NTH_QC_V419_CACHE';
 const AUTO_REFRESH_MS = 4 * 60 * 1000;
 
 let RECORDS = [], PASS_LOGS = [], ACTIVE_ORDERS = [], STAFF_ACCOUNTS = [], LISTS = {}, LAST_FILTERED = [];
@@ -403,18 +403,11 @@ const normIso = v => {
 
 const DONE_WORDS = ['Đã khắc phục', 'Đã nghiệm thu', 'Đóng', 'Hủy'];
 const isDone = r => DONE_WORDS.some(w => (r.status || '').includes(w));
-const isL34 = r => {
-  const s = (r.rca || '').toUpperCase();
-  return s.includes('L3') || s.includes('L4');
-};
+const isL34 = r => { const s = (r.rca || '').toUpperCase(); return s.includes('L3') || s.includes('L4'); };
 const isLeak = r => (r.leak || '').toUpperCase().includes('KHÁCH');
 const toggleFilterPanel = () => {
-  const p = document.getElementById('advancedFilters');
-  const i = document.getElementById('toggleFilterIcon');
-  const h = p.classList.contains('hidden');
-  p.classList.toggle('hidden', !h);
-  p.classList.toggle('grid', h);
-  i.textContent = h ? '▴' : '▾';
+  const p = document.getElementById('advancedFilters'), i = document.getElementById('toggleFilterIcon'), h = p.classList.contains('hidden');
+  p.classList.toggle('hidden', !h); p.classList.toggle('grid', h); i.textContent = h ? '▴' : '▾';
 };
 
 function statusBadge(st) {
@@ -448,11 +441,8 @@ function unpackPayload(raw) {
 function applyPayload(raw, label, preservePage = false) {
   RECORDS = unpackPayload(raw);
   PASS_LOGS = (raw.pass_logs || []).map(r => ({
-    id: r.id || r['Mã Pass QC'] || '',
-    time: r.time || r['Thời gian quét'] || '',
-    order: r.order || r['Mã đơn hàng'] || '',
-    stage: r.stage || r['Công đoạn'] || 'QC Kiểm tra',
-    staff: r.staff || r['Nhân sự QC'] || ''
+    id: r.id || r['Mã Pass QC'] || '', time: r.time || r['Thời gian quét'] || '',
+    order: r.order || r['Mã đơn hàng'] || '', stage: r.stage || r['Công đoạn'] || 'QC Kiểm tra', staff: r.staff || r['Nhân sự QC'] || ''
   }));
   ACTIVE_ORDERS = (raw.active_orders || raw.orders_lookup || []).map(x => ({
     o: x.o || '', c: x.c || '', sheet: x.sheet || x.g || '', status: x.status || '',
@@ -479,10 +469,7 @@ function applyPayload(raw, label, preservePage = false) {
 
 async function startProgressiveLoad(force = false) {
   if (!force) {
-    try {
-      const c = localStorage.getItem(CACHE_KEY);
-      if (c) applyPayload(JSON.parse(c), '⚡ Cache');
-    } catch (e) {}
+    try { const c = localStorage.getItem(CACHE_KEY); if (c) applyPayload(JSON.parse(c), '⚡ Cache'); } catch (e) {}
   }
   try {
     document.getElementById('syncTime').textContent = '⏳ Đang tải 7 ngày...';
@@ -505,6 +492,7 @@ async function startProgressiveLoad(force = false) {
   }
 }
 
+// --- ĐĂNG NHẬP & QUÉT MÃ ĐỐI CHIẾU NHANH ---
 function updateAuthUI() {
   const b = document.getElementById('authBtn');
   if (AUTH) {
@@ -523,55 +511,93 @@ function closeLoginModal() { document.getElementById('loginModal').classList.rep
 
 async function submitLogin(e) {
   e.preventDefault();
-  const staff = document.getElementById('lStaff').value;
-  const password = document.getElementById('lPass').value;
-  const stage = document.getElementById('lStage').value;
+  const staff = document.getElementById('lStaff').value, password = document.getElementById('lPass').value, stage = document.getElementById('lStage').value;
   try {
     const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'login', staff, password }) });
     const out = JSON.parse(await res.text());
-    if (!out.ok) {
-      document.getElementById('lErr').textContent = out.error || 'Đăng nhập thất bại';
-      document.getElementById('lErr').classList.remove('hidden');
-      return;
-    }
+    if (!out.ok) { document.getElementById('lErr').textContent = out.error || 'Đăng nhập thất bại'; document.getElementById('lErr').classList.remove('hidden'); return; }
     AUTH = { staff: out.staff, password, stage: stage || out.stage };
     localStorage.setItem('NTH_QC_AUTH', JSON.stringify(AUTH));
-    updateAuthUI();
-    closeLoginModal();
+    updateAuthUI(); closeLoginModal();
   } catch (err) {
-    document.getElementById('lErr').textContent = 'Lỗi kết nối Apps Script (kiểm tra quyền Web App)';
-    document.getElementById('lErr').classList.remove('hidden');
+    document.getElementById('lErr').textContent = 'Lỗi kết nối Apps Script'; document.getElementById('lErr').classList.remove('hidden');
   }
 }
 
-function drivePreviewHtml(url, label) {
-  const u = String(url || '').trim();
-  if (!u || u === '—') return `<span class="text-slate-400">Chưa có ${label}</span>`;
-  const m = u.match(/\/d\/([a-zA-Z0-9_-]+)/);
-  if (m) return `<img src="https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000" class="max-h-full max-w-full object-contain cursor-pointer" onclick="window.open('${escAttr(u)}','_blank')">`;
-  const isImg = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].some(ext => u.toLowerCase().includes(ext)) || u.includes('etsystatic') || u.includes('cdn');
-  if (isImg) return `<img src="${escAttr(u)}" class="max-h-full max-w-full object-contain cursor-pointer" onclick="window.open('${escAttr(u)}','_blank')">`;
-  return `<div class="p-3 text-center space-y-2"><div class="text-slate-700 font-semibold">${esc(u)}</div><a href="${escAttr(u)}" target="_blank" class="inline-block px-3 py-1 bg-sky-600 text-white rounded">↗ Mở link</a></div>`;
+function parseMediaAndNotes(rawText) {
+  const txt = String(rawText || '').trim();
+  if (!txt || txt === '—') return { urls: [], notes: '' };
+  const urlRegex = /(?:https?:\/\/)?(?:drive\.google\.com|i\.etsystatic\.com|cdn\.[^\s]+|prnt\.sc|chatgpt\.com)[^\s<>"']+/gi;
+  const rawUrls = txt.match(urlRegex) || [];
+  const urls = rawUrls.map(u => u.startsWith('http') ? u : 'https://' + u);
+  let notes = txt;
+  rawUrls.forEach(u => { notes = notes.replace(u, ''); });
+  notes = notes.replace(/\n{2,}/g, '\n').trim();
+  return { urls: [...new Set(urls)], notes };
 }
-function linkBtnHtml(url) {
-  const u = String(url || '').trim();
-  return u.startsWith('http') ? `<a href="${escAttr(u)}" target="_blank" class="text-[11px] text-sky-600 hover:underline">↗ Mở gốc</a>` : '';
+
+function renderMediaPreview(rawText, folderFiles, emptyLabel) {
+  const { urls, notes } = parseMediaAndNotes(rawText);
+  let html = '';
+  if (notes) {
+    html += `<div class="w-full p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] whitespace-pre-line font-medium text-left">📝 ${esc(notes)}</div>`;
+  }
+  const items = [];
+  urls.forEach(u => {
+    const fileM = u.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    const folderM = u.match(/folders\/([a-zA-Z0-9_-]+)/);
+    const isDirectImg = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].some(ext => u.toLowerCase().includes(ext)) || u.includes('etsystatic') || u.includes('cdn.');
+    if (fileM) {
+      const thumb = `https://drive.google.com/thumbnail?id=${fileM[1]}&sz=w1000`;
+      items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${thumb}" onclick="openLightbox('${thumb}','${escAttr(u)}')" class="w-full h-44 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở file Drive</a></div>`);
+    } else if (isDirectImg) {
+      items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${escAttr(u)}" onclick="openLightbox('${escAttr(u)}','${escAttr(u)}')" class="w-full h-44 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở ảnh gốc</a></div>`);
+    } else if (folderM) {
+      items.push(`<a href="${escAttr(u)}" target="_blank" class="flex items-center justify-center p-3 rounded-lg border border-sky-200 bg-sky-50 text-sky-800 font-semibold text-xs hover:bg-sky-100">📂 Mở Folder Drive</a>`);
+    } else {
+      items.push(`<a href="${escAttr(u)}" target="_blank" class="flex items-center justify-center p-3 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-semibold text-xs hover:bg-slate-100">🔗 ${esc(u.slice(0, 35))}...</a>`);
+    }
+  });
+  if (folderFiles && folderFiles.length) {
+    folderFiles.forEach(f => {
+      const thumb = `https://drive.google.com/thumbnail?id=${f.id}&sz=w1000`;
+      items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${thumb}" onclick="openLightbox('${thumb}','${escAttr(f.url)}')" class="w-full h-40 object-contain cursor-zoom-in"><div class="px-2 py-1 bg-slate-100 text-[10px] truncate font-medium" title="${esc(f.name)}">📄 ${esc(f.name)}</div></div>`);
+    });
+  }
+  if (!items.length && !notes) return `<div class="text-slate-400 text-xs py-12 text-center">Chưa có ${emptyLabel}</div>`;
+  if (!items.length) return html;
+  return html + `<div class="grid grid-cols-1 ${items.length > 1 ? 'sm:grid-cols-2' : ''} gap-2 w-full">${items.join('')}</div>`;
 }
+
+function openLightbox(imgSrc, origUrl) {
+  let lb = document.getElementById('imgLightbox');
+  if (!lb) {
+    document.body.insertAdjacentHTML('beforeend', `<div id="imgLightbox" class="fixed inset-0 z-[60] hidden bg-slate-950/90 items-center justify-center p-4 flex-col gap-3" onclick="if(event.target===this)this.classList.replace('flex','hidden')"><img id="lbImg" class="max-h-[85vh] max-w-[95vw] object-contain rounded-lg shadow-2xl"><div class="flex gap-3"><a id="lbLink" target="_blank" class="px-4 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">↗ Mở bản gốc</a><button onclick="document.getElementById('imgLightbox').classList.replace('flex','hidden')" class="px-4 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold cursor-pointer">✕ Đóng</button></div></div>`);
+    lb = document.getElementById('imgLightbox');
+  }
+  document.getElementById('lbImg').src = imgSrc;
+  document.getElementById('lbLink').href = origUrl || imgSrc;
+  lb.classList.replace('hidden', 'flex');
+}
+
+function normCodeKey(c) { return String(c || '').trim().replace(/^#/, '').toLowerCase(); }
 
 async function handleScanCode(raw) {
   const code = String(raw || '').trim();
   document.getElementById('scanInput').value = '';
   if (!code) return;
+  const key = normCodeKey(code);
   const now = Date.now();
-  if (LAST_SCAN.has(code) && now - LAST_SCAN.get(code) < 8000) {
+  if (LAST_SCAN.has(key) && now - LAST_SCAN.get(key) < 8000) {
     showScanAlert(`⚠️ Cảnh báo trùng 0s: Đơn #${code} vừa mới quét!`, 'amber');
     return;
   }
-  LAST_SCAN.set(code, now);
+  LAST_SCAN.set(key, now);
 
-  let ord = ACTIVE_ORDERS.find(x => String(x.o).trim().toLowerCase() === code.toLowerCase());
-  if (!ord || (!ord.img && !ord.file)) {
-    showScanAlert(`🔍 Đang tra cứu bản vẽ đơn #${code}...`, 'sky');
+  let ord = ACTIVE_ORDERS.find(x => normCodeKey(x.o) === key);
+  const hasFolder = ord && ((ord.img || '').includes('folders/') || (ord.file || '').includes('folders/'));
+  if (!ord || hasFolder) {
+    showScanAlert(`🔍 Đang tải đầy đủ bản vẽ & thư mục đơn #${code}...`, 'sky');
     try {
       const res = await fetch(`${API_URL}?action=lookup&order=${encodeURIComponent(code)}`);
       const data = JSON.parse(await res.text());
@@ -592,12 +618,15 @@ function renderScanDetail(ord) {
   const stgs = [['🎨 Thiết kế', ord.ds_tag ? '✅' : '⏳'], ['🖨️ In UV', ord.p_uv || '—'], ['✂️ Cắt', ord.p_cut || '—'], ['🛠️ Gia công', ord.p_gc || '—'], ['🔎 QC', ord.p_qc || '—'], ['📦 Đóng gói', ord.p_pack || '—']];
   document.getElementById('orderStagesBox').innerHTML = stgs.map(([n, v]) => `<div class="p-1.5 rounded-lg border text-center ${String(v).includes('✅') ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'}"><div class="font-bold">${n}</div><div class="truncate">${esc(v)}</div></div>`).join('');
 
-  document.getElementById('linkImgBtn').innerHTML = linkBtnHtml(ord.img);
-  document.getElementById('previewImgBox').innerHTML = drivePreviewHtml(ord.img, 'ảnh mẫu');
-  document.getElementById('linkFileBtn').innerHTML = linkBtnHtml(ord.file);
-  document.getElementById('previewFileBox').innerHTML = drivePreviewHtml(ord.file, 'file thiết kế');
+  const imgBox = document.getElementById('previewImgBox');
+  imgBox.className = 'min-h-[14rem] max-h-96 overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 block';
+  imgBox.innerHTML = renderMediaPreview(ord.img, null, 'ảnh mẫu');
 
-  const openErrs = RECORDS.filter(r => String(r.order).trim().toLowerCase() === String(ord.o).trim().toLowerCase() && !isDone(r));
+  const fileBox = document.getElementById('previewFileBox');
+  fileBox.className = 'min-h-[14rem] max-h-96 overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 block';
+  fileBox.innerHTML = renderMediaPreview(ord.file, ord.folder_files || [], 'file thiết kế');
+
+  const openErrs = RECORDS.filter(r => normCodeKey(r.order) === normCodeKey(ord.o) && !isDone(r));
   const warn = document.getElementById('orderErrWarning');
   warn.classList.toggle('hidden', !openErrs.length);
   if (openErrs.length) warn.textContent = `🚨 CẢNH BÁO: Đơn này đang có ${openErrs.length} lỗi QC mở (${openErrs.map(x => x.id).join(', ')}). Bấm PASS sẽ tự động đóng lỗi cũ!`;
@@ -621,23 +650,14 @@ function showScanAlert(msg, col) {
 async function confirmPassQc(ord, openIds) {
   if (!AUTH) { openLoginModal(); return; }
   const btn = document.getElementById('btnConfirmPass');
-  btn.disabled = true;
-  btn.textContent = '⏳ Đang ghi LOG_CONG_DOAN...';
+  btn.disabled = true; btn.textContent = '⏳ Đang ghi LOG_CONG_DOAN...';
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
       body: JSON.stringify({
-        action: 'record_pass',
-        staff: AUTH.staff,
-        password: AUTH.password,
-        stage: AUTH.stage,
-        order_id: ord.o,
-        customer: ord.c,
-        cust_group: ord.sheet,
-        sku: ord.s,
-        qty: ord.q || 1,
-        close_open_qc: openIds.length > 0,
-        open_qc_ids: openIds
+        action: 'record_pass', staff: AUTH.staff, password: AUTH.password, stage: AUTH.stage,
+        order_id: ord.o, customer: ord.c, cust_group: ord.sheet, sku: ord.s, qty: ord.q || 1,
+        close_open_qc: openIds.length > 0, open_qc_ids: openIds
       })
     });
     const out = JSON.parse(await res.text());
@@ -648,8 +668,7 @@ async function confirmPassQc(ord, openIds) {
   } catch (e) {
     showScanAlert('⚠️ Lỗi ghi log: ' + e.message, 'rose');
   } finally {
-    btn.disabled = false;
-    btn.textContent = '✅ Đối chiếu OK ➔ Xác nhận PASS QC';
+    btn.disabled = false; btn.textContent = '✅ Đối chiếu OK ➔ Xác nhận PASS QC';
   }
 }
 
@@ -659,6 +678,7 @@ function renderPassLogs() {
 function startScanner() { if (QR) return; QR = new Html5Qrcode('reader'); QR.start({ facingMode: 'environment' }, { fps: 10, qrbox: 200 }, txt => handleScanCode(txt)); }
 function stopScanner() { if (QR) { QR.stop().then(() => { QR.clear(); QR = null; }); } }
 
+// --- 7 PHÂN MỤC BÁO CÁO ---
 function setMainTab(t) {
   TAB = t;
   document.querySelectorAll('.mtab').forEach(b => {
@@ -674,12 +694,9 @@ function setMainTab(t) {
   document.getElementById('panel_' + t).classList.remove('hidden');
 
   const titles = {
-    exec: '🎛️ Báo cáo điều hành theo kỳ',
-    deep: '🔬 Phân tích chuyên sâu & Chi phí NVL',
-    custgroup: '👥 Báo cáo theo Nhóm khách hàng',
-    dept: '🏢 Báo cáo theo Phòng ban & Công đoạn',
-    staff: '🧑‍🔧 Tra cứu sự cố theo Nhân sự',
-    awards: '🏆 Vinh danh Zero Defects & Bứt phá',
+    exec: '🎛️ Báo cáo điều hành theo kỳ', deep: '🔬 Phân tích chuyên sâu & Chi phí NVL',
+    custgroup: '👥 Báo cáo theo Nhóm khách hàng', dept: '🏢 Báo cáo theo Phòng ban & Công đoạn',
+    staff: '🧑‍🔧 Tra cứu sự cố theo Nhân sự', awards: '🏆 Vinh danh Zero Defects & Bứt phá',
     cases: '📋 Sổ chi tiết QC & Xử lý trực tiếp'
   };
   document.getElementById('sectionTitleBadge').textContent = titles[t] || 'QC';
@@ -699,11 +716,7 @@ function setTodayChartUnit(u) {
 function renderTodaySection() {
   const today = getDay(0);
   document.getElementById('todayLabel').textContent = fmtVi(today);
-  const newToday = RECORDS.filter(r => r._date === today);
-  const openAll = RECORDS.filter(r => !isDone(r));
-  const openL34 = openAll.filter(isL34);
-  const openLeak = openAll.filter(isLeak);
-  const doneAll = RECORDS.filter(isDone);
+  const newToday = RECORDS.filter(r => r._date === today), openAll = RECORDS.filter(r => !isDone(r)), openL34 = openAll.filter(isL34), openLeak = openAll.filter(isLeak), doneAll = RECORDS.filter(isDone);
   const sumQ = arr => arr.reduce((s, r) => s + r.qty, 0);
 
   document.getElementById('todayCards').innerHTML = [
@@ -720,24 +733,19 @@ function renderTodaySection() {
 
 function renderTodayCharts() {
   if (typeof Chart === 'undefined' || TAB !== 'exec') return;
-  const openAll = RECORDS.filter(r => !isDone(r));
-  const dm = new Map();
+  const openAll = RECORDS.filter(r => !isDone(r)), dm = new Map();
   let cL34 = 0, cL2 = 0, cL1 = 0, qL34 = 0, qL2 = 0, qL1 = 0;
 
   openAll.forEach(r => {
-    const d = r.dept || 'Khác';
-    const rca = (r.rca || '').toUpperCase();
+    const d = r.dept || 'Khác', rca = (r.rca || '').toUpperCase();
     if (!dm.has(d)) dm.set(d, { dept: d, l34C: 0, l34Q: 0, l2C: 0, l2Q: 0, l1C: 0, l1Q: 0, totC: 0, totQ: 0 });
-    const g = dm.get(d);
-    g.totC++;
-    g.totQ += r.qty;
+    const g = dm.get(d); g.totC++; g.totQ += r.qty;
     if (rca.includes('L3') || rca.includes('L4')) { g.l34C++; g.l34Q += r.qty; cL34++; qL34 += r.qty; }
     else if (rca.includes('L2')) { g.l2C++; g.l2Q += r.qty; cL2++; qL2 += r.qty; }
     else { g.l1C++; g.l1Q += r.qty; cL1++; qL1 += r.qty; }
   });
 
-  const isQ = TODAY_UNIT === 'qty';
-  const top8 = [...dm.values()].sort((a, b) => isQ ? b.totQ - a.totQ : b.totC - a.totC).slice(0, 8);
+  const isQ = TODAY_UNIT === 'qty', top8 = [...dm.values()].sort((a, b) => isQ ? b.totQ - a.totQ : b.totC - a.totC).slice(0, 8);
   CHART_STATE.topDepts = top8.map(x => x.dept);
   const ds = [top8.map(x => isQ ? x.l34Q : x.l34C), top8.map(x => isQ ? x.l2Q : x.l2C), top8.map(x => isQ ? x.l1Q : x.l1C)];
 
@@ -758,10 +766,7 @@ function renderTodayCharts() {
       },
       options: {
         indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-        onClick: (e, els, ch) => {
-          const h = ch.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true)[0] || els[0];
-          if (h) openDrilldownWithList('🏢 Tồn chưa đóng: ' + CHART_STATE.topDepts[h.index], openAll.filter(r => (r.dept || 'Khác') === CHART_STATE.topDepts[h.index]), 'cases');
-        },
+        onClick: (e, els, ch) => { const h = ch.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true)[0] || els[0]; if (h) openDrilldownWithList('🏢 Tồn chưa đóng: ' + CHART_STATE.topDepts[h.index], openAll.filter(r => (r.dept || 'Khác') === CHART_STATE.topDepts[h.index]), 'cases'); },
         plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }, datalabels: { display: 'auto', color: '#fff', font: { size: 9, weight: '700' }, formatter: v => v > 0 ? fmt(v) : '' } },
         scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } }
       }
@@ -769,86 +774,51 @@ function renderTodayCharts() {
   }
 
   const uVals = isQ ? [qL34, qL2, qL1] : [cL34, cL2, cL1];
-  if (CHARTS.todayRca) {
-    CHARTS.todayRca.data.datasets[0].data = uVals;
-    CHARTS.todayRca.update('none');
-  } else {
+  if (CHARTS.todayRca) { CHARTS.todayRca.data.datasets[0].data = uVals; CHARTS.todayRca.update('none'); }
+  else {
     CHARTS.todayRca = new Chart(document.getElementById('todayRcaChart'), {
       type: 'doughnut',
       data: { labels: ['L3 / L4', 'L2', 'L1 / Khác'], datasets: [{ data: uVals, backgroundColor: ['#e11d48', '#d97706', '#0284c7'], borderWidth: 1.5, borderColor: '#fff' }] },
       options: {
         responsive: true, maintainAspectRatio: false, cutout: '52%',
-        onClick: (e, els) => {
-          if (!els[0]) return;
-          const idx = els[0].index;
-          const list = openAll.filter(r => {
-            const s = (r.rca || '').toUpperCase();
-            if (idx === 0) return s.includes('L3') || s.includes('L4');
-            if (idx === 1) return s.includes('L2');
-            return !s.includes('L2') && !s.includes('L3') && !s.includes('L4');
-          });
-          openDrilldownWithList('⏱️ Tồn chưa đóng theo RCA', list, 'cases');
-        },
-        plugins: {
-          legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
-          datalabels: { color: '#fff', font: { size: 9.5, weight: '700' }, formatter: (v, c) => { const s = c.dataset.data.reduce((a, b) => a + b, 0) || 1; return v > 0 && (v / s * 100) >= 5 ? `${fmt(v)}\n(${(v / s * 100).toFixed(0)}%)` : ''; } }
-        }
+        onClick: (e, els) => { if (!els[0]) return; const idx = els[0].index; openDrilldownWithList('⏱️ Tồn chưa đóng theo RCA', openAll.filter(r => { const s = (r.rca || '').toUpperCase(); return idx === 0 ? (s.includes('L3') || s.includes('L4')) : idx === 1 ? s.includes('L2') : (!s.includes('L2') && !s.includes('L3') && !s.includes('L4')); }), 'cases'); },
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }, datalabels: { color: '#fff', font: { size: 9.5, weight: '700' }, formatter: (v, c) => { const s = c.dataset.data.reduce((a, b) => a + b, 0) || 1; return v > 0 && (v / s * 100) >= 5 ? `${fmt(v)}\n(${(v / s * 100).toFixed(0)}%)` : ''; } } }
       }
     });
   }
 }
 
 function applyQuickRange(type) {
-  currentRange = type;
-  currentPage = 1;
-  const t = getDay(0);
-  let from = t, to = t;
+  currentRange = type; currentPage = 1;
+  const t = getDay(0); let from = t, to = t;
   if (type === 'yesterday') from = to = getDay(-1);
   else if (type === '3d') from = getDay(-2);
   else if (type === '7d') from = getDay(-6);
   else if (type === '30d') from = getDay(-29);
   else if (type === 'all') { from = ''; to = ''; }
-  document.getElementById('fromDate').value = from;
-  document.getElementById('toDate').value = to;
-  document.querySelectorAll('.qbtn').forEach(b => {
-    b.className = b.dataset.range === type ? 'qbtn px-2.5 py-1 rounded-md text-xs font-semibold bg-[#1E3A5F] text-white shadow-xs cursor-pointer' : 'qbtn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 cursor-pointer';
-  });
+  document.getElementById('fromDate').value = from; document.getElementById('toDate').value = to;
+  document.querySelectorAll('.qbtn').forEach(b => { b.className = b.dataset.range === type ? 'qbtn px-2.5 py-1 rounded-md text-xs font-semibold bg-[#1E3A5F] text-white shadow-xs cursor-pointer' : 'qbtn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 cursor-pointer'; });
   renderFiltered();
 }
 
 function renderFiltered(preservePage = false) {
   if (!preservePage) currentPage = 1;
-  const from = document.getElementById('fromDate').value;
-  const to = document.getElementById('toDate').value;
-  const d = document.getElementById('fDept').value;
-  const c = document.getElementById('fCust').value;
-  const g = document.getElementById('fGroup').value;
-  const rca = document.getElementById('fRca').value;
-  const st = document.getElementById('fStatus').value;
-  const q = document.getElementById('fSearch').value.trim().toLowerCase();
+  const from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+  const d = document.getElementById('fDept').value, c = document.getElementById('fCust').value, g = document.getElementById('fGroup').value, rca = document.getElementById('fRca').value, st = document.getElementById('fStatus').value, q = document.getElementById('fSearch').value.trim().toLowerCase();
 
   const labels = { today: 'Hôm nay', yesterday: 'Hôm qua', '3d': '3 ngày', '7d': '7 ngày', '30d': '30 ngày', all: 'Tất cả', custom: 'Tùy chỉnh' };
   const dp = (from && to) ? (from === to ? ` (${fmtVi(from)})` : ` (${fmtVi(from)} ➔ ${fmtVi(to)})`) : ' (Toàn bộ)';
   document.getElementById('stickyPeriodBadge').textContent = `Kỳ: ${labels[currentRange] || 'Kỳ lọc'}${dp}`;
 
   LAST_FILTERED = RECORDS.filter(r =>
-    (!from || (r._date && r._date >= from)) &&
-    (!to || (r._date && r._date <= to)) &&
-    (!d || r.dept === d) &&
-    (!c || r.cust === c) &&
-    (!g || r.grp === g) &&
-    (!rca || r.rca === rca) &&
-    (!st || r.status === st) &&
-    (!q || JSON.stringify(r).toLowerCase().includes(q))
+    (!from || (r._date && r._date >= from)) && (!to || (r._date && r._date <= to)) &&
+    (!d || r.dept === d) && (!c || r.cust === c) && (!g || r.grp === g) &&
+    (!rca || r.rca === rca) && (!st || r.status === st) && (!q || JSON.stringify(r).toLowerCase().includes(q))
   );
 
   document.getElementById('filterSummary').innerHTML = `Kỳ: <b>${from || 'Đầu kỳ'} ➔ ${to || 'Hiện tại'}</b> • Bộ phận: <b>${d || 'Tất cả'}</b> • Khách: <b>${c || 'Tất cả'}</b> • Tìm thấy: <b class="text-sky-700">${fmt(LAST_FILTERED.length)}</b> vụ QC.`;
 
-  const totQ = LAST_FILTERED.reduce((s, r) => s + r.qty, 0);
-  const openC = LAST_FILTERED.filter(r => !isDone(r)).length;
-  const l34C = LAST_FILTERED.filter(isL34).length;
-  const leakC = LAST_FILTERED.filter(isLeak).length;
-  const doneC = LAST_FILTERED.length - openC;
+  const totQ = LAST_FILTERED.reduce((s, r) => s + r.qty, 0), openC = LAST_FILTERED.filter(r => !isDone(r)).length, l34C = LAST_FILTERED.filter(isL34).length, leakC = LAST_FILTERED.filter(isLeak).length, doneC = LAST_FILTERED.length - openC;
 
   document.getElementById('kpiGrid').innerHTML = [
     ['Tổng vụ QC', fmt(LAST_FILTERED.length), 'text-slate-900', 'ALL'],
@@ -912,14 +882,8 @@ function renderWeightChart() {
 function renderPeriodCharts(filtered) {
   if (typeof Chart === 'undefined') return;
   const dm = new Map();
-  filtered.forEach(r => {
-    if (!r._date) return;
-    if (!dm.has(r._date)) dm.set(r._date, { c: 0, cusQ: 0, fbaQ: 0 });
-    const g = dm.get(r._date); g.c++;
-    if ((r.grp || '').toUpperCase().includes('FBA')) g.fbaQ += r.qty; else g.cusQ += r.qty;
-  });
-  const days = [...dm.keys()].sort();
-  CHART_STATE.days = days;
+  filtered.forEach(r => { if (!r._date) return; if (!dm.has(r._date)) dm.set(r._date, { c: 0, cusQ: 0, fbaQ: 0 }); const g = dm.get(r._date); g.c++; if ((r.grp || '').toUpperCase().includes('FBA')) g.fbaQ += r.qty; else g.cusQ += r.qty; });
+  const days = [...dm.keys()].sort(); CHART_STATE.days = days;
   const lbls = days.map(d => d.slice(8, 10) + '/' + d.slice(5, 7)), cus = days.map(d => dm.get(d).cusQ), fba = days.map(d => dm.get(d).fbaQ), cnt = days.map(d => dm.get(d).c);
   if (CHARTS.trend) { CHARTS.trend.data.labels = lbls; CHARTS.trend.data.datasets[0].data = cus; CHARTS.trend.data.datasets[1].data = fba; CHARTS.trend.data.datasets[2].data = cnt; CHARTS.trend.update('none'); }
   else CHARTS.trend = new Chart(document.getElementById('trendChart'), { data: { labels: lbls, datasets: [{ type: 'bar', label: 'SP Customs', data: cus, backgroundColor: '#0284c7', stack: 'sp', yAxisID: 'y', datalabels: { display: 'auto', color: '#fff', font: { size: 9, weight: '700' }, formatter: v => v > 0 ? fmt(v) : '' } }, { type: 'bar', label: 'SP FBA', data: fba, backgroundColor: '#f59e0b', stack: 'sp', yAxisID: 'y', datalabels: { display: 'auto', color: '#78350f', font: { size: 9, weight: '700' }, formatter: v => v > 0 ? fmt(v) : '' } }, { type: 'line', label: 'Số vụ', data: cnt, borderColor: '#1e3a5f', backgroundColor: '#1e3a5f', borderWidth: 2, tension: 0.25, yAxisID: 'y1', datalabels: { display: 'auto', align: 'top', color: '#1e3a5f', font: { size: 9, weight: '700' }, formatter: v => v > 0 ? fmt(v) : '' } }] }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, onClick: (e, els, ch) => { const h = ch.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true)[0] || els[0]; if (h) { const dy = CHART_STATE.days[h.index]; openDrilldownWithList('📈 Sự cố ngày ' + fmtVi(dy), LAST_FILTERED.filter(r => r._date === dy), 'cases'); } }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }, scales: { y: { stacked: true, beginAtZero: true }, y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } } } } });
@@ -930,8 +894,7 @@ function renderPeriodCharts(filtered) {
 }
 
 function renderDeepTab(f, totQ) {
-  const nvlYes = f.filter(r => (r.nvl || '').includes('Có tiêu hao'));
-  const nvlNo = f.filter(r => !(r.nvl || '').includes('Có tiêu hao'));
+  const nvlYes = f.filter(r => (r.nvl || '').includes('Có tiêu hao')), nvlNo = f.filter(r => !(r.nvl || '').includes('Có tiêu hao'));
   const qYes = nvlYes.reduce((s, r) => s + r.qty, 0), qNo = nvlNo.reduce((s, r) => s + r.qty, 0);
   document.getElementById('nvlCards').innerHTML = [
     ['📦 Vụ có tiêu hao NVL', `${fmt(nvlYes.length)} vụ (${fmt(qYes)} SP)`, 'Phát sinh in/cắt/làm lại vật tư', 'border-rose-200 bg-rose-50/40 text-rose-700'],
@@ -1058,15 +1021,11 @@ function openDrilldownWithList(title, list, defView = 'cases') {
 function closeDrilldown() { document.getElementById('detailModal').classList.replace('flex', 'hidden'); }
 function setModalView(v) {
   MODAL_VIEW = v;
-  document.querySelectorAll('.mview-btn').forEach(b => {
-    const a = b.dataset.mview === v;
-    b.className = a ? 'mview-btn px-3 py-1 rounded text-xs font-semibold bg-slate-900 text-white cursor-pointer' : 'mview-btn px-3 py-1 rounded text-xs font-medium text-slate-600 cursor-pointer';
-  });
+  document.querySelectorAll('.mview-btn').forEach(b => { const a = b.dataset.mview === v; b.className = a ? 'mview-btn px-3 py-1 rounded text-xs font-semibold bg-slate-900 text-white cursor-pointer' : 'mview-btn px-3 py-1 rounded text-xs font-medium text-slate-600 cursor-pointer'; });
   renderModalRows();
 }
 function renderModalRows() {
-  const q = document.getElementById('modalSearch').value.trim().toLowerCase();
-  const mat = q ? MODAL_LIST.filter(r => JSON.stringify(r).toLowerCase().includes(q)) : MODAL_LIST;
+  const q = document.getElementById('modalSearch').value.trim().toLowerCase(), mat = q ? MODAL_LIST.filter(r => JSON.stringify(r).toLowerCase().includes(q)) : MODAL_LIST;
   const h = document.getElementById('modalHead'), b = document.getElementById('modalRows');
   if (MODAL_VIEW === 'dept' || MODAL_VIEW === 'error') {
     const fld = MODAL_VIEW === 'dept' ? 'dept' : 'err', mp = new Map();
@@ -1082,71 +1041,43 @@ function renderModalRows() {
 function fillDrops() {
   const set = (id, arr, all) => { const el = document.getElementById(id); if (el) el.innerHTML = (all ? '<option value="">Tất cả</option>' : '') + arr.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(''); };
   const uniq = (k, fld) => [...new Set([...(LISTS[k] || []), ...RECORDS.map(r => r[fld]).filter(Boolean)])].sort();
-  set('fDept', uniq('Bộ phận gây lỗi', 'dept'), true);
-  set('fCust', uniq('Khách hàng', 'cust'), true);
-  set('fGroup', uniq('Nhóm khách hàng', 'grp'), true);
-  set('fRca', uniq('Cấp độ RCA', 'rca'), true);
-  set('fStatus', uniq('Trạng thái xử lý', 'status'), true);
-  set('eCust', uniq('Khách hàng', 'cust'), false);
-  set('eStage', uniq('Công đoạn phát hiện', 'stage'), false);
-  set('eDept', uniq('Bộ phận gây lỗi', 'dept'), false);
-  set('eErrGroup', uniq('Nhóm mã lỗi', 'err'), false);
-  set('eStatus', uniq('Trạng thái xử lý', 'status'), false);
+  set('fDept', uniq('Bộ phận gây lỗi', 'dept'), true); set('fCust', uniq('Khách hàng', 'cust'), true);
+  set('fGroup', uniq('Nhóm khách hàng', 'grp'), true); set('fRca', uniq('Cấp độ RCA', 'rca'), true); set('fStatus', uniq('Trạng thái xử lý', 'status'), true);
+  set('eCust', uniq('Khách hàng', 'cust'), false); set('eStage', uniq('Công đoạn phát hiện', 'stage'), false);
+  set('eDept', uniq('Bộ phận gây lỗi', 'dept'), false); set('eErrGroup', uniq('Nhóm mã lỗi', 'err'), false); set('eStatus', uniq('Trạng thái xử lý', 'status'), false);
   const stf = [...new Set([...(LISTS['Nhân sự chịu trách nhiệm'] || []), ...STAFF_ACCOUNTS.map(x => x.name), ...RECORDS.map(r => r.staff).filter(Boolean)])].sort();
   document.getElementById('eStaff').innerHTML = '<option value="">-- Chọn nhân sự --</option>' + stf.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
 }
 function openEditModal(id) {
   const r = id ? (RECORDS.find(x => x.id === id) || {}) : {};
-  document.getElementById('eQcId').value = id || '';
-  document.getElementById('editTitle').textContent = id ? `✏️ Xử lý ${id}` : '➕ Báo lỗi QC mới';
-  if (r.cust) document.getElementById('eCust').value = r.cust;
-  document.getElementById('eOrder').value = r.order || '';
-  document.getElementById('eQty').value = r.qty || 1;
-  if (r.stage) document.getElementById('eStage').value = r.stage;
-  if (r.dept) document.getElementById('eDept').value = r.dept;
-  document.getElementById('eStaff').value = r.staff || '';
-  if (r.err) document.getElementById('eErrGroup').value = r.err;
-  if (r.status) document.getElementById('eStatus').value = r.status;
-  document.getElementById('eNvl').value = '';
-  document.getElementById('eDetail').value = r.detail || '';
+  document.getElementById('eQcId').value = id || ''; document.getElementById('editTitle').textContent = id ? `✏️ Xử lý ${id}` : '➕ Báo lỗi QC mới';
+  if (r.cust) document.getElementById('eCust').value = r.cust; document.getElementById('eOrder').value = r.order || ''; document.getElementById('eQty').value = r.qty || 1;
+  if (r.stage) document.getElementById('eStage').value = r.stage; if (r.dept) document.getElementById('eDept').value = r.dept;
+  document.getElementById('eStaff').value = r.staff || ''; if (r.err) document.getElementById('eErrGroup').value = r.err;
+  if (r.status) document.getElementById('eStatus').value = r.status; document.getElementById('eNvl').value = ''; document.getElementById('eDetail').value = r.detail || '';
   document.getElementById('editModal').classList.replace('hidden', 'flex');
 }
 function closeEditModal() { document.getElementById('editModal').classList.replace('flex', 'hidden'); }
 async function submitQcForm(e) {
-  e.preventDefault();
-  const btn = document.getElementById('eSubmitBtn');
-  btn.disabled = true;
-  btn.textContent = '⏳ Đang lưu...';
+  e.preventDefault(); const btn = document.getElementById('eSubmitBtn'); btn.disabled = true; btn.textContent = '⏳ Đang lưu...';
   const id = document.getElementById('eQcId').value;
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
       body: JSON.stringify({
-        action: id ? 'update_qc' : 'create_qc',
-        qc_id: id,
-        customer: document.getElementById('eCust').value,
-        order_id: document.getElementById('eOrder').value,
-        qty: document.getElementById('eQty').value,
-        stage: document.getElementById('eStage').value,
-        dept: document.getElementById('eDept').value,
-        staff: document.getElementById('eStaff').value,
-        error_group: document.getElementById('eErrGroup').value,
-        status: document.getElementById('eStatus').value,
-        nvl_confirm: document.getElementById('eNvl').value || undefined,
-        detail: document.getElementById('eDetail').value,
+        action: id ? 'update_qc' : 'create_qc', qc_id: id,
+        customer: document.getElementById('eCust').value, order_id: document.getElementById('eOrder').value,
+        qty: document.getElementById('eQty').value, stage: document.getElementById('eStage').value,
+        dept: document.getElementById('eDept').value, staff: document.getElementById('eStaff').value,
+        error_group: document.getElementById('eErrGroup').value, status: document.getElementById('eStatus').value,
+        nvl_confirm: document.getElementById('eNvl').value || undefined, detail: document.getElementById('eDetail').value,
         reporter: AUTH ? AUTH.staff : ''
       })
     });
-    const out = JSON.parse(await res.text());
-    closeEditModal();
-    alert(out.ok ? '✅ ' + out.message : '⚠️ ' + out.error);
-    startProgressiveLoad(true);
-  } catch (err) {
-    alert('⚠️ Lỗi lưu dữ liệu: ' + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '💾 Lưu lên Sheets';
-  }
+    const out = JSON.parse(await res.text()); closeEditModal();
+    alert(out.ok ? '✅ ' + out.message : '⚠️ ' + out.error); startProgressiveLoad(true);
+  } catch (err) { alert('⚠️ Lỗi lưu dữ liệu: ' + err.message); }
+  finally { btn.disabled = false; btn.textContent = '💾 Lưu lên Sheets'; }
 }
 
 document.querySelectorAll('.qbtn').forEach(b => b.addEventListener('click', () => applyQuickRange(b.dataset.range)));
