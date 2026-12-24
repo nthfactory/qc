@@ -103,7 +103,7 @@
           </div>
         </div>
 
-        <div id="designMainCard" class="lg:col-span-4 bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-xs space-y-3 min-h-[82vh] flex flex-col transition-colors">
+        <div id="designMainCard" class="lg:col-span-4 bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-xs space-y-3 min-h-[86vh] flex flex-col transition-colors">
           <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2">
             <div class="flex items-center gap-2 flex-wrap">
               <h2 class="font-bold text-slate-800 text-xs uppercase">🖼️ Khu vực hiển thị Bản vẽ thiết kế & Đối chiếu QC</h2>
@@ -141,7 +141,7 @@
                   <span>📐 Bản vẽ thiết kế chuẩn (TRA_CUU — Thumbnail siêu tốc)</span>
                   <div id="pdfViewSwitch" class="flex items-center gap-1.5"></div>
                 </div>
-                <div id="previewFileBox" class="flex-1 min-h-[64vh] max-h-[72vh] overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 text-xs text-slate-400 flex flex-col">Không có file</div>
+                <div id="previewFileBox" class="flex-1 min-h-[72vh] max-h-[82vh] overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 text-xs text-slate-400 flex flex-col">Không có file</div>
               </div>
 
               <div id="designImgCol" class="lg:col-span-4 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col">
@@ -149,7 +149,7 @@
                   <span>🎨 Ảnh mẫu & Quy cách DS</span>
                   <span class="text-[10px] text-slate-400">Chạm ảnh phóng to</span>
                 </div>
-                <div id="previewImgBox" class="flex-1 min-h-[64vh] max-h-[72vh] overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 text-xs text-slate-400">Không có ảnh</div>
+                <div id="previewImgBox" class="flex-1 min-h-[72vh] max-h-[82vh] overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 text-xs text-slate-400">Không có ảnh</div>
               </div>
             </div>
           </div>
@@ -586,7 +586,6 @@ function refreshAllSources(force = false) {
   startProgressiveLoad(force);
 }
 
-// --- LỚP PRELOAD & TRA CỨU NHANH CỦA PROGRESS ---
 function expandDriveUrl_(compact) {
   if (!compact) return '';
   return String(compact).indexOf('F:') === 0 ? 'https://drive.google.com/file/d/' + String(compact).slice(2) + '/view' : String(compact);
@@ -611,14 +610,7 @@ function indexProgressPreload_(items) {
       const id = extractDriveFileId(fullUrl);
       if (id) files = [{ id, name: code, url: fullUrl }];
     }
-    PG_CACHE[code] = {
-      orderCode: code,
-      origUrl: fullUrl,
-      specs: row[2] || '',
-      isFolder,
-      files,
-      resolved: !isFolder || files.length > 0
-    };
+    PG_CACHE[code] = { orderCode: code, origUrl: fullUrl, specs: row[2] || '', isFolder, files, resolved: !isFolder || files.length > 0 };
     count++;
   }
   PG_PRELOAD_COUNT = count;
@@ -695,14 +687,7 @@ function fetchDesignFromProgress_(code, seq) {
       const id = extractDriveFileId(res.pdfUrl);
       if (id) files.push({ id, name: res.orderCode || code, url: res.pdfUrl });
     }
-    const entry = {
-      orderCode: res.orderCode || code,
-      origUrl: res.origUrl || res.pdfUrl || '',
-      specs: res.specs || '',
-      isFolder: Boolean(res.isFolder),
-      files,
-      resolved: true
-    };
+    const entry = { orderCode: res.orderCode || code, origUrl: res.origUrl || res.pdfUrl || '', specs: res.specs || '', isFolder: Boolean(res.isFolder), files, resolved: true };
     PG_CACHE[code] = entry;
     applyProgressDesignToUI_(code, entry, seq);
     document.getElementById('scanAlert').classList.add('hidden');
@@ -772,7 +757,7 @@ function extractDriveFileId(u) {
   return '';
 }
 function toDriveEmbedUrl(url) { const fId = extractDriveFileId(url); return fId ? `https://drive.google.com/file/d/${fId}/preview` : url; }
-function fallbackImgToIframe(imgEl, previewUrl) { const iframe = document.createElement('iframe'); iframe.src = previewUrl; iframe.className = 'w-full h-56 border-0'; imgEl.replaceWith(iframe); }
+function fallbackImgToIframe(imgEl, previewUrl) { const iframe = document.createElement('iframe'); iframe.src = previewUrl; iframe.className = 'w-full h-[68vh] border-0'; imgEl.replaceWith(iframe); }
 function parseMediaAndNotes(rawText) {
   const txt = String(rawText || '').trim(); if (!txt || txt === '—') return { urls: [], notes: '' };
   const urlRegex = /(?:https?:\/\/)?(?:drive\.google\.com|i\.etsystatic\.com|cdn\.[^\s]+|prnt\.sc|chatgpt\.com)[^\s<>"']+/gi;
@@ -788,12 +773,12 @@ function renderMediaPreview(rawText, emptyLabel) {
     const fileId = extractDriveFileId(u), folderM = u.match(/folders\/([a-zA-Z0-9_-]+)/);
     const isDirectImg = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].some(ext => u.toLowerCase().includes(ext)) || u.includes('etsystatic') || u.includes('cdn.');
     if (fileId) {
-      const thumb = `https://lh3.googleusercontent.com/d/${fileId}=s1200`, prev = `https://drive.google.com/file/d/${fileId}/preview`, lbIdx = LB_ITEMS.length;
+      const thumb = `https://lh3.googleusercontent.com/d/${fileId}=s2048`, prev = `https://drive.google.com/file/d/${fileId}/preview`, lbIdx = LB_ITEMS.length;
       LB_ITEMS.push({ thumb, orig: u, name: 'Ảnh mẫu Drive' });
-      items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightboxIdx(${lbIdx})" class="w-full h-56 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở file Drive</a></div>`);
+      items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightboxIdx(${lbIdx})" class="w-full h-72 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở file Drive</a></div>`);
     } else if (isDirectImg) {
       const lbIdx = LB_ITEMS.length; LB_ITEMS.push({ thumb: u, orig: u, name: 'Ảnh mẫu khách' });
-      items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${escAttr(u)}" onclick="openLightboxIdx(${lbIdx})" class="w-full h-56 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở ảnh gốc</a></div>`);
+      items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${escAttr(u)}" onclick="openLightboxIdx(${lbIdx})" class="w-full h-72 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở ảnh gốc</a></div>`);
     } else if (folderM) items.push(`<a href="${escAttr(u)}" target="_blank" class="flex items-center justify-center p-3 rounded-lg border border-sky-200 bg-sky-50 text-sky-800 font-semibold text-xs hover:bg-sky-100">📂 Mở Folder Drive</a>`);
     else items.push(`<a href="${escAttr(u)}" target="_blank" class="flex items-center justify-center p-3 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-semibold text-xs hover:bg-slate-100">🔗 ${esc(u.slice(0, 35))}...</a>`);
   });
@@ -804,25 +789,25 @@ function renderMediaPreview(rawText, emptyLabel) {
 function renderDesignThumbGrid() {
   const fileBox = document.getElementById('previewFileBox'), dFiles = CUR_DESIGN_FILES;
   if (!dFiles.length) return;
-  const cols = dFiles.length === 1 ? 'grid-cols-1' : dFiles.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3';
-  const hCls = dFiles.length === 1 ? 'h-[58vh]' : 'h-60';
-  fileBox.innerHTML = `<div class="grid ${cols} gap-2.5 w-full">` + dFiles.map((f, idx) => {
-    const thumb = `https://lh3.googleusercontent.com/d/${f.id}=s1600`, prev = `https://drive.google.com/file/d/${f.id}/preview`, lbIdx = LB_ITEMS.length;
+  const cols = dFiles.length === 1 ? 'grid-cols-1' : 'grid-cols-1 xl:grid-cols-2';
+  const hCls = dFiles.length === 1 ? 'h-[68vh]' : 'h-[44vh]';
+  fileBox.innerHTML = `<div class="grid ${cols} gap-2.5 w-full flex-1">` + dFiles.map((f, idx) => {
+    const thumb = `https://lh3.googleusercontent.com/d/${f.id}=s2048`, prev = `https://drive.google.com/file/d/${f.id}/preview`, lbIdx = LB_ITEMS.length;
     LB_ITEMS.push({ thumb, orig: f.url, name: f.name });
-    return `<div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex flex-col shadow-xs"><div class="px-2.5 py-1.5 bg-slate-800 text-white text-[11px] font-semibold flex justify-between items-center gap-1"><span class="truncate">${idx + 1}. ${esc(f.name)}</span><button type="button" onclick="openPdfIframe(${idx})" class="shrink-0 px-1.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-[10px] cursor-pointer">📄 PDF</button></div><div class="bg-white flex-1 flex items-center justify-center p-1"><img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightboxIdx(${lbIdx})" class="w-full ${hCls} object-contain cursor-zoom-in" title="Chạm để phóng to"></div></div>`;
+    return `<div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-900 flex flex-col shadow-xs"><div class="px-2.5 py-1.5 bg-slate-800 text-white text-[11px] font-semibold flex justify-between items-center gap-1"><span class="truncate">${idx + 1}. ${esc(f.name)}</span><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="openLightboxIdx(${lbIdx})" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-[10px] cursor-pointer">🔍 Full</button><button type="button" onclick="openPdfIframe(${idx})" class="px-1.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-[10px] cursor-pointer">📄 PDF</button></div></div><div class="bg-white flex-1 flex items-center justify-center p-0.5 overflow-hidden"><img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightboxIdx(${lbIdx})" class="w-full ${hCls} object-contain scale-105 cursor-zoom-in" title="Chạm để phóng to"></div></div>`;
   }).join('') + `</div>`;
 }
 function openPdfIframe(idx) {
   const f = CUR_DESIGN_FILES[idx]; if (!f) return;
   const fileBox = document.getElementById('previewFileBox');
   const btns = CUR_DESIGN_FILES.map((x, i) => `<button type="button" onclick="openPdfIframe(${i})" class="px-2.5 py-1 rounded text-[11px] font-semibold ${i === idx ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} cursor-pointer">${i + 1}. ${esc(x.name)}</button>`).join('');
-  fileBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1.5 pb-2"><div class="flex flex-wrap gap-1">${btns}</div><button type="button" onclick="renderDesignThumbGrid()" class="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">🖼️ Về lưới Thumbnail</button></div><iframe src="${escAttr(toDriveEmbedUrl(f.url))}" class="w-full flex-1 min-h-[60vh] rounded border border-slate-200" allow="autoplay"></iframe>`;
+  fileBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1.5 pb-2"><div class="flex flex-wrap gap-1">${btns}</div><button type="button" onclick="renderDesignThumbGrid()" class="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">🖼️ Về lưới Thumbnail</button></div><iframe src="${escAttr(toDriveEmbedUrl(f.url))}" class="w-full flex-1 min-h-[72vh] rounded border border-slate-200" allow="autoplay"></iframe>`;
 }
 function openLightboxIdx(idx) {
   LB_IDX = Math.max(0, Math.min(idx, LB_ITEMS.length - 1));
   let lb = document.getElementById('imgLightbox');
   if (!lb) {
-    document.body.insertAdjacentHTML('beforeend', `<div id="imgLightbox" class="fixed inset-0 z-[60] hidden bg-slate-950/92 items-center justify-center p-4 flex-col gap-3" onclick="if(event.target===this)this.classList.replace('flex','hidden')"><div id="lbTitle" class="text-xs font-bold text-slate-200"></div><div class="flex items-center gap-3 max-w-full"><button type="button" onclick="stepLightbox(-1)" class="px-3 py-6 rounded-xl bg-white/10 hover:bg-white/20 text-white text-lg font-bold cursor-pointer">‹</button><img id="lbImg" class="max-h-[80vh] max-w-[82vw] object-contain rounded-lg shadow-2xl bg-white"><button type="button" onclick="stepLightbox(1)" class="px-3 py-6 rounded-xl bg-white/10 hover:bg-white/20 text-white text-lg font-bold cursor-pointer">›</button></div><div class="flex gap-3"><a id="lbLink" target="_blank" class="px-4 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">↗ Mở bản gốc Drive</a><button type="button" onclick="document.getElementById('imgLightbox').classList.replace('flex','hidden')" class="px-4 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold cursor-pointer">✕ Đóng</button></div></div>`);
+    document.body.insertAdjacentHTML('beforeend', `<div id="imgLightbox" class="fixed inset-0 z-[60] hidden bg-slate-950/92 items-center justify-center p-4 flex-col gap-3" onclick="if(event.target===this)this.classList.replace('flex','hidden')"><div id="lbTitle" class="text-xs font-bold text-slate-200"></div><div class="flex items-center gap-3 max-w-full"><button type="button" onclick="stepLightbox(-1)" class="px-3 py-6 rounded-xl bg-white/10 hover:bg-white/20 text-white text-lg font-bold cursor-pointer">‹</button><img id="lbImg" class="max-h-[84vh] max-w-[88vw] object-contain rounded-lg shadow-2xl bg-white"><button type="button" onclick="stepLightbox(1)" class="px-3 py-6 rounded-xl bg-white/10 hover:bg-white/20 text-white text-lg font-bold cursor-pointer">›</button></div><div class="flex gap-3"><a id="lbLink" target="_blank" class="px-4 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">↗ Mở bản gốc Drive</a><button type="button" onclick="document.getElementById('imgLightbox').classList.replace('flex','hidden')" class="px-4 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold cursor-pointer">✕ Đóng</button></div></div>`);
     lb = document.getElementById('imgLightbox');
   }
   const it = LB_ITEMS[LB_IDX]; if (!it) return;
