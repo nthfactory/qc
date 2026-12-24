@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.22)</title>
+<title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.23)</title>
 <link rel="icon" type="image/png" href="nthfactory.png" />
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -61,10 +61,8 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-
 </header>
 
 <main class="max-w-[1680px] mx-auto px-3 sm:px-5 py-3 space-y-4">
-<!-- KHU VỰC QUÉT & ĐỐI CHIẾU THIẾT KẾ: TỶ LỆ 1/5 (TRÁI) - 4/5 (PHẢI) -->
 <section id="panel_scan">
 <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 items-start">
-<!-- CỘT 1/5: QUÉT MÃ, TIẾN ĐỘ ĐƠN & NHẬT KÝ -->
 <div class="lg:col-span-1 space-y-3">
 <div id="scanBoxCard" class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2.5 transition-colors">
 <div class="flex justify-between items-center gap-1">
@@ -83,13 +81,11 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-
 <div id="scanAlert" class="hidden p-2 rounded-lg border text-[11px] font-semibold"></div>
 </div>
 
-<!-- Tiến độ công đoạn của đơn đang quét -->
 <div id="sideProgressCard" class="hidden bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2">
 <div class="font-bold text-slate-700 text-[11px] uppercase">📍 Tiến độ công đoạn</div>
 <div id="orderStagesBox" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
 </div>
 
-<!-- Nhật ký quét -->
 <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2">
 <div class="flex justify-between items-center gap-1">
 <h3 class="font-bold text-slate-700 text-[11px] uppercase">🕒 Nhật ký quét</h3>
@@ -106,7 +102,6 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-
 </div>
 </div>
 
-<!-- KHU VỰC 4/5: HIỂN THỊ BẢN VẼ THIẾT KẾ SIÊU TỐC -->
 <div id="designMainCard" class="lg:col-span-4 bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-xs space-y-3 min-h-[82vh] flex flex-col transition-colors">
 <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2">
 <div class="flex items-center gap-2 flex-wrap">
@@ -128,7 +123,6 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-
 </div>
 
 <div id="scanOrderDetail" class="hidden flex-1 flex flex-col space-y-2.5">
-<!-- Thanh thông tin đơn + Nút Pass / Báo lỗi đặt ngay trên cùng -->
 <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col xl:flex-row xl:justify-between xl:items-center gap-2.5">
 <div id="orderHeaderBox" class="min-w-0"></div>
 <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -139,9 +133,7 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-
 
 <div id="orderErrWarning" class="hidden p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-xs font-semibold"></div>
 
-<!-- Khung hiển thị thiết kế 4/5 màn hình -->
 <div id="designSplitGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1">
-<!-- Khung Bản vẽ PDF / Folder thiết kế (8/12) -->
 <div id="designPdfCol" class="lg:col-span-8 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col">
 <div class="flex justify-between items-center text-xs font-bold text-slate-700 flex-wrap gap-1">
 <span>📐 Bản vẽ thiết kế chuẩn (TRA_CUU — Thumbnail siêu tốc)</span>
@@ -150,7 +142,6 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-
 <div id="previewFileBox" class="flex-1 min-h-[64vh] max-h-[72vh] overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 text-xs text-slate-400 flex flex-col">Không có file</div>
 </div>
 
-<!-- Khung Ảnh mẫu & Quy cách (4/12) -->
 <div id="designImgCol" class="lg:col-span-4 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col">
 <div class="flex justify-between items-center text-xs font-bold text-slate-700">
 <span>🎨 Ảnh mẫu & Quy cách DS</span>
@@ -164,7 +155,6 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-
 </div>
 </section>
 
-<!-- KHU VỰC 7 PHÂN MỤC BÁO CÁO QC -->
 <div id="reportWrapper" class="hidden space-y-5">
 <section id="todaySection" class="space-y-3">
 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
@@ -416,6 +406,7 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyR2mc5lBYYQJPRntXXOiNLpQ63cf8WeE2VGpg2957vLSjwZTjlAZD0NSzh6NxJ5M2v/exec';
+const PG_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbwAJ1tBcHpvCoLpX1xcrKlJa1TnQ1IJ5dORwLjPL0e2TVDjuwfAow5ysPaNErYWray0/exec';
 const CACHE_KEY = 'NTH_QC_V422_CACHE';
 const AUTO_REFRESH_MS = 4 * 60 * 1000;
 
@@ -424,7 +415,7 @@ let AUTH = JSON.parse(localStorage.getItem('NTH_QC_AUTH') || 'null');
 let TAB = 'scan', currentRange = '7d', currentPage = 1, pageSize = 50;
 let QR = null, LAST_SCAN = new Map(), CHARTS = {}, CHART_STATE = { topDepts: [], days: [], weightLabels: [] };
 let TODAY_UNIT = 'qty', WEIGHT_MODE = 'dept', MODAL_LIST = [], MODAL_VIEW = 'cases', DESIGN_LAYOUT = 'split';
-let LB_ITEMS = [], LB_IDX = 0, CUR_DESIGN_FILES = [];
+let LB_ITEMS = [], LB_IDX = 0, CUR_DESIGN_FILES = [], PG_CACHE = {};
 
 if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
 Chart.register(ChartDataLabels);
@@ -438,8 +429,8 @@ window.addEventListener('resize', syncNav);
 syncNav();
 
 const fmt = n => (Number(n) || 0).toLocaleString('vi-VN');
-const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-const escAttr = s => String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]));
+const escAttr = s => String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '"');
 const fmtVi = iso => (iso && iso.length >= 10) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '';
 const getDay = off => {
 const d = new Date();
@@ -463,9 +454,7 @@ const p = document.getElementById('advancedFilters'), i = document.getElementByI
 p.classList.toggle('hidden', !h); p.classList.toggle('grid', h); i.textContent = h ? '▴' : '▾';
 };
 
-// --- PHẢN HỒI ÂM THANH + RUNG + NHÁY MÀN HÌNH ---
 function playFeedback(type) {
-// 1. Rung (hỗ trợ điện thoại & máy quét PDA)
 try {
 if (navigator.vibrate) {
 if (type === 'pass') navigator.vibrate([50, 40, 80]);
@@ -474,7 +463,6 @@ else navigator.vibrate(45);
 }
 } catch (e) {}
 
-// 2. Tiếng kêu Web Audio API
 try {
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 if (AudioCtx) {
@@ -495,7 +483,6 @@ setTimeout(() => ctx.close(), 500);
 }
 } catch (e) {}
 
-// 3. Nháy viền / nền
 const cls = (type === 'pass' || type === 'ok') ? 'flash-green' : type === 'warn' ? 'flash-amber' : 'flash-red';
 ['scanBoxCard', 'designMainCard'].forEach(id => {
 const el = document.getElementById(id);
@@ -706,7 +693,6 @@ if (!items.length) return html;
 return html + `<div class="grid grid-cols-1 gap-2 w-full">${items.join('')}</div>`;
 }
 
-// --- HIỂN THỊ THUMBNAIL SIÊU TỐC CHO NHIỀU FILE PDF & ẢNH ---
 function renderDesignThumbGrid() {
 const fileBox = document.getElementById('previewFileBox');
 const dFiles = CUR_DESIGN_FILES;
@@ -775,8 +761,68 @@ openLightboxIdx((LB_IDX + d + LB_ITEMS.length) % LB_ITEMS.length);
 
 function normCodeKey(c) { return String(c || '').trim().replace(/^#+/, '').toLowerCase(); }
 
+function fetchDesignFromProgress_(code) {
+const cbName = 'nthQcDesignCb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+const s = document.createElement('script');
+const cleanup = () => {
+  delete window[cbName];
+  if (s.parentNode) s.parentNode.removeChild(s);
+};
+const timer = setTimeout(cleanup, 12000);
+
+window[cbName] = function(res) {
+  clearTimeout(timer);
+  cleanup();
+  if (!res || !res.success) return;
+
+  const files = [];
+  if (Array.isArray(res.files) && res.files.length) {
+    res.files.forEach((f, idx) => {
+      const id = extractDriveFileId(f.url || '');
+      if (id) files.push({ id, name: f.name || (`File ${idx + 1}`), url: f.url });
+    });
+  } else if (res.hasLink && res.pdfUrl && !String(res.pdfUrl).includes('/folders/')) {
+    const id = extractDriveFileId(res.pdfUrl);
+    if (id) files.push({ id, name: res.orderCode || code, url: res.pdfUrl });
+  }
+
+  if (files.length) {
+    PG_CACHE[code] = files;
+    CUR_DESIGN_FILES = files;
+    const badge = document.getElementById('folderCountBadge');
+    if (badge) {
+      badge.textContent = `📁 Có ${files.length} file`;
+      badge.classList.remove('hidden');
+    }
+    const switchEl = document.getElementById('pdfViewSwitch');
+    if (switchEl) {
+      const orig = res.origUrl || res.pdfUrl || '';
+      switchEl.innerHTML =
+        (orig ? `<a href="${escAttr(orig)}" target="_blank" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-sky-700">↗ Mở gốc</a>` : '') +
+        `<button type="button" onclick="openPdfIframe(0)" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold cursor-pointer">📄 Xem PDF đầy đủ</button>`;
+    }
+    renderDesignThumbGrid();
+  }
+
+  if (res.specs) {
+    const imgBox = document.getElementById('previewImgBox');
+    if (imgBox && !imgBox.dataset.pgSpecs) {
+      imgBox.dataset.pgSpecs = '1';
+      imgBox.insertAdjacentHTML('afterbegin', `<div class="p-2.5 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-800"><b>📝 Quy cách TRA_CUU:</b>\n${esc(res.specs)}</div>`);
+    }
+  }
+  document.getElementById('scanAlert').classList.add('hidden');
+};
+s.onerror = function() {
+  clearTimeout(timer);
+  cleanup();
+};
+s.src = `${PG_LOOKUP_URL}?code=${encodeURIComponent(code)}&callback=${cbName}`;
+document.body.appendChild(s);
+}
+
 async function handleScanCode(raw) {
-const code = String(raw || '').trim();
+const code = String(raw || '').trim().replace(/^#+/, '').toUpperCase();
 const inp = document.getElementById('scanInput');
 inp.value = '';
 inp.focus();
@@ -797,11 +843,16 @@ renderScanDetail(cachedOrd);
 }
 
 showScanAlert(`🔍 Đang tải bản vẽ từ TRA_CUU cho đơn #${code}...`, 'sky');
+fetchDesignFromProgress_(code);
+
 try {
 const res = await fetch(`${API_URL}?action=lookup&order=${encodeURIComponent(code)}`);
 const data = JSON.parse(await res.text());
 if (data.ok && data.order) {
 if (!cachedOrd) playFeedback('ok');
+if (PG_CACHE[code] && PG_CACHE[code].length) {
+data.order.design_files = PG_CACHE[code];
+}
 renderScanDetail(data.order);
 return;
 }
@@ -833,16 +884,16 @@ document.getElementById('orderHeaderBox').innerHTML = `
 const stgs = [['🎨 Thiết kế', ord.ds_tag ? '✅' : '⏳'], ['🖨️ In UV', ord.p_uv || '—'], ['✂️ Cắt', ord.p_cut || '—'], ['🛠️ Gia công', ord.p_gc || '—'], ['🔎 QC', ord.p_qc || '—'], ['📦 Đóng gói', ord.p_pack || '—']];
 document.getElementById('orderStagesBox').innerHTML = stgs.map(([n, v]) => `<div class="p-1 rounded border text-center ${String(v).includes('✅') ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'}"><div class="font-bold text-[10px]">${n}</div><div class="truncate text-[10px]">${esc(v)}</div></div>`).join('');
 
-// Khung Ảnh mẫu & Quy cách
 const imgBox = document.getElementById('previewImgBox');
+delete imgBox.dataset.pgSpecs;
 const specsHtml = ord.design_specs ? `<div class="p-2.5 mb-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-700">${esc(ord.design_specs)}</div>` : '';
 imgBox.innerHTML = specsHtml + renderMediaPreview(ord.img, 'ảnh mẫu');
 
-// Khung Bản vẽ PDF / Folder thiết kế (Thumbnail siêu tốc cho nhiều file)
 const fileBox = document.getElementById('previewFileBox');
 const switchEl = document.getElementById('pdfViewSwitch');
 const countBadge = document.getElementById('folderCountBadge');
-CUR_DESIGN_FILES = ord.design_files || [];
+const ordKey = String(ord.o || '').trim().replace(/^#+/, '').toUpperCase();
+CUR_DESIGN_FILES = (ord.design_files && ord.design_files.length) ? ord.design_files : (PG_CACHE[ordKey] || []);
 
 if (CUR_DESIGN_FILES.length) {
 countBadge.textContent = `📁 Có ${CUR_DESIGN_FILES.length} file`;
@@ -923,7 +974,6 @@ if (QR) { QR.stop().then(() => { QR.clear(); QR = null; }); }
 document.getElementById('reader').classList.add('hidden');
 }
 
-// --- 7 PHÂN MỤC BÁO CÁO ---
 function setMainTab(t) {
 TAB = t;
 document.querySelectorAll('.mtab').forEach(b => {
