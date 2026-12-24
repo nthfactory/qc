@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo Cáo Điều Hành Chất Lượng QC (v4.11)</title>
+  <link rel="icon" type="image/png" href="nthfactory.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --nav-h: 60px; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased text-sm overflow-x-hidden">
+  <header id="topNavbar" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-white p-1 shadow-xs flex items-center justify-center overflow-hidden">
+          <img src="nthfactory.png" alt="NTH Factory" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <span class="hidden items-center justify-center text-base sm:text-lg">🛡️</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH CHẤT LƯỢNG QC</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.11</span>
+          </div>
+          <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto">
+        <span id="syncTime" class="text-[11px] sm:text-xs bg-slate-800 border border-slate-700 text-slate-200 px-2.5 sm:px-3 py-1.5 rounded-lg font-medium">⏳ Đang tải dữ liệu...</span>
+        <button onclick="loadData(true)" class="text-[11px] sm:text-xs bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3 sm:px-3.5 py-1.5 rounded-lg shadow-sm transition cursor-pointer">↻ Làm mới</button>
+        <button onclick="loadData(true)" class="text-[11px] sm:text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium px-3 sm:px-3.5 py-1.5 rounded-lg transition cursor-pointer">Tải toàn bộ</button>
+      </div>
+    </div>
+  </header>
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5 sm:space-y-6">
+    <section class="relative space-y-2.5 sm:space-y-3.5">
+      <div style="top: var(--nav-h);" class="sticky z-20 bg-slate-50/95 backdrop-blur py-2 -mx-3 px-3 sm:-mx-6 sm:px-6 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 leading-snug">
+          <span class="w-2.5 h-2.5 shrink-0 rounded-full bg-rose-500 ring-4 ring-rose-500/15"></span>
+          <span>Cảnh báo & Tình trạng tồn xử lý QC (<span id="todayLabel" class="text-sky-700"></span>)</span>
+        </h2>
+        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-sky-100 text-sky-800 border border-sky-200">Khu vực cố định hiện tại</span>
+      </div>
+      <div id="todayCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-3"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+        <div class="lg:col-span-7 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide truncate">📊 Top Bộ phận Tồn lỗi & Mức độ nghiêm trọng</h3>
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-md border border-slate-200 shrink-0">
+              <button type="button" data-tunit="qty" onclick="setTodayChartUnit('qty')" class="tunit-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-white cursor-pointer">Theo SP</button>
+              <button type="button" data-tunit="cases" onclick="setTodayChartUnit('cases')" class="tunit-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Theo Vụ</button>
+            </div>
+          </div>
+          <div class="relative h-56 sm:h-60 w-full flex-1"><canvas id="todayDeptChart"></canvas></div>
+        </div>
+        <div class="lg:col-span-5 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide truncate">⏱️ Cơ cấu Tồn chưa đóng theo Cấp độ RCA</h3>
+            <span class="text-[10px] text-slate-400 font-medium shrink-0">Chạm để xem</span>
+          </div>
+          <div class="relative h-56 sm:h-60 w-full flex-1"><canvas id="todayRcaChart"></canvas></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
+        <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+          <div>
+            <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">📋 Chi tiết sự cố mới & tồn chưa đóng theo Bộ phận</h3>
+            <span class="text-[11px] text-slate-500">Nhấn vào từng số để mở chi tiết 3 cấp</span>
+          </div>
+          <div class="flex items-center gap-1.5 self-start sm:self-auto">
+            <label for="todaySort" class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">Sắp xếp:</label>
+            <select id="todaySort" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] sm:text-xs font-medium text-slate-700">
+              <option value="l34_desc">Tồn L3/L4 giảm dần</option>
+              <option value="open_desc">Tổng tồn vụ giảm dần</option>
+              <option value="open_qty_desc">SP tồn giảm dần</option>
+              <option value="leak_desc">Lọt khách giảm dần</option>
+              <option value="new_desc">Mới hôm nay giảm dần</option>
+              <option value="dept_asc">Bộ phận (A → Z)</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-80">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider sticky top-0 z-10">
+              <tr>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-left sticky left-0 z-20 bg-slate-800">Bộ phận gây lỗi</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Mới HN</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SP mới</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Đang mở</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SP tồn</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Tồn L3/L4</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Lọt khách</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Đã đóng</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-left">Cảnh báo vận hành</th>
+              </tr>
+            </thead>
+            <tbody id="todayDeptRows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <div class="relative bg-slate-200/75 border border-slate-300/80 rounded-2xl p-2.5 sm:p-5 space-y-4 sm:space-y-5 shadow-inner">
+      <div style="top: var(--nav-h);" class="sticky z-20 bg-[#1E3A5F]/95 backdrop-blur text-white px-3 sm:px-4 py-2.5 rounded-xl shadow-md border border-indigo-400/20 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 shrink-0 rounded-full bg-amber-400 ring-4 ring-amber-400/20"></span>
+          <span class="text-xs font-bold uppercase tracking-wider truncate">🎛️ Phân tích & Tra cứu theo kỳ QC</span>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span id="stickyPeriodBadge" class="inline-block px-2 py-0.5 text-[10px] font-semibold rounded bg-white/15 text-sky-100 truncate max-w-[190px] sm:max-w-none">Kỳ: 7 ngày</span>
+          <button type="button" id="toggleFilterBtn" onclick="toggleFilterPanel()" class="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 text-white border border-white/20 cursor-pointer"><span>⚙️ Lọc</span><span id="toggleFilterIcon">▾</span></button>
+        </div>
+      </div>
+      <section class="bg-white rounded-xl shadow-sm border border-indigo-200/80 overflow-hidden">
+        <div class="p-2.5 sm:p-4 space-y-2.5 sm:space-y-3.5 bg-indigo-50/35">
+          <div class="grid grid-cols-3 sm:inline-flex sm:flex-wrap gap-1 bg-slate-200/80 p-1 rounded-lg w-full lg:w-auto" id="quickButtons">
+            <button data-range="today" class="qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 cursor-pointer">Hôm nay</button>
+            <button data-range="yesterday" class="qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 cursor-pointer">Hôm qua</button>
+            <button data-range="3d" class="qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 cursor-pointer">3 ngày</button>
+            <button data-range="7d" class="qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-center bg-[#1E3A5F] text-white shadow-xs cursor-pointer">7 ngày</button>
+            <button data-range="30d" class="qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 cursor-pointer">30 ngày</button>
+            <button data-range="all" class="qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 cursor-pointer">Tất cả đã tải</button>
+          </div>
+          <div id="advancedFilters" class="hidden md:grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3 pt-2 border-t border-indigo-100">
+            <div><label class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Từ ngày</label><input id="fromDate" type="date" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"></div>
+            <div><label class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Đến ngày</label><input id="toDate" type="date" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"></div>
+            <div><label class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Bộ phận</label><select id="fDept" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"><option value="">TẤT CẢ</option></select></div>
+            <div><label class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Khách hàng</label><select id="fCust" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"><option value="">TẤT CẢ</option></select></div>
+            <div><label class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Nhóm KH</label><select id="fGroup" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"><option value="">TẤT CẢ</option></select></div>
+            <div><label class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Cấp RCA</label><select id="fRca" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"><option value="">TẤT CẢ</option></select></div>
+            <div><label class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Trạng thái</label><select id="fStatus" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"><option value="">TẤT CẢ</option></select></div>
+            <div><label class="block text-[10px] font-semibold text-slate-600 uppercase mb-1">Tìm nhanh</label><input id="fSearch" type="text" placeholder="Mã QC, đơn, lỗi..." class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"></div>
+          </div>
+          <div id="filterSummary" class="text-[11px] sm:text-xs text-slate-700 bg-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-indigo-200/70"></div>
+        </div>
+      </section>
+      <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+        <div class="lg:col-span-6 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2.5"><h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">📈 Xu hướng SP lỗi & Số vụ QC theo ngày</h3><span class="text-[10px] text-slate-400 font-medium">Chạm cột/ngày để xem</span></div>
+          <div class="relative h-56 sm:h-60 w-full flex-1"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="lg:col-span-3 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
+          <div class="flex items-center justify-between gap-1.5 mb-2.5"><h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide truncate">🍩 Trọng số SP lỗi</h3><div class="inline-flex bg-slate-100 p-0.5 rounded-md border border-slate-200 shrink-0"><button type="button" data-wmode="dept" onclick="setWeightMode('dept')" class="wmode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-[#1E3A5F] text-white cursor-pointer">Bộ phận</button><button type="button" data-wmode="cust" onclick="setWeightMode('cust')" class="wmode-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Khách</button></div></div>
+          <div class="relative h-56 sm:h-60 w-full flex-1"><canvas id="weightChart"></canvas></div>
+        </div>
+        <div class="lg:col-span-3 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2.5"><h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🎯 Tiến độ Khắc phục</h3><span class="text-[10px] text-slate-400 font-medium">Chạm để xem</span></div>
+          <div class="relative h-56 sm:h-60 w-full flex-1"><canvas id="statusChart"></canvas></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+        <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden flex flex-col">
+          <div class="px-3 sm:px-4 py-2.5 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between"><h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🏆 Top 10 Khách hàng phát sinh lỗi (Kỳ lọc)</h3><span class="text-[11px] text-slate-400">Nhấn dòng để xem</span></div>
+          <div class="overflow-x-auto flex-1"><table class="w-full text-xs text-left whitespace-nowrap"><thead class="bg-slate-800 text-slate-100 uppercase text-[11px]"><tr class="h-9"><th class="px-3">#</th><th class="px-3">Khách hàng</th><th class="px-3 text-right">Số vụ</th><th class="px-3 text-right">SP lỗi</th><th class="px-3 text-right">Tỷ trọng</th><th class="px-3 text-right">L3/L4</th><th class="px-3 text-right">Lọt KH</th></tr></thead><tbody id="topCustRows" class="divide-y divide-slate-100"></tbody></table></div>
+        </div>
+        <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden flex flex-col">
+          <div class="px-3 sm:px-4 py-2.5 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between"><h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">⚠️ Top 10 Nhóm mã lỗi Pareto (Kỳ lọc)</h3><span class="text-[11px] text-slate-400">Nhấn dòng để xem</span></div>
+          <div class="overflow-x-auto flex-1"><table class="w-full text-xs text-left whitespace-nowrap"><thead class="bg-slate-800 text-slate-100 uppercase text-[11px]"><tr class="h-9"><th class="px-3">#</th><th class="px-3">Nhóm mã lỗi</th><th class="px-3">Bộ phận chính</th><th class="px-3 text-right">Số vụ</th><th class="px-3 text-right">SP lỗi</th><th class="px-3 text-right">L3/L4</th></tr></thead><tbody id="topErrRows" class="divide-y divide-slate-100"></tbody></table></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
+        <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex flex-col md:flex-row md:justify-between md:items-center gap-2.5">
+          <div class="grid grid-cols-3 sm:inline-flex gap-1 bg-slate-200/80 p-1 rounded-lg w-full md:w-auto">
+            <button type="button" data-aview="dept" onclick="setAnalysisView('dept')" class="aview-btn px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold text-center bg-[#1E3A5F] text-white shadow-xs cursor-pointer">🏢 Theo Bộ phận</button>
+            <button type="button" data-aview="error" onclick="setAnalysisView('error')" class="aview-btn px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 cursor-pointer">⚠️ Theo Nhóm lỗi</button>
+            <button type="button" data-aview="cases" onclick="setAnalysisView('cases')" class="aview-btn px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 cursor-pointer">📋 Từng vụ QC</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between md:justify-end gap-2">
+            <select id="pageSizeSelect" class="bg-white border border-slate-200 rounded-md px-2 py-1 text-[11px] font-medium text-slate-600"><option value="50">50 dòng / trang</option><option value="100">100 dòng / trang</option><option value="200">200 dòng / trang</option></select>
+            <span id="analysisCountLabel" class="text-[11px] sm:text-xs font-medium text-slate-600 bg-white px-2.5 py-1 rounded-md border border-slate-200"></span>
+          </div>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left whitespace-nowrap"><thead id="analysisHead" class="bg-slate-800 text-slate-100 uppercase text-[11px]"></thead><tbody id="analysisRows" class="divide-y divide-slate-100"></tbody></table></div>
+        <div class="px-3 sm:px-4 py-2.5 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+          <span id="pageInfo" class="text-[11px] sm:text-xs text-slate-500 font-medium"></span>
+          <div class="flex items-center gap-1.5">
+            <button id="prevPageBtn" onclick="changeAnalysisPage(-1)" class="px-3 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 disabled:opacity-40 cursor-pointer">‹ Trước</button>
+            <span id="pageNumberBadge" class="px-2.5 py-1 text-xs font-bold text-slate-700">1 / 1</span>
+            <button id="nextPageBtn" onclick="changeAnalysisPage(1)" class="px-3 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 disabled:opacity-40 cursor-pointer">Sau ›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeDrilldown()">
+    <div class="bg-white w-full sm:max-w-5xl max-h-[90vh] rounded-t-2xl sm:rounded-2xl shadow-xl flex flex-col overflow-hidden">
+      <div class="px-3.5 sm:px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2">
+        <div class="min-w-0"><h3 id="modalTitle" class="text-xs sm:text-sm font-bold truncate">Chi tiết QC</h3><p id="modalSub" class="text-[11px] text-slate-300 mt-0.5 truncate"></p></div>
+        <button onclick="closeDrilldown()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer">✕ Đóng</button>
+      </div>
+      <div class="p-2.5 sm:p-3 bg-slate-50 border-b border-slate-200 space-y-2">
+        <div class="grid grid-cols-3 sm:inline-flex gap-1 bg-slate-200/80 p-1 rounded-lg w-full sm:w-auto">
+          <button type="button" data-mview="dept" onclick="setModalView('dept')" class="mview-btn px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold bg-slate-900 text-white cursor-pointer">🏢 Theo Bộ phận</button>
+          <button type="button" data-mview="error" onclick="setModalView('error')" class="mview-btn px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-slate-600 cursor-pointer">⚠️ Theo Nhóm lỗi</button>
+          <button type="button" data-mview="cases" onclick="setModalView('cases')" class="mview-btn px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-slate-600 cursor-pointer">📋 Từng vụ QC</button>
+        </div>
+        <input id="modalSearch" type="text" placeholder="Lọc nhanh mã QC, khách hàng, đơn hàng, lỗi, nhân sự..." class="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
+      </div>
+      <div class="overflow-auto flex-1"><table class="w-full text-xs text-left whitespace-nowrap"><thead id="modalHead" class="bg-slate-100 text-slate-700 uppercase text-[11px] sticky top-0 z-10"></thead><tbody id="modalRows" class="divide-y divide-slate-100"></tbody></table></div>
+      <div id="modalFooter" class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-center hidden"><button onclick="MODAL_LIMIT+=100;renderModalRows()" class="px-4 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold cursor-pointer">Hiển thị thêm 100 dòng</button></div>
+    </div>
+  </div>
+<script>
+const DATA_URL = './data/qc.json';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyR2mc5lBYYQJPRntXXOiNLpQ63cf8WeE2VGpg2957vLSjwZTjlAZD0NSzh6NxJ5M2v/exec';
+const LOCAL_CACHE_KEY = 'NTH_QC_REPORT_CACHE_V411';
+const AUTO_REFRESH_MS = 4 * 60 * 1000;
+
+let RAW = null, RECORDS = [], LAST_FILTERED = [];
+let ANALYSIS_DATA = { dept: [], error: [], cases: [] };
+let ANALYSIS_VIEW = 'dept', WEIGHT_MODE = 'dept', TODAY_UNIT = 'qty';
+let CHARTS = {}, CHART_STATE = { topDepts: [], days: [], weightLabels: [] };
+let currentRange = '7d', currentPage = 1, pageSize = 50, lastSyncAt = 0;
+let MODAL_LIST = [], MODAL_VIEW = 'dept', MODAL_LIMIT = 100;
+
+if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') Chart.register(ChartDataLabels);
+const syncNav = () => { const n = document.getElementById('topNavbar'); if (n) document.documentElement.style.setProperty('--nav-h', n.offsetHeight + 'px'); };
+window.addEventListener('resize', syncNav); syncNav();
+
+const fmtNum = n => (Number(n) || 0).toLocaleString('vi-VN');
+const fmtDateVi = iso => (iso && iso.length >= 10) ? `${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}` : '';
+const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const escAttr = s => String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+const getLocalDateStr = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const normIso = v => { const s = String(v||'').trim(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10); const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : ''; };
+const isDone = r => /Đã khắc phục|Đã nghiệm thu|Đóng/i.test(r['Trạng thái xử lý'] || '');
+const isL34 = r => /L3|L4/i.test(r['Cấp độ RCA'] || '');
+const isLeak = r => (r['Phân loại lọt lỗi'] || '').toUpperCase().includes('KHÁCH');
+const toggleFilterPanel = () => { const p = document.getElementById('advancedFilters'), i = document.getElementById('toggleFilterIcon'), h = p.classList.contains('hidden'); p.classList.toggle('hidden', !h); p.classList.toggle('grid', h); i.textContent = h ? '▴' : '▾'; };
+
+function applyPayload(raw, prefix = '✅', preservePage = false) {
+  RAW = raw; lastSyncAt = Date.now();
+
+  RECORDS = (raw.master_qc || []).map(r => ({ ...r, _date: r._isoDate || normIso(r['Ngày']), _qty: Number(r['Số lượng SP']) || 0 }));
+|---|---|---|---|---|
+  document.getElementById('syncTime').textContent = `${prefix} ${tStr}`;
+  document.getElementById('scopeHint').textContent = `Tổng ${fmtNum(RECORDS.length)} vụ QC • Chuẩn hóa từ 05_DỮ LIỆU QC TỔNG HỢP`;
+  fillSel('fDept', 'Bộ phận gây lỗi'); fillSel('fCust', 'Khách hàng'); fillSel('fGroup', 'Nhóm khách hàng'); fillSel('fRca', 'Cấp độ RCA'); fillSel('fStatus', 'Trạng thái xử lý');
+  renderTodaySection();
+  if (preservePage) renderFiltered(true); else applyQuickRange(currentRange);
+}
+
+function fillSel(id, field) {
+  const el = document.getElementById(id), cur = el.value;
+  const vals = [...new Set(RECORDS.map(r => r[field]).filter(Boolean))].sort();
+  el.innerHTML = '<option value="">TẤT CẢ</option>' + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  el.value = cur;
+}
+
+async function loadData(force = false) {
+  if (!force) { try { const s = localStorage.getItem(LOCAL_CACHE_KEY); if (s) applyPayload(JSON.parse(s), '⚡ Cache'); } catch(e){} }
+  const url = API_URL ? `${API_URL}?days=all` : `${DATA_URL}?t=${Date.now()}`;
+  try {
+    const res = await fetch(url); const raw = await res.json();
+    applyPayload(raw, '✅ Đồng bộ •', force);
+    try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw)); } catch(e){}
+  } catch(e) { document.getElementById('syncTime').textContent = '⚠️ Lỗi tải dữ liệu'; }
+}
+
+function setTodayChartUnit(u) {
+  TODAY_UNIT = u;
+  document.querySelectorAll('.tunit-btn').forEach(b => { const a = b.dataset.tunit === u; b.className = a ? 'tunit-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-white cursor-pointer' : 'tunit-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer'; });
+  renderTodayCharts();
+}
+
+function renderTodaySection() {
+  const today = getLocalDateStr(0);
+  document.getElementById('todayLabel').textContent = fmtDateVi(today);
+  const newToday = RECORDS.filter(r => r._date === today);
+  const openAll = RECORDS.filter(r => !isDone(r));
+  const openL34 = openAll.filter(isL34);
+  const openLeak = openAll.filter(isLeak);
+  const doneAll = RECORDS.filter(isDone);
+  const sumQ = arr => arr.reduce((s, r) => s + r._qty, 0);
+  const deptsToday = new Set(newToday.map(r => r['Bộ phận gây lỗi'] || 'Khác')).size;
+  document.getElementById('todayCards').innerHTML = [
+    ['⚡ Mới hôm nay', `${fmtNum(newToday.length)} vụ`, `${fmtNum(sumQ(newToday))} SP • ${deptsToday} bộ phận`, 'border-slate-200/80 border-t-4 border-t-sky-500 bg-white', 'text-sky-700', 'NEW_TODAY'],
+    ['⏳ Tồn chưa đóng', `${fmtNum(openAll.length)} vụ`, `${fmtNum(sumQ(openAll))} SP đang xử lý`, 'border-amber-200/80 border-t-4 border-t-amber-500 bg-amber-50/30', 'text-amber-700', 'OPEN_ALL'],
+    ['🚨 Tồn L3 / L4', `${fmtNum(openL34.length)} vụ`, `${fmtNum(sumQ(openL34))} SP nghiêm trọng`, 'border-rose-200/80 border-t-4 border-t-rose-500 bg-rose-50/40', 'text-rose-700', 'OPEN_L34'],
+    ['🔥 Lọt khách (Tồn)', `${fmtNum(openLeak.length)} vụ`, `${fmtNum(sumQ(openLeak))} SP ảnh hưởng KH`, 'border-orange-300/90 border-t-4 border-t-orange-500 bg-orange-50/60', 'text-orange-700', 'OPEN_LEAK'],
+    ['✅ Đã khắc phục', `${fmtNum(doneAll.length)} vụ`, `${RECORDS.length?((doneAll.length/RECORDS.length)*100).toFixed(1):0}% toàn sổ QC`, 'border-slate-200/80 border-t-4 border-t-emerald-500 bg-white', 'text-emerald-700', 'DONE_ALL'],
+    ['📦 Tổng sổ QC', `${fmtNum(RECORDS.length)} vụ`, `${fmtNum(sumQ(RECORDS))} SP lũy kế`, 'border-slate-200/80 border-t-4 border-t-indigo-500 bg-white', 'text-indigo-700', 'ALL']
+  ].map(([t,m,s,cls,txt,k]) => `<div onclick="openPresetModal('${k}')" class="p-2.5 sm:p-3.5 rounded-xl border shadow-xs cursor-pointer hover:shadow-md transition ${cls}"><div class="text-[10px] sm:text-xs font-semibold text-slate-600 flex justify-between"><span>${t}</span><span class="text-slate-400">↗</span></div><div class="text-base sm:text-xl font-extrabold mt-1 ${txt}">${m}</div><div class="text-[10px] sm:text-[11px] text-slate-500 mt-1">${s}</div></div>`).join('');
+  renderTodayCharts();
+  const m = new Map();
+  RECORDS.forEach(r => {
+    const d = r['Bộ phận gây lỗi'] || 'Khác';
+    if (!m.has(d)) m.set(d, { dept: d, newC:0, newQ:0, openC:0, openQ:0, l34:0, leak:0, done:0 });
+    const g = m.get(d);
+    if (r._date === today) { g.newC++; g.newQ += r._qty; }
+    if (!isDone(r)) { g.openC++; g.openQ += r._qty; if (isL34(r)) g.l34++; if (isLeak(r)) g.leak++; } else { g.done++; }
+  });
+  const sm = document.getElementById('todaySort').value;
+  const rows = [...m.values()].sort((a,b) => sm==='open_desc'?b.openC-a.openC : sm==='open_qty_desc'?b.openQ-a.openQ : sm==='leak_desc'?b.leak-a.leak : sm==='new_desc'?b.newC-a.newC : sm==='dept_asc'?a.dept.localeCompare(b.dept,'vi') : (b.l34-a.l34 || b.openC-a.openC));
+  document.getElementById('todayDeptRows').innerHTML = rows.map(r => `<tr class="hover:bg-sky-50/40"><td onclick="openDeptModal('${escAttr(r.dept)}','ALL')" class="px-3 py-2.5 font-semibold text-slate-800 sticky left-0 bg-white cursor-pointer hover:underline">${esc(r.dept)}</td><td onclick="openDeptModal('${escAttr(r.dept)}','NEW')" class="px-3 py-2.5 text-right cursor-pointer hover:underline">${fmtNum(r.newC)}</td><td class="px-3 py-2.5 text-right text-sky-700">${fmtNum(r.newQ)}</td><td onclick="openDeptModal('${escAttr(r.dept)}','OPEN')" class="px-3 py-2.5 text-right font-semibold text-amber-700 cursor-pointer hover:underline">${fmtNum(r.openC)}</td><td class="px-3 py-2.5 text-right font-bold text-amber-700">${fmtNum(r.openQ)}</td><td onclick="openDeptModal('${escAttr(r.dept)}','L34')" class="px-3 py-2.5 text-right font-bold ${r.l34?'text-rose-600 cursor-pointer hover:underline':'text-slate-400'}">${fmtNum(r.l34)}</td><td class="px-3 py-2.5 text-right ${r.leak?'text-orange-600 font-semibold':'text-slate-400'}">${fmtNum(r.leak)}</td><td class="px-3 py-2.5 text-right text-emerald-700">${fmtNum(r.done)}</td><td class="px-3 py-2.5">${r.l34>0?`<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">🚨 ${r.l34} L3/L4 mở</span>`:r.openC>0?`<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold text-[11px]">⏳ Đang xử lý</span>`:`<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">🟢 Sạch tồn</span>`}</td></tr>`).join('');
+}
+
+function renderTodayCharts() {
+  if (typeof Chart === 'undefined') return;
+  const openAll = RECORDS.filter(r => !isDone(r));
+  const dm = new Map(); let cL34=0,cL2=0,cL1=0,qL34=0,qL2=0,qL1=0;
+  openAll.forEach(r => {
+    const d = r['Bộ phận gây lỗi'] || 'Khác', rca = r['Cấp độ RCA'] || '';
+    if (!dm.has(d)) dm.set(d, { dept:d, l34C:0, l34Q:0, l2C:0, l2Q:0, l1C:0, l1Q:0, totC:0, totQ:0 });
+    const g = dm.get(d); g.totC++; g.totQ += r._qty;
+    if (/L3|L4/i.test(rca)) { g.l34C++; g.l34Q+=r._qty; cL34++; qL34+=r._qty; }
+    else if (/L2/i.test(rca)) { g.l2C++; g.l2Q+=r._qty; cL2++; qL2+=r._qty; }
+    else { g.l1C++; g.l1Q+=r._qty; cL1++; qL1+=r._qty; }
+  });
+  const isQ = TODAY_UNIT === 'qty';
+  const top8 = [...dm.values()].sort((a,b) => isQ ? b.totQ-a.totQ : b.totC-a.totC).slice(0,8);
+  CHART_STATE.topDepts = top8.map(x => x.dept);
+  const ds = [top8.map(x=>isQ?x.l34Q:x.l34C), top8.map(x=>isQ?x.l2Q:x.l2C), top8.map(x=>isQ?x.l1Q:x.l1C)];
+  if (CHARTS.todayDept) { CHARTS.todayDept.data.labels = CHART_STATE.topDepts; ds.forEach((d,i)=>CHARTS.todayDept.data.datasets[i].data=d); CHARTS.todayDept.update('none'); }
+  else CHARTS.todayDept = new Chart(document.getElementById('todayDeptChart'), {
+    type:'bar', data:{ labels:CHART_STATE.topDepts, datasets:[
+      { label:'L3/L4 Nghiêm trọng', data:ds[0], backgroundColor:'#e11d48', stack:'s', borderRadius:2 },
+      { label:'L2 Trung bình', data:ds[1], backgroundColor:'#d97706', stack:'s', borderRadius:2 },
+      { label:'L1 / Khác', data:ds[2], backgroundColor:'#0284c7', stack:'s', borderRadius:2 }
+    ]}, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, onClick:(e,els,ch)=>{ const h=ch.getElementsAtEventForMode(e,'nearest',{intersect:true},true)[0]||els[0]; if(h) openDeptModal(CHART_STATE.topDepts[h.index],'OPEN'); }, plugins:{ legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}, datalabels:{display:'auto',color:'#fff',font:{size:9,weight:'700'},formatter:v=>v>0?fmtNum(v):''} }, scales:{ x:{stacked:true,beginAtZero:true}, y:{stacked:true} } }
+  });
+  const uVals = isQ ? [qL34, qL2, qL1] : [cL34, cL2, cL1];
+  if (CHARTS.todayRca) { CHARTS.todayRca.data.datasets[0].data = uVals; CHARTS.todayRca.update('none'); }
+  else CHARTS.todayRca = new Chart(document.getElementById('todayRcaChart'), {
+    type:'doughnut', data:{ labels:['L3 / L4','L2','L1 / Khác'], datasets:[{ data:uVals, backgroundColor:['#e11d48','#d97706','#0284c7'], borderWidth:1.5, borderColor:'#fff' }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'52%', onClick:(e,els)=>{ if(!els[0]) return; const k=['L3|L4','L2','L1'][els[0].index]; openDrilldownWithList('⏱️ Tồn theo cấp RCA', openAll.filter(r=>k==='L1'?!/L2|L3|L4/i.test(r['Cấp độ RCA']||''):new RegExp(k,'i').test(r['Cấp độ RCA']||'')), 'dept'); }, plugins:{ legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}, datalabels:{color:'#fff',font:{size:9.5,weight:'700'},formatter:(v,c)=>{ const s=c.dataset.data.reduce((a,b)=>a+b,0)||1; return v>0&&(v/s*100)>=5?`${fmtNum(v)}\n(${(v/s*100).toFixed(0)}%)`:''; }} } }
+  });
+}
+
+function applyQuickRange(type) {
+  currentRange = type; currentPage = 1;
+  const t = getLocalDateStr(0); let from = t, to = t;
+  if (type === 'yesterday') from = to = getLocalDateStr(-1);
+  else if (type === '3d') from = getLocalDateStr(-2);
+  else if (type === '7d') from = getLocalDateStr(-6);
+  else if (type === '30d') from = getLocalDateStr(-29);
+  else if (type === 'all') { from = ''; to = ''; }
+  document.getElementById('fromDate').value = from; document.getElementById('toDate').value = to;
+  document.querySelectorAll('.qbtn').forEach(b => { const a = b.dataset.range === type; b.className = a ? 'qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-center bg-[#1E3A5F] text-white shadow-xs cursor-pointer' : 'qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 cursor-pointer'; });
+  renderFiltered();
+}
+
+function renderFiltered(preservePage = false) {
+  if (!preservePage) currentPage = 1;
+  const from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
+  const d = document.getElementById('fDept').value, c = document.getElementById('fCust').value, g = document.getElementById('fGroup').value, rca = document.getElementById('fRca').value, st = document.getElementById('fStatus').value, q = document.getElementById('fSearch').value.trim().toLowerCase();
+  const labels = { today:'Hôm nay', yesterday:'Hôm qua', '3d':'3 ngày', '7d':'7 ngày', '30d':'30 ngày', all:'Tất cả', custom:'Tùy chỉnh' };
+  const dp = (from && to) ? (from===to?` (${fmtDateVi(from)})`:` (${fmtDateVi(from)} ➔ ${fmtDateVi(to)})`) : (from?` (Từ ${fmtDateVi(from)})`:to?` (Đến ${fmtDateVi(to)})`:' (Toàn bộ)');
+  document.getElementById('stickyPeriodBadge').textContent = `Kỳ: ${labels[currentRange]||'Kỳ lọc'}${dp}`;
+  const filtered = RECORDS.filter(r => (!from || (r._date && r._date >= from)) && (!to || (r._date && r._date <= to)) && (!d || r['Bộ phận gây lỗi']===d) && (!c || r['Khách hàng']===c) && (!g || r['Nhóm khách hàng']===g) && (!rca || r['Cấp độ RCA']===rca) && (!st || r['Trạng thái xử lý']===st) && (!q || JSON.stringify(r).toLowerCase().includes(q)));
+  LAST_FILTERED = filtered;
+  document.getElementById('filterSummary').innerHTML = `Kỳ: <b>${from||'Đầu kỳ'} ➔ ${to||'Hiện tại'}</b> • Bộ phận: <b>${d||'Tất cả'}</b> • Khách: <b>${c||'Tất cả'}</b> • Tìm thấy: <b class="text-sky-700">${fmtNum(filtered.length)}</b> vụ QC.`;
+  const totQ = filtered.reduce((s,r)=>s+r._qty,0), openC = filtered.filter(r=>!isDone(r)).length, l34C = filtered.filter(isL34).length, leakC = filtered.filter(isLeak).length, doneC = filtered.length - openC;
+  document.getElementById('kpiGrid').innerHTML = [
+    ['Tổng vụ QC', fmtNum(filtered.length), 'text-slate-900', 'ALL'],
+    ['Tổng SP lỗi', fmtNum(totQ), 'text-sky-700', 'ALL'],
+    ['Chưa khắc phục', fmtNum(openC), 'text-amber-600', 'OPEN'],
+    ['Sự cố L3 / L4', fmtNum(l34C), 'text-rose-600', 'L34'],
+    ['Lọt khách hàng', fmtNum(leakC), 'text-orange-600', 'LEAK'],
+    ['Tỷ lệ khắc phục', (filtered.length?((doneC/filtered.length)*100).toFixed(1):'100.0')+'%', 'text-emerald-600', 'DONE']
+  ].map(([t,v,cl,k]) => `<div onclick="openFilteredPreset('${k}')" class="bg-white p-2.5 sm:p-3.5 rounded-xl border border-slate-200/90 shadow-xs cursor-pointer hover:shadow-md transition"><div class="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase flex justify-between"><span>${t}</span><span>↗</span></div><div class="text-lg sm:text-2xl font-extrabold mt-1 ${cl}">${v}</div></div>`).join('');
+  renderPeriodCharts(filtered);
+  const cm = new Map(), em = new Map(), dm = new Map();
+  filtered.forEach(r => {
+    const cu = r['Khách hàng']||'Khác', er = r['Nhóm mã lỗi']||'Khác', dp = r['Bộ phận gây lỗi']||'Khác';
+    if(!cm.has(cu)) cm.set(cu,{name:cu,c:0,q:0,l34:0,leak:0}); const cg=cm.get(cu); cg.c++; cg.q+=r._qty; if(isL34(r))cg.l34++; if(isLeak(r))cg.leak++;
+    if(!em.has(er)) em.set(er,{name:er,c:0,q:0,l34:0,depts:{}}); const eg=em.get(er); eg.c++; eg.q+=r._qty; if(isL34(r))eg.l34++; eg.depts[dp]=(eg.depts[dp]||0)+1;
+    if(!dm.has(dp)) dm.set(dp,{name:dp,c:0,q:0,open:0,l34:0,leak:0}); const dg=dm.get(dp); dg.c++; dg.q+=r._qty; if(!isDone(r))dg.open++; if(isL34(r))dg.l34++; if(isLeak(r))dg.leak++;
+  });
+  const topC = [...cm.values()].sort((a,b)=>b.q-a.q).slice(0,10);
+  document.getElementById('topCustRows').innerHTML = topC.map((x,i)=>`<tr onclick="openFilteredField('Khách hàng','${escAttr(x.name)}')" class="h-10 hover:bg-sky-50/40 cursor-pointer"><td class="px-3 font-bold text-slate-400">${i+1}</td><td class="px-3 font-semibold text-slate-800 hover:underline">${esc(x.name)}</td><td class="px-3 text-right">${fmtNum(x.c)}</td><td class="px-3 text-right font-bold text-sky-700">${fmtNum(x.q)}</td><td class="px-3 text-right">${totQ?(x.q/totQ*100).toFixed(1):'0.0'}%</td><td class="px-3 text-right ${x.l34?'text-rose-600 font-semibold':'text-slate-400'}">${fmtNum(x.l34)}</td><td class="px-3 text-right ${x.leak?'text-orange-600 font-semibold':'text-slate-400'}">${fmtNum(x.leak)}</td></tr>`).join('') || '<tr><td colspan="7" class="p-6 text-center text-slate-400">Không có dữ liệu</td></tr>';
+  const topE = [...em.values()].sort((a,b)=>b.q-a.q).slice(0,10);
+  document.getElementById('topErrRows').innerHTML = topE.map((x,i)=>{ const md=Object.entries(x.depts).sort((a,b)=>b[1]-a[1])[0]?.[0]||''; return `<tr onclick="openFilteredField('Nhóm mã lỗi','${escAttr(x.name)}')" class="h-10 hover:bg-sky-50/40 cursor-pointer"><td class="px-3 font-bold text-slate-400">${i+1}</td><td class="px-3 font-medium text-slate-800 max-w-[190px] truncate hover:underline" title="${esc(x.name)}">${esc(x.name)}</td><td class="px-3 text-slate-600">${esc(md)}</td><td class="px-3 text-right">${fmtNum(x.c)}</td><td class="px-3 text-right font-bold text-slate-800">${fmtNum(x.q)}</td><td class="px-3 text-right ${x.l34?'text-rose-600 font-bold':'text-slate-400'}">${fmtNum(x.l34)}</td></tr>`; }).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">Không có dữ liệu</td></tr>';
+  ANALYSIS_DATA.dept = [...dm.values()].sort((a,b)=>b.q-a.q);
+  ANALYSIS_DATA.error = [...em.values()].sort((a,b)=>b.q-a.q);
+  ANALYSIS_DATA.cases = [...filtered].sort((a,b)=>(b._date||'').localeCompare(a._date||''));
+  renderAnalysisPage();
+}
+
+function setWeightMode(m) { WEIGHT_MODE=m; document.querySelectorAll('.wmode-btn').forEach(b=>{const a=b.dataset.wmode===m;b.className=a?'wmode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-[#1E3A5F] text-white cursor-pointer':'wmode-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer';}); renderWeightChart(); }
+function renderWeightChart() {
+  if (typeof Chart === 'undefined') return;
+  const field = WEIGHT_MODE==='dept' ? 'Bộ phận gây lỗi' : 'Khách hàng';
+  const mp = new Map(); LAST_FILTERED.forEach(r => { const k=r[field]||'Khác'; mp.set(k,(mp.get(k)||0)+r._qty); });
+  const s = [...mp.entries()].sort((a,b)=>b[1]-a[1]), top5 = s.slice(0,5), oth = s.slice(5).reduce((a,b)=>a+b[1],0);
+  const lbls = top5.map(x=>x[0]), vals = top5.map(x=>x[1]); if(oth>0){lbls.push('Khác');vals.push(oth);} if(!lbls.length){lbls.push('Trống');vals.push(1);}
+  CHART_STATE.weightLabels = lbls;
+  const cols = ['#0284c7','#1e3a5f','#0ea5e9','#6366f1','#f59e0b','#cbd5e1'];
+  if (CHARTS.weight) { CHARTS.weight.data.labels=lbls; CHARTS.weight.data.datasets[0].data=vals; CHARTS.weight.update('none'); }
+  else CHARTS.weight = new Chart(document.getElementById('weightChart'), { type:'doughnut', data:{labels:lbls,datasets:[{data:vals,backgroundColor:cols,borderWidth:1.5,borderColor:'#fff'}]}, options:{responsive:true,maintainAspectRatio:false,cutout:'52%',onClick:(e,els)=>{if(!els[0])return;const l=CHART_STATE.weightLabels[els[0].index];if(l&&l!=='Trống'&&l!=='Khác')openFilteredField(WEIGHT_MODE==='dept'?'Bộ phận gây lỗi':'Khách hàng',l);},plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}},datalabels:{color:'#fff',font:{size:9,weight:'700'},formatter:(v,c)=>{const sm=c.dataset.data.reduce((a,b)=>a+b,0)||1;return v>0&&(v/sm*100)>=6?`${fmtNum(v)}\n(${(v/sm*100).toFixed(0)}%)`:'';}}}} });
+}
+function renderPeriodCharts(filtered) {
+  if (typeof Chart === 'undefined') return;
+  const dm = new Map();
+  filtered.forEach(r => { if(!r._date)return; if(!dm.has(r._date))dm.set(r._date,{c:0,cusQ:0,fbaQ:0}); const g=dm.get(r._date); g.c++; if((r['Nhóm khách hàng']||'').toUpperCase().includes('FBA'))g.fbaQ+=r._qty; else g.cusQ+=r._qty; });
+  const days = [...dm.keys()].sort(); CHART_STATE.days = days;
+  const lbls = days.map(d=>d.slice(8,10)+'/'+d.slice(5,7)), cus=days.map(d=>dm.get(d).cusQ), fba=days.map(d=>dm.get(d).fbaQ), cnt=days.map(d=>dm.get(d).c);
+  if (CHARTS.trend) { CHARTS.trend.data.labels=lbls; CHARTS.trend.data.datasets[0].data=cus; CHARTS.trend.data.datasets[1].data=fba; CHARTS.trend.data.datasets[2].data=cnt; CHARTS.trend.update('none'); }
+  else CHARTS.trend = new Chart(document.getElementById('trendChart'), { data:{labels:lbls,datasets:[{type:'bar',label:'SP Customs',data:cus,backgroundColor:'#0284c7',stack:'sp',yAxisID:'y',datalabels:{display:'auto',color:'#fff',font:{size:9,weight:'700'},formatter:v=>v>0?fmtNum(v):''}},{type:'bar',label:'SP FBA',data:fba,backgroundColor:'#f59e0b',stack:'sp',yAxisID:'y',datalabels:{display:'auto',color:'#78350f',font:{size:9,weight:'700'},formatter:v=>v>0?fmtNum(v):''}},{type:'line',label:'Số vụ',data:cnt,borderColor:'#1e3a5f',backgroundColor:'#1e3a5f',borderWidth:2,tension:0.25,yAxisID:'y1',datalabels:{display:'auto',align:'top',color:'#1e3a5f',font:{size:9,weight:'700'},formatter:v=>v>0?fmtNum(v):''}}]}, options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},onClick:(e,els,ch)=>{const h=ch.getElementsAtEventForMode(e,'nearest',{intersect:true},true)[0]||els[0];if(h){const dy=CHART_STATE.days[h.index];openDrilldownWithList('📈 Sự cố ngày '+fmtDateVi(dy),LAST_FILTERED.filter(r=>r._date===dy),'dept');}},plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}},scales:{y:{stacked:true,beginAtZero:true},y1:{position:'right',beginAtZero:true,grid:{drawOnChartArea:false}}}} });
+  renderWeightChart();
+  const done = filtered.filter(isDone).length, open = filtered.length - done;
+  if (CHARTS.status) { CHARTS.status.data.datasets[0].data=[done,open]; CHARTS.status.update('none'); }
+  else CHARTS.status = new Chart(document.getElementById('statusChart'), { type:'doughnut', data:{labels:['Đã khắc phục','Đang mở / Chờ'],datasets:[{data:[done,open],backgroundColor:['#10b981','#e11d48'],borderWidth:1.5,borderColor:'#fff'}]}, options:{responsive:true,maintainAspectRatio:false,cutout:'52%',onClick:(e,els)=>{if(!els[0])return;const d=els[0].index===0;openDrilldownWithList(d?'✅ Đã khắc phục':'⏳ Chưa khắc phục',LAST_FILTERED.filter(r=>d?isDone(r):!isDone(r)),'dept');},plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}},datalabels:{color:'#fff',font:{size:9.5,weight:'700'},formatter:(v,c)=>{const sm=c.dataset.data.reduce((a,b)=>a+b,0)||1;return v>0&&(v/sm*100)>=5?`${fmtNum(v)}\n(${(v/sm*100).toFixed(0)}%)`:'';}}}} });
+}
+
+function setAnalysisView(m) { ANALYSIS_VIEW=m; currentPage=1; document.querySelectorAll('.aview-btn').forEach(b=>{const a=b.dataset.aview===m;b.className=a?'aview-btn px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold text-center bg-[#1E3A5F] text-white shadow-xs cursor-pointer':'aview-btn px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 cursor-pointer';}); renderAnalysisPage(); }
+function changeAnalysisPage(d) { currentPage+=d; renderAnalysisPage(); }
+function renderAnalysisPage() {
+  const list = ANALYSIS_DATA[ANALYSIS_VIEW]||[], total = list.length, tp = Math.max(1,Math.ceil(total/pageSize));
+  currentPage = Math.max(1, Math.min(currentPage, tp));
+  const st = (currentPage-1)*pageSize, rows = list.slice(st, st+pageSize);
+  document.getElementById('analysisCountLabel').textContent = `Tổng ${fmtNum(total)} dòng`;
+  document.getElementById('pageInfo').textContent = total ? `Đang xem ${fmtNum(st+1)} – ${fmtNum(st+rows.length)} / ${fmtNum(total)}` : '0 dòng';
+  document.getElementById('pageNumberBadge').textContent = `${currentPage} / ${tp}`;
+  document.getElementById('prevPageBtn').disabled = currentPage<=1; document.getElementById('nextPageBtn').disabled = currentPage>=tp;
+  const h = document.getElementById('analysisHead'), b = document.getElementById('analysisRows');
+  if (ANALYSIS_VIEW==='dept') {
+    h.innerHTML = '<tr><th class="px-3 py-2.5">#</th><th class="px-3 py-2.5">Bộ phận</th><th class="px-3 py-2.5 text-right">Số vụ</th><th class="px-3 py-2.5 text-right">SP lỗi</th><th class="px-3 py-2.5 text-right">Đang mở</th><th class="px-3 py-2.5 text-right">L3/L4</th><th class="px-3 py-2.5 text-right">Lọt KH</th></tr>';
+    b.innerHTML = rows.map((x,i)=>`<tr onclick="openFilteredField('Bộ phận gây lỗi','${escAttr(x.name)}')" class="hover:bg-sky-50/50 cursor-pointer"><td class="px-3 py-2.5 font-bold text-slate-400">${st+i+1}</td><td class="px-3 py-2.5 font-semibold text-slate-800 hover:underline">${esc(x.name)}</td><td class="px-3 py-2.5 text-right">${fmtNum(x.c)}</td><td class="px-3 py-2.5 text-right font-bold text-sky-700">${fmtNum(x.q)}</td><td class="px-3 py-2.5 text-right text-amber-700 font-semibold">${fmtNum(x.open)}</td><td class="px-3 py-2.5 text-right font-bold ${x.l34?'text-rose-600':'text-slate-400'}">${fmtNum(x.l34)}</td><td class="px-3 py-2.5 text-right ${x.leak?'text-orange-600':'text-slate-400'}">${fmtNum(x.leak)}</td></tr>`).join('');
+  } else if (ANALYSIS_VIEW==='error') {
+    h.innerHTML = '<tr><th class="px-3 py-2.5">#</th><th class="px-3 py-2.5">Nhóm mã lỗi</th><th class="px-3 py-2.5 text-right">Số vụ</th><th class="px-3 py-2.5 text-right">SP lỗi</th><th class="px-3 py-2.5 text-right">L3/L4</th></tr>';
+    b.innerHTML = rows.map((x,i)=>`<tr onclick="openFilteredField('Nhóm mã lỗi','${escAttr(x.name)}')" class="hover:bg-sky-50/50 cursor-pointer"><td class="px-3 py-2.5 font-bold text-slate-400">${st+i+1}</td><td class="px-3 py-2.5 font-semibold text-slate-800 hover:underline">${esc(x.name)}</td><td class="px-3 py-2.5 text-right">${fmtNum(x.c)}</td><td class="px-3 py-2.5 text-right font-bold text-sky-700">${fmtNum(x.q)}</td><td class="px-3 py-2.5 text-right font-bold ${x.l34?'text-rose-600':'text-slate-400'}">${fmtNum(x.l34)}</td></tr>`).join('');
+  } else {
+    h.innerHTML = '<tr><th class="px-3 py-2.5">Mã QC</th><th class="px-3 py-2.5">Ngày</th><th class="px-3 py-2.5">Khách hàng</th><th class="px-3 py-2.5">Mã đơn</th><th class="px-3 py-2.5 text-right">SL</th><th class="px-3 py-2.5">Bộ phận</th><th class="px-3 py-2.5">Nhóm mã lỗi</th><th class="px-3 py-2.5">RCA</th><th class="px-3 py-2.5">Trạng thái</th></tr>';
+    b.innerHTML = rows.map(r=>`<tr class="hover:bg-sky-50/40"><td class="px-3 py-2.5 font-mono text-[11px] font-semibold">${esc(r['Mã QC'])}</td><td class="px-3 py-2.5">${esc(r['Ngày'])}</td><td class="px-3 py-2.5 font-medium">${esc(r['Khách hàng'])}</td><td class="px-3 py-2.5 font-mono text-[11px]">${esc(r['Mã đơn hàng'])}</td><td class="px-3 py-2.5 text-right font-bold">${fmtNum(r._qty)}</td><td class="px-3 py-2.5">${esc(r['Bộ phận gây lỗi'])}</td><td class="px-3 py-2.5 max-w-[200px] truncate" title="${esc(r['Chi tiết lỗi'])}">${esc(r['Nhóm mã lỗi'])}</td><td class="px-3 py-2.5">${esc(r['Cấp độ RCA'])}</td><td class="px-3 py-2.5">${esc(r['Trạng thái xử lý'])}</td></tr>`).join('');
+  }
+}
+
+function openPresetModal(k) {
+  const t = getLocalDateStr(0);
+  const map = { NEW_TODAY:['⚡ Sự cố mới hôm nay',RECORDS.filter(r=>r._date===t)], OPEN_ALL:['⏳ Tồn chưa khắc phục',RECORDS.filter(r=>!isDone(r))], OPEN_L34:['🚨 Tồn L3 / L4 chưa đóng',RECORDS.filter(r=>!isDone(r)&&isL34(r))], OPEN_LEAK:['🔥 Lỗi lọt khách đang mở',RECORDS.filter(r=>!isDone(r)&&isLeak(r))], DONE_ALL:['✅ Đã khắc phục',RECORDS.filter(isDone)], ALL:['📦 Toàn bộ sổ QC',RECORDS] };
+  const [ti, li] = map[k] || ['Chi tiết QC', RECORDS]; openDrilldownWithList(ti, li, 'dept');
+}
+function openDeptModal(dept, type) {
+  const t = getLocalDateStr(0);
+  const li = RECORDS.filter(r => (r['Bộ phận gây lỗi']||'Khác')===dept && (type==='NEW'?r._date===t : type==='OPEN'?!isDone(r) : type==='L34'?!isDone(r)&&isL34(r) : true));
+  openDrilldownWithList(`🏢 ${dept} (${type})`, li, 'error');
+}
+function openFilteredPreset(k) {
+  const li = k==='OPEN'?LAST_FILTERED.filter(r=>!isDone(r)) : k==='L34'?LAST_FILTERED.filter(isL34) : k==='LEAK'?LAST_FILTERED.filter(isLeak) : k==='DONE'?LAST_FILTERED.filter(isDone) : LAST_FILTERED;
+  openDrilldownWithList('Chi tiết kỳ lọc', li, 'dept');
+}
+function openFilteredField(field, val) { openDrilldownWithList(`${field}: ${val}`, LAST_FILTERED.filter(r=>(r[field]||'Khác')===val), field==='Nhóm mã lỗi'?'cases':'error'); }
+function openDrilldownWithList(title, list, defView='dept') {
+  MODAL_LIST = list; MODAL_LIMIT = 100;
+  const q = list.reduce((s,r)=>s+r._qty,0);
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalSub').textContent = `${fmtNum(list.length)} vụ • ${fmtNum(q)} SP lỗi`;
+  document.getElementById('modalSearch').value = ''; setModalView(defView);
+  const m = document.getElementById('detailModal'); m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closeDrilldown() { const m = document.getElementById('detailModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+function setModalView(v) { MODAL_VIEW=v; MODAL_LIMIT=100; document.querySelectorAll('.mview-btn').forEach(b=>{const a=b.dataset.mview===v;b.className=a?'mview-btn px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold bg-slate-900 text-white cursor-pointer':'mview-btn px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-medium text-slate-600 cursor-pointer';}); renderModalRows(); }
+function renderModalRows() {
+  const q = document.getElementById('modalSearch').value.trim().toLowerCase();
+  const mat = q ? MODAL_LIST.filter(r=>JSON.stringify(r).toLowerCase().includes(q)) : MODAL_LIST;
+  const h = document.getElementById('modalHead'), b = document.getElementById('modalRows'), f = document.getElementById('modalFooter');
+  if (MODAL_VIEW==='dept' || MODAL_VIEW==='error') {
+    const fld = MODAL_VIEW==='dept' ? 'Bộ phận gây lỗi' : 'Nhóm mã lỗi', mp = new Map();
+    mat.forEach(r=>{ const k=r[fld]||'Khác'; if(!mp.has(k))mp.set(k,{k,c:0,q:0,open:0,l34:0}); const g=mp.get(k); g.c++; g.q+=r._qty; if(!isDone(r))g.open++; if(isL34(r))g.l34++; });
+    const rows = [...mp.values()].sort((a,b)=>b.q-a.q);
+    h.innerHTML = `<tr><th class="px-3 py-2">#</th><th class="px-3 py-2">${MODAL_VIEW==='dept'?'Bộ phận':'Nhóm mã lỗi'}</th><th class="px-3 py-2 text-right">Số vụ</th><th class="px-3 py-2 text-right">SP lỗi</th><th class="px-3 py-2 text-right">Đang mở</th><th class="px-3 py-2 text-right">L3/L4</th></tr>`;
+    b.innerHTML = rows.slice(0,MODAL_LIMIT).map((x,i)=>`<tr onclick="document.getElementById('modalSearch').value='${escAttr(x.k)}';setModalView('cases')" class="hover:bg-sky-50/60 cursor-pointer"><td class="px-3 py-2 font-bold text-slate-400">${i+1}</td><td class="px-3 py-2 font-semibold text-slate-800 hover:underline">${esc(x.k)}</td><td class="px-3 py-2 text-right">${fmtNum(x.c)}</td><td class="px-3 py-2 text-right font-bold text-sky-700">${fmtNum(x.q)}</td><td class="px-3 py-2 text-right text-amber-700">${fmtNum(x.open)}</td><td class="px-3 py-2 text-right font-bold ${x.l34?'text-rose-600':'text-slate-400'}">${fmtNum(x.l34)}</td></tr>`).join('');
+    f.classList.toggle('hidden', rows.length<=MODAL_LIMIT);
+  } else {
+    h.innerHTML = '<tr><th class="px-3 py-2">Mã QC</th><th class="px-3 py-2">Ngày</th><th class="px-3 py-2">Khách hàng</th><th class="px-3 py-2">Mã đơn</th><th class="px-3 py-2 text-right">SL</th><th class="px-3 py-2">Bộ phận</th><th class="px-3 py-2">Nhóm lỗi</th><th class="px-3 py-2">RCA</th><th class="px-3 py-2">Trạng thái</th></tr>';
+    b.innerHTML = mat.slice(0,MODAL_LIMIT).map(r=>`<tr class="hover:bg-sky-50/40"><td class="px-3 py-2 font-mono text-[11px]">${esc(r['Mã QC'])}</td><td class="px-3 py-2">${esc(r['Ngày'])}</td><td class="px-3 py-2 font-medium">${esc(r['Khách hàng'])}</td><td class="px-3 py-2 font-mono text-[11px]">${esc(r['Mã đơn hàng'])}</td><td class="px-3 py-2 text-right font-bold">${fmtNum(r._qty)}</td><td class="px-3 py-2">${esc(r['Bộ phận gây lỗi'])}</td><td class="px-3 py-2">${esc(r['Nhóm mã lỗi'])}</td><td class="px-3 py-2">${esc(r['Cấp độ RCA'])}</td><td class="px-3 py-2">${esc(r['Trạng thái xử lý'])}</td></tr>`).join('');
+    f.classList.toggle('hidden', mat.length<=MODAL_LIMIT);
+  }
+}
+
+document.querySelectorAll('.qbtn').forEach(b=>b.addEventListener('click',()=>applyQuickRange(b.dataset.range)));
+['fromDate','toDate'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{currentRange='custom';renderFiltered(false);}));
+['fDept','fCust','fGroup','fRca','fStatus','fSearch'].forEach(id=>document.getElementById(id).addEventListener('input',()=>renderFiltered(false)));
+document.getElementById('todaySort').addEventListener('change',renderTodaySection);
+document.getElementById('pageSizeSelect').addEventListener('change',e=>{pageSize=Number(e.target.value)||50;currentPage=1;renderAnalysisPage();});
+document.getElementById('modalSearch').addEventListener('input',()=>{MODAL_LIMIT=100;renderModalRows();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrilldown();});
+setInterval(()=>{if(!document.hidden&&document.getElementById('detailModal').classList.contains('hidden'))loadData(true);}, AUTO_REFRESH_MS);
+loadData(false);
+</script>
+</body>
+</html>
