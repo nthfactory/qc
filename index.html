@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.17)</title>
+  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.18)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -20,7 +20,6 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased text-sm overflow-x-hidden">
-  <!-- Top Navbar -->
   <header id="topNavbar" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-white shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-2">
       <div class="flex items-center gap-2.5">
@@ -31,7 +30,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white">NTH - ĐỐI CHIẾU THIẾT KẾ, QUÉT PASS & BÁO CÁO QC</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.17</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.18</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -43,7 +42,6 @@
         <button onclick="startProgressiveLoad(true)" class="text-[11px] sm:text-xs bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3 py-1.5 rounded-lg cursor-pointer">↻ Làm mới</button>
       </div>
     </div>
-    <!-- Main Navigation Tabs -->
     <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 flex gap-1.5 overflow-x-auto">
       <button onclick="setMainTab('scan')" data-tab="scan" class="mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white cursor-pointer">📷 Quét & Đối chiếu QC</button>
       <button onclick="setMainTab('exec')" data-tab="exec" class="mtab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:text-white cursor-pointer">📊 Báo cáo điều hành</button>
@@ -57,7 +55,6 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-5">
-    <!-- TAB 0: QUÉT MÃ, HIỆN BẢN VẼ THIẾT KẾ & ĐỐI CHIẾU PASS QC -->
     <section id="panel_scan" class="space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-5 space-y-4">
@@ -116,9 +113,7 @@
       </div>
     </section>
 
-    <!-- KHU VỰC BÁO CÁO ĐẦY ĐỦ (7 PHÂN MỤC) -->
     <div id="reportWrapper" class="hidden space-y-5">
-      <!-- PHÂN KHU 1: CẢNH BÁO TỒN QC HIỆN TẠI (Chỉ hiện ở tab Điều hành) -->
       <section id="todaySection" class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
           <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
@@ -149,7 +144,6 @@
         </div>
       </section>
 
-      <!-- PHÂN KHU 2: BỘ LỌC CHUNG THEO KỲ & NỘI DUNG 7 TAB -->
       <div class="relative bg-slate-200/75 border border-slate-300/80 rounded-2xl p-2.5 sm:p-5 space-y-4 shadow-inner">
         <div style="top: var(--nav-h);" class="sticky z-20 bg-[#1E3A5F]/95 backdrop-blur text-white px-3 sm:px-4 py-2.5 rounded-xl shadow-md border border-indigo-400/20 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
@@ -184,10 +178,8 @@
           <div id="filterSummary" class="text-[11px] sm:text-xs text-slate-700 bg-white px-3 py-1.5 rounded-lg border border-indigo-200/70"></div>
         </section>
 
-        <!-- 6 KPI Kỳ lọc -->
         <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3"></div>
 
-        <!-- TAB 1: BÁO CÁO ĐIỀU HÀNH -->
         <div id="panel_exec" class="r-panel space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
             <div class="lg:col-span-6 bg-white rounded-xl shadow-xs border border-slate-200 p-3 sm:p-4 flex flex-col">
@@ -221,7 +213,6 @@
           </div>
         </div>
 
-        <!-- TAB 2: BÁO CÁO CHUYÊN SÂU -->
         <div id="panel_deep" class="r-panel hidden space-y-4">
           <div id="nvlCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
           <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
@@ -234,7 +225,6 @@
           </div>
         </div>
 
-        <!-- TAB 3: THEO NHÓM KHÁCH -->
         <div id="panel_custgroup" class="r-panel hidden space-y-4">
           <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 font-bold text-slate-700 text-xs uppercase">👥 So sánh chất lượng theo Nhóm Khách hàng (Custom vs FBA)</div>
@@ -246,7 +236,6 @@
           </div>
         </div>
 
-        <!-- TAB 4: THEO PHÒNG BAN -->
         <div id="panel_dept" class="r-panel hidden space-y-4">
           <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 font-bold text-slate-700 text-xs uppercase">🏢 Hiệu suất & Trách nhiệm theo Bộ phận gây lỗi</div>
@@ -258,7 +247,6 @@
           </div>
         </div>
 
-        <!-- TAB 5: THEO NHÂN SỰ -->
         <div id="panel_staff" class="r-panel hidden space-y-4">
           <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex justify-between items-center"><span class="font-bold text-slate-700 text-xs uppercase">🧑‍🔧 Bảng theo dõi sự cố QC theo Nhân sự chịu trách nhiệm</span><span class="text-[11px] text-slate-500">Nhấn vào nhân sự để xem & xử lý</span></div>
@@ -266,7 +254,6 @@
           </div>
         </div>
 
-        <!-- TAB 6: VINH DANH -->
         <div id="panel_awards" class="r-panel hidden space-y-4">
           <div id="awardCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -281,7 +268,6 @@
           </div>
         </div>
 
-        <!-- TAB 7: SỔ QC & XỬ LÝ TRỰC TIẾP -->
         <div id="panel_cases" class="r-panel hidden space-y-3">
           <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -311,7 +297,6 @@
     </div>
   </main>
 
-  <!-- MODAL DRILL-DOWN 3 CẤP -->
   <div id="detailModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeDrilldown()">
     <div class="bg-white w-full sm:max-w-5xl max-h-[90vh] rounded-t-2xl sm:rounded-2xl shadow-xl flex flex-col overflow-hidden">
       <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2">
@@ -330,7 +315,6 @@
     </div>
   </div>
 
-  <!-- MODAL ĐĂNG NHẬP -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 items-center justify-center p-4">
     <form onsubmit="submitLogin(event)" class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-xl">
       <h3 class="font-bold text-sm">🔐 Xác thực nhân sự (DM_NHAN_SU)</h3>
@@ -348,7 +332,6 @@
     </form>
   </div>
 
-  <!-- MODAL XỬ LÝ / THÊM MỚI SỰ CỐ QC -->
   <div id="editModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 items-center justify-center p-4" onclick="if(event.target===this) closeEditModal()">
     <form onsubmit="submitQcForm(event)" class="bg-white w-full max-w-2xl rounded-2xl p-5 space-y-3 shadow-xl max-h-[92vh] overflow-y-auto text-xs">
       <div class="flex justify-between items-center border-b pb-2"><h3 id="editTitle" class="font-bold text-sm">✏️ Báo lỗi / Xử lý QC</h3><button type="button" onclick="closeEditModal()" class="px-2 py-1 border rounded cursor-pointer">✕</button></div>
@@ -381,7 +364,7 @@
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyR2mc5lBYYQJPRntXXOiNLpQ63cf8WeE2VGpg2957vLSjwZTjlAZD0NSzh6NxJ5M2v/exec';
-const CACHE_KEY = 'NTH_QC_V417_CACHE';
+const CACHE_KEY = 'NTH_QC_V418_CACHE';
 const AUTO_REFRESH_MS = 4 * 60 * 1000;
 
 let RECORDS = [], PASS_LOGS = [], ACTIVE_ORDERS = [], STAFF_ACCOUNTS = [], LISTS = {}, LAST_FILTERED = [];
@@ -447,7 +430,6 @@ function unpackPayload(raw) {
   if (raw.dict && raw.qc_rows) {
     const d = raw.dict;
     return raw.qc_rows.map(r => ({
-
       id: r[0], _date: r[1], ngay: r[2], cust: d.cust[r[3]] || '', grp: d.grp[r[4]] || '', order: r[5] || '', qty: Number(r[6]) || 0,
       stage: d.stg[r[7]] || '', dept: d.dpt[r[8]] || '', staff: d.stf[r[9]] || '', err: d.err[r[10]] || '',
       detail: r[11] || '', rca: d.rca[r[12]] || '', status: d.sts[r[13]] || '', nvl: d.nvl[r[14]] || '', leak: d.leak[r[15]] || '', reporter: r[16] || ''
@@ -523,7 +505,6 @@ async function startProgressiveLoad(force = false) {
   }
 }
 
-// --- ĐĂNG NHẬP & QUÉT MÃ ĐỐI CHIẾU THIẾT KẾ ---
 function updateAuthUI() {
   const b = document.getElementById('authBtn');
   if (AUTH) {
@@ -589,7 +570,7 @@ async function handleScanCode(raw) {
   LAST_SCAN.set(code, now);
 
   let ord = ACTIVE_ORDERS.find(x => String(x.o).trim().toLowerCase() === code.toLowerCase());
-  if (!ord) {
+  if (!ord || (!ord.img && !ord.file)) {
     showScanAlert(`🔍 Đang tra cứu bản vẽ đơn #${code}...`, 'sky');
     try {
       const res = await fetch(`${API_URL}?action=lookup&order=${encodeURIComponent(code)}`);
@@ -678,7 +659,6 @@ function renderPassLogs() {
 function startScanner() { if (QR) return; QR = new Html5Qrcode('reader'); QR.start({ facingMode: 'environment' }, { fps: 10, qrbox: 200 }, txt => handleScanCode(txt)); }
 function stopScanner() { if (QR) { QR.stop().then(() => { QR.clear(); QR = null; }); } }
 
-// --- CHUYỂN TAB & BÁO CÁO ĐẦY ĐỦ 7 PHÂN MỤC ---
 function setMainTab(t) {
   TAB = t;
   document.querySelectorAll('.mtab').forEach(b => {
@@ -1056,7 +1036,6 @@ function renderCasesTab(f) {
   document.getElementById('casesTableRows').innerHTML = rows.map(r => `<tr class="hover:bg-sky-50/40"><td class="px-3 py-2"><button onclick="openEditModal('${escAttr(r.id)}')" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold border border-sky-200 cursor-pointer">✏️ Xử lý</button></td><td class="px-3 py-2 font-mono text-[11px] font-bold">${esc(r.id)}</td><td class="px-3 py-2">${esc(r.ngay)}</td><td class="px-3 py-2 font-medium">${esc(r.cust)}</td><td class="px-3 py-2 font-mono text-[11px]">${esc(r.order)}</td><td class="px-3 py-2 text-right font-bold">${fmt(r.qty)}</td><td class="px-3 py-2">${esc(r.dept)}</td><td class="px-3 py-2">${esc(r.staff)}</td><td class="px-3 py-2 max-w-[180px] truncate" title="${esc(r.detail)}">${esc(r.err)}</td><td class="px-3 py-2">${esc(r.rca)}</td><td class="px-3 py-2">${statusBadge(r.status)}</td><td class="px-3 py-2 text-[11px]">${esc(r.nvl)}</td></tr>`).join('') || '<tr><td colspan="12" class="p-6 text-center text-slate-400">Không có dữ liệu</td></tr>';
 }
 
-// --- MODAL DRILL-DOWN 3 CẤP ---
 function openPresetModal(k) {
   const t = getDay(0);
   const map = { NEW_TODAY: ['⚡ Mới hôm nay', RECORDS.filter(r => r._date === t)], OPEN_ALL: ['⏳ Tồn chưa khắc phục', RECORDS.filter(r => !isDone(r))], OPEN_L34: ['🚨 Tồn L3 / L4', RECORDS.filter(r => !isDone(r) && isL34(r))], OPEN_LEAK: ['🔥 Lọt khách đang mở', RECORDS.filter(r => !isDone(r) && isLeak(r))], DONE_ALL: ['✅ Đã khắc phục', RECORDS.filter(isDone)], ALL: ['📦 Toàn bộ sổ QC', RECORDS] };
@@ -1100,7 +1079,6 @@ function renderModalRows() {
   }
 }
 
-// --- FORM XỬ LÝ / THÊM MỚI SỰ CỐ ---
 function fillDrops() {
   const set = (id, arr, all) => { const el = document.getElementById(id); if (el) el.innerHTML = (all ? '<option value="">Tất cả</option>' : '') + arr.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(''); };
   const uniq = (k, fld) => [...new Set([...(LISTS[k] || []), ...RECORDS.map(r => r[fld]).filter(Boolean)])].sort();
