@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.24-pg-compact)</title>
+  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.24-pg-compact-v2)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -42,7 +42,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white">NTH - ĐỐI CHIẾU THIẾT KẾ, QUÉT PASS & BÁO CÁO QC</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.24-pg-compact</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.24-pg-compact-v2</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -58,6 +58,7 @@
 
   <main class="max-w-[1760px] mx-auto px-3 sm:px-4 py-3">
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 items-start">
+      <!-- CỘT TRÁI (1/5): MENU + QUÉT MÃ + 2 NÚT CHỐT QC TO NỔI BẬT + TIẾN ĐỘ + ẢNH MẪU + NHẬT KÝ -->
       <aside class="lg:col-span-1 space-y-2.5 lg:sticky lg:top-[70px] lg:max-h-[calc(100vh-82px)] lg:overflow-y-auto pr-0.5">
         <div id="navDrawerWrap" class="nav-drawer-wrap relative bg-white rounded-xl border border-slate-200 shadow-xs">
           <button type="button" onclick="toggleNavDrawer()" class="w-full px-3 py-2 flex items-center justify-between text-xs font-bold text-slate-800 hover:bg-slate-50 rounded-xl cursor-pointer">
@@ -94,6 +95,18 @@
           </div>
           <div id="reader" class="hidden w-full rounded-lg overflow-hidden bg-slate-100"></div>
           <div id="scanAlert" class="hidden p-2 rounded-lg border text-[11px] font-semibold"></div>
+
+          <!-- 2 NÚT CHỐT CUỐI QC: TO, NỔI BẬT, ĐẶT NGAY KHU QUÉT MÃ -->
+          <div id="qcVerdictBox" class="pt-1.5 border-t border-slate-100 grid grid-cols-2 gap-2">
+            <button type="button" id="btnConfirmPass" class="py-3 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md ring-2 ring-emerald-500/25 cursor-pointer flex flex-col items-center justify-center leading-tight">
+              <span>✅ PASS QC</span>
+              <span class="text-[9.5px] font-semibold opacity-90 mt-0.5">Đạt đối chiếu</span>
+            </button>
+            <button type="button" id="btnReportFail" class="py-3 px-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-extrabold text-xs sm:text-sm shadow-md ring-2 ring-rose-500/25 cursor-pointer flex flex-col items-center justify-center leading-tight">
+              <span>⚠️ BÁO LỖI</span>
+              <span class="text-[9.5px] font-semibold opacity-90 mt-0.5">Không đạt</span>
+            </button>
+          </div>
         </div>
 
         <div id="sideProgressCard" class="hidden bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
@@ -125,6 +138,7 @@
         </div>
       </aside>
 
+      <!-- KHU VỰC CHÍNH BÊN PHẢI (4/5) -->
       <section class="lg:col-span-4 space-y-4">
         <div id="panel_scan">
           <div id="designMainCard" class="bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200 shadow-xs space-y-2 min-h-[90vh] flex flex-col transition-colors">
@@ -136,15 +150,13 @@
               <div class="flex items-center gap-1.5 flex-wrap shrink-0">
                 <span id="folderCountBadge" class="hidden px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">📁 0 file</span>
                 <div id="pdfViewSwitch" class="flex items-center gap-1"></div>
-                <button type="button" id="btnReportFail" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 font-bold text-[11px] cursor-pointer">⚠️ Báo lỗi QC</button>
-                <button type="button" id="btnConfirmPass" class="px-3.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold text-[11px] shadow-xs cursor-pointer">✅ PASS QC</button>
               </div>
             </div>
 
             <div id="scanOrderEmpty" class="flex-1 flex flex-col items-center justify-center py-24 text-center text-slate-400 text-xs space-y-1.5">
               <div class="text-4xl">📐</div>
               <div class="font-semibold text-slate-600 text-sm">⚡ Bắn mã vạch / QR hoặc nhập mã Order để mở bản vẽ thiết kế</div>
-              <div>Text & 6 ô tiến độ nhảy tức thì; thumbnail lưới tải sau để không chặn thao tác.</div>
+              <div>2 nút PASS QC & BÁO LỖI đã đẩy về cột trái; khung phải mở rộng tối đa cho bản vẽ.</div>
             </div>
 
             <div id="scanOrderDetail" class="hidden flex-1 flex flex-col space-y-2">
@@ -414,8 +426,8 @@ window.onerror = function(msg, src, line) {
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbyR2mc5lBYYQJPRntXXOiNLpQ63cf8WeE2VGpg2957vLSjwZTjlAZD0NSzh6NxJ5M2v/exec';
 const PG_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbwAJ1tBcHpvCoLpX1xcrKlJa1TnQ1IJ5dORwLjPL0e2TVDjuwfAow5ysPaNErYWray0/exec';
-const CACHE_KEY = 'NTH_QC_V424_PG_COMPACT_CACHE';
-const PG_PRELOAD_KEY = 'nth_qc_pg_preload_v424c';
+const CACHE_KEY = 'NTH_QC_V424_PG_COMPACT_V2_CACHE';
+const PG_PRELOAD_KEY = 'nth_qc_pg_preload_v424c2';
 const AUTO_REFRESH_MS = 4 * 60 * 1000;
 
 let RECORDS = [], PASS_LOGS = [], ACTIVE_ORDERS = [], STAFF_ACCOUNTS = [], LISTS = {}, LAST_FILTERED = [];
@@ -424,7 +436,7 @@ let TAB = 'scan', currentRange = '7d', currentPage = 1, pageSize = 50;
 let QR = null, LAST_SCAN = new Map(), CHARTS = {}, CHART_STATE = { topDepts: [], days: [], weightLabels: [] };
 let TODAY_UNIT = 'qty', WEIGHT_MODE = 'dept', MODAL_LIST = [], MODAL_VIEW = 'cases';
 let LB_ITEMS = [], LB_IDX = 0, CUR_DESIGN_FILES = [];
-let PG_CACHE = Object.create(null), LAST_PG_META = Object.create(null), PG_PRELOAD_COUNT = 0, SCAN_SEQ = 0;
+let PG_CACHE = Object.create(null), LAST_PG_META = Object.create(null), PG_PRELOAD_COUNT = 0, SCAN_SEQ = 0, CURRENT_SCAN_ORD = null;
 
 if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') Chart.register(ChartDataLabels);
 
@@ -595,8 +607,13 @@ function fetchDesignFromProgress_(code, seq) {
     if (Array.isArray(res.files) && res.files.length) { res.files.forEach((f, idx) => { const u = f.url || (f.id ? `https://drive.google.com/file/d/${f.id}/view` : ''); const id = extractDriveFileId(u) || f.id || ''; if (id) files.push({ id, name: f.name || `File ${idx + 1}`, url: u }); }); }
     else if (res.hasLink && res.pdfUrl && String(res.pdfUrl).indexOf('/folders/') === -1) { const id = extractDriveFileId(res.pdfUrl); if (id) files.push({ id, name: res.orderCode || code, url: res.pdfUrl }); }
     const skuMatch = String(res.specs || '').match(/SKU\s*[:：]\s*([^\n•]+)/i);
-    const entry = { orderCode: res.orderCode || code, origUrl: res.origUrl || res.pdfUrl || '', specs: res.specs || '', sku: skuMatch ? skuMatch[1].trim() : '', isFolder: Boolean(res.isFolder), files, resolved: true };
+    const custMatch = String(res.specs || '').match(/Khách(?:\s*hàng)?\s*[:：]\s*([^\n•]+)/i);
+    const entry = { orderCode: res.orderCode || code, origUrl: res.origUrl || res.pdfUrl || '', specs: res.specs || '', sku: skuMatch ? skuMatch[1].trim() : '', cust: custMatch ? custMatch[1].trim() : '', isFolder: Boolean(res.isFolder), files, resolved: true };
     PG_CACHE[code] = entry; LAST_PG_META[code] = entry;
+    if (CURRENT_SCAN_ORD && normOrderKey(CURRENT_SCAN_ORD.o) === code) {
+      if (!CURRENT_SCAN_ORD.c && entry.cust) CURRENT_SCAN_ORD.c = entry.cust;
+      if ((!CURRENT_SCAN_ORD.s || CURRENT_SCAN_ORD.s === '—') && entry.sku) CURRENT_SCAN_ORD.s = entry.sku;
+    }
     const hdr = document.getElementById('orderHeaderBox');
     if (hdr && hdr.dataset.code === code && hdr.dataset.missing === '1') {
       hdr.innerHTML = `<span class="font-mono font-bold text-slate-900">#${esc(code)}</span><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">TRA_CUU</span><span class="text-[11px] text-slate-500 truncate" title="${escAttr(entry.sku || '')}">SKU: ${esc(entry.sku || '—')}</span>`;
@@ -668,64 +685,56 @@ function openLightboxIdx(idx) {
 function stepLightbox(d) { if (LB_ITEMS.length) openLightboxIdx((LB_IDX + d + LB_ITEMS.length) % LB_ITEMS.length); }
 
 function renderOrderTextInstant_(code, ord, pgEntry) {
-  const key = normCodeKey(code);
-  const meta = LAST_PG_META[code] || {};
-  const srcOrd = ord || {};
+  const key = normCodeKey(code), meta = LAST_PG_META[code] || {}, srcOrd = ord || {};
   const specs = srcOrd.design_specs || (pgEntry && pgEntry.specs) || meta.specs || '';
   const skuMatch = String(specs).match(/SKU\s*[:：]\s*([^\n•]+)/i);
-  const cust = srcOrd.c || (pgEntry ? 'TRA_CUU' : 'Chưa rõ');
+  const custMatch = String(specs).match(/Khách(?:\s*hàng)?\s*[:：]\s*([^\n•]+)/i);
+  const cust = srcOrd.c || meta.cust || (custMatch ? custMatch[1].trim() : '') || (pgEntry ? 'TRA_CUU' : 'Chưa rõ');
   const sku = srcOrd.s || meta.sku || (skuMatch ? skuMatch[1].trim() : '—');
-  const qty = srcOrd.q || 1;
-  const sheet = srcOrd.sheet || '—';
+  const qty = srcOrd.q || 1, sheet = srcOrd.sheet || '—';
   const dsTag = srcOrd.ds_tag || ((pgEntry && pgEntry.files && pgEntry.files.length) ? `${pgEntry.files.length} file` : '—');
   const statusText = srcOrd.cur || srcOrd.status || (pgEntry ? 'Có trong TRA_CUU' : 'Đang tra...');
+
+  CURRENT_SCAN_ORD = { ...srcOrd, o: code, c: cust, s: sku, q: qty, sheet, design_specs: specs };
 
   document.getElementById('scanOrderEmpty').classList.add('hidden');
   document.getElementById('scanOrderDetail').classList.remove('hidden');
   document.getElementById('sideProgressCard').classList.remove('hidden');
 
   const hdr = document.getElementById('orderHeaderBox');
-  hdr.dataset.code = code;
-  hdr.dataset.missing = srcOrd._missing ? '1' : '0';
+  hdr.dataset.code = code; hdr.dataset.missing = srcOrd._missing ? '1' : '0';
   const metaTitle = `SKU: ${sku} • SL: ${fmt(qty)} • Nhóm: ${sheet} • DS: ${dsTag}`;
-  hdr.innerHTML = `<span class="font-mono font-bold text-slate-900">#${esc(code)}</span><span class="text-slate-400">•</span><span class="font-semibold text-slate-700">${esc(cust)}</span><span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">${esc(statusText)}</span><span class="text-[11px] text-slate-500 truncate max-w-[340px]" title="${escAttr(metaTitle)}">${esc(metaTitle)}</span>`;
+  hdr.innerHTML = `<span class="font-mono font-bold text-slate-900">#${esc(code)}</span><span class="text-slate-400">•</span><span class="font-semibold text-slate-700">${esc(cust)}</span><span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">${esc(statusText)}</span><span class="text-[11px] text-slate-500 truncate max-w-[420px]" title="${escAttr(metaTitle)}">${esc(metaTitle)}</span>`;
 
-  document.getElementById('orderStagesBox').innerHTML = buildStageStatuses_({ ...srcOrd, design_specs: specs }, code).join('');
+  document.getElementById('orderStagesBox').innerHTML = buildStageStatuses_(CURRENT_SCAN_ORD, code).join('');
 
   const openErrs = RECORDS.filter(r => normCodeKey(r.order) === key && !isDone(r));
   const warn = document.getElementById('orderErrWarning');
   warn.classList.toggle('hidden', !openErrs.length);
-  if (openErrs.length) {
-    playFeedback('err');
-    warn.textContent = `🚨 CẢNH BÁO: Đơn này đang có ${openErrs.length} lỗi QC mở (${openErrs.map(x => x.id).join(', ')}). Bấm PASS sẽ tự động đóng lỗi cũ!`;
-  }
+  if (openErrs.length) { playFeedback('err'); warn.textContent = `🚨 CẢNH BÁO: Đơn này đang có ${openErrs.length} lỗi QC mở (${openErrs.map(x => x.id).join(', ')}). Bấm PASS sẽ tự động đóng lỗi cũ!`; }
 
   const imgBox = document.getElementById('previewImgBox');
   const specsHtml = specs ? `<div class="pg-specs-box p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-800"><b>📝 Quy cách TRA_CUU:</b>\n${esc(specs)}</div>` : '';
   imgBox.innerHTML = specsHtml || '<div class="text-slate-400 text-xs py-6 text-center">Đang tải quy cách...</div>';
   updateQtyAlert_(specs, qty);
 
-  const mergedOrd = { ...srcOrd, o: code, c: cust, s: sku, q: qty, sheet };
-  document.getElementById('btnConfirmPass').onclick = () => confirmPassQc(mergedOrd, openErrs.map(x => x.id));
-  document.getElementById('btnReportFail').onclick = () => { openEditModal(null); document.getElementById('eOrder').value = code; document.getElementById('eQty').value = qty; if (srcOrd.c) document.getElementById('eCust').value = srcOrd.c; };
+  document.getElementById('btnConfirmPass').onclick = () => confirmPassQc(CURRENT_SCAN_ORD, openErrs.map(x => x.id));
+  document.getElementById('btnReportFail').onclick = () => openReportErrorForCurrentOrder(CURRENT_SCAN_ORD);
 }
 
 function renderOrderMediaLazy_(code, ord, pgEntry, seq) {
   requestAnimationFrame(() => {
     if (seq !== SCAN_SEQ) return;
     LB_ITEMS = [];
-    const srcOrd = ord || {};
-    const imgBox = document.getElementById('previewImgBox');
+    const srcOrd = ord || {}, imgBox = document.getElementById('previewImgBox');
     const specs = srcOrd.design_specs || (pgEntry && pgEntry.specs) || (LAST_PG_META[code] && LAST_PG_META[code].specs) || '';
     const specsHtml = specs ? `<div class="pg-specs-box p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-800"><b>📝 Quy cách TRA_CUU:</b>\n${esc(specs)}</div>` : '';
     imgBox.innerHTML = specsHtml + renderMediaPreview(srcOrd.img, 'ảnh mẫu');
 
-    const fileBox = document.getElementById('previewFileBox');
-    const countBadge = document.getElementById('folderCountBadge');
+    const fileBox = document.getElementById('previewFileBox'), countBadge = document.getElementById('folderCountBadge');
     CUR_DESIGN_FILES = (srcOrd.design_files && srcOrd.design_files.length) ? srcOrd.design_files : ((pgEntry && pgEntry.files) || (PG_CACHE[code] && PG_CACHE[code].files) || []);
     if (CUR_DESIGN_FILES.length) {
-      countBadge.textContent = `📁 ${CUR_DESIGN_FILES.length} file`;
-      countBadge.classList.remove('hidden');
+      countBadge.textContent = `📁 ${CUR_DESIGN_FILES.length} file`; countBadge.classList.remove('hidden');
       renderSwitchButtons_(srcOrd.orig_url || (pgEntry && pgEntry.origUrl) || (CUR_DESIGN_FILES[0] && CUR_DESIGN_FILES[0].url) || '', true);
       renderDesignThumbGrid();
     } else {
@@ -761,13 +770,50 @@ async function handleScanCode(raw) {
 
 function showScanAlert(msg, col) { const el = document.getElementById('scanAlert'); el.textContent = msg; el.className = `p-2 rounded-lg border text-[11px] font-semibold bg-${col}-50 border-${col}-200 text-${col}-800`; el.classList.remove('hidden'); }
 async function confirmPassQc(ord, openIds) {
-  if (!AUTH) { openLoginModal(); return; } const btn = document.getElementById('btnConfirmPass'); btn.disabled = true; btn.textContent = '⏳ Đang ghi...';
+  if (!AUTH) { openLoginModal(); return; } const btn = document.getElementById('btnConfirmPass'); btn.disabled = true;
   try { const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'record_pass', staff: AUTH.staff, password: AUTH.password, stage: AUTH.stage, order_id: ord.o, customer: ord.c, cust_group: ord.sheet, sku: ord.s, qty: ord.q || 1, close_open_qc: openIds.length > 0, open_qc_ids: openIds }) }); const out = JSON.parse(await res.text()); if (!out.ok) throw new Error(out.error || 'Lỗi không xác định'); playFeedback('pass'); showScanAlert(`✅ Đã PASS: #${ord.o} (${out.pass_id})`, 'emerald'); PASS_LOGS.push({ id: out.pass_id, time: out.time || new Date().toLocaleTimeString('vi-VN'), order: ord.o, stage: AUTH.stage, staff: AUTH.staff }); renderPassLogs(); renderOrderTextInstant_(ord.o, ord, PG_CACHE[ord.o]); document.getElementById('scanInput').focus(); }
-  catch (e) { playFeedback('err'); showScanAlert('⚠️ Lỗi ghi log: ' + e.message, 'rose'); } finally { btn.disabled = false; btn.textContent = '✅ PASS QC'; }
+  catch (e) { playFeedback('err'); showScanAlert('⚠️ Lỗi ghi log: ' + e.message, 'rose'); } finally { btn.disabled = false; }
 }
 function renderPassLogs() { document.getElementById('passLogRows').innerHTML = [...PASS_LOGS].reverse().slice(0, 40).map(r => `<tr><td class="px-2 py-1 text-[10px] text-slate-500">${esc(String(r.time).slice(-8))}</td><td class="px-2 py-1 font-mono font-bold text-sky-700 cursor-pointer hover:underline" onclick="handleScanCode('${escAttr(r.order)}')">${esc(r.order)}</td><td class="px-2 py-1 truncate max-w-[75px]">${esc(r.staff)}</td></tr>`).join('') || '<tr><td colspan="3" class="p-3 text-center text-slate-400">Chưa có log</td></tr>'; }
 function startScanner() { const el = document.getElementById('reader'); el.classList.remove('hidden'); if (QR) return; QR = new Html5Qrcode('reader'); QR.start({ facingMode: 'environment' }, { fps: 10, qrbox: 180 }, txt => handleScanCode(txt)); }
 function stopScanner() { if (QR) { QR.stop().then(() => { QR.clear(); QR = null; }); } document.getElementById('reader').classList.add('hidden'); }
+
+function setSelectSmart_(id, val) {
+  const sel = document.getElementById(id);
+  if (!sel || !val) return;
+  const v = String(val).trim();
+  const exact = [...sel.options].find(o => o.value === v || o.textContent.trim() === v);
+  if (exact) { sel.value = exact.value; return; }
+  const partial = [...sel.options].find(o => v.toLowerCase().includes(o.value.toLowerCase()) || o.value.toLowerCase().includes(v.toLowerCase()));
+  if (partial && partial.value) { sel.value = partial.value; return; }
+  const opt = document.createElement('option'); opt.value = v; opt.textContent = v;
+  sel.appendChild(opt); sel.value = v;
+}
+
+function openReportErrorForCurrentOrder(ord) {
+  fillDrops();
+  const code = normOrderKey((ord && ord.o) || document.getElementById('orderHeaderBox').dataset.code || '');
+  const meta = LAST_PG_META[code] || {};
+  const recentQc = RECORDS.find(r => normCodeKey(r.order) === normCodeKey(code)) || {};
+  const cust = (ord && ord.c && ord.c !== 'TRA_CUU' && ord.c !== 'Chưa rõ') ? ord.c : (meta.cust || recentQc.cust || '');
+  const qty = (ord && ord.q) || recentQc.qty || 1;
+  const stage = (AUTH && AUTH.stage) || recentQc.stage || 'QC Kiểm tra';
+  const staff = (AUTH && AUTH.staff) || recentQc.staff || '';
+  const dept = recentQc.dept || (STAFF_ACCOUNTS.find(s => s.name === staff)?.dept) || '';
+  const errGrp = recentQc.err || '';
+
+  openEditModal(null);
+  document.getElementById('editTitle').textContent = `⚠️ Báo lỗi QC — #${code}`;
+  setSelectSmart_('eCust', cust);
+  document.getElementById('eOrder').value = code;
+  document.getElementById('eQty').value = qty;
+  setSelectSmart_('eStage', stage);
+  setSelectSmart_('eDept', dept);
+  setSelectSmart_('eStaff', staff);
+  setSelectSmart_('eErrGroup', errGrp);
+  setSelectSmart_('eStatus', 'Mới phát hiện');
+  document.getElementById('eDetail').focus();
+}
 
 function setMainTab(t) {
   TAB = t;
@@ -805,8 +851,8 @@ function closeDrilldown() { document.getElementById('detailModal').classList.rep
 function setModalView(v) { MODAL_VIEW = v; document.querySelectorAll('.mview-btn').forEach(b => { const a = b.dataset.mview === v; b.className = a ? 'mview-btn px-3 py-1 rounded text-xs font-semibold bg-slate-900 text-white cursor-pointer' : 'mview-btn px-3 py-1 rounded text-xs font-medium text-slate-600 cursor-pointer'; }); renderModalRows(); }
 function renderModalRows() { const q = document.getElementById('modalSearch').value.trim().toLowerCase(), mat = q ? MODAL_LIST.filter(r => JSON.stringify(r).toLowerCase().includes(q)) : MODAL_LIST, h = document.getElementById('modalHead'), b = document.getElementById('modalRows'); if (MODAL_VIEW === 'dept' || MODAL_VIEW === 'error') { const fld = MODAL_VIEW === 'dept' ? 'dept' : 'err', mp = new Map(); mat.forEach(r => { const k = r[fld] || 'Khác'; if (!mp.has(k)) mp.set(k, { k, c: 0, q: 0, open: 0, l34: 0 }); const g = mp.get(k); g.c++; g.q += r.qty; if (!isDone(r)) g.open++; if (isL34(r)) g.l34++; }); h.innerHTML = `<tr><th class="px-3 py-2">#</th><th class="px-3 py-2">${MODAL_VIEW === 'dept' ? 'Bộ phận' : 'Nhóm lỗi'}</th><th class="px-3 py-2 text-right">Số vụ</th><th class="px-3 py-2 text-right">SP lỗi</th><th class="px-3 py-2 text-right">Đang mở</th><th class="px-3 py-2 text-right">L3/L4</th></tr>`; b.innerHTML = [...mp.values()].sort((a, b) => b.q - a.q).slice(0, 100).map((x, i) => `<tr onclick="document.getElementById('modalSearch').value='${escAttr(x.k)}';setModalView('cases')" class="hover:bg-sky-50/60 cursor-pointer"><td class="px-3 py-2 font-bold text-slate-400">${i + 1}</td><td class="px-3 py-2 font-semibold">${esc(x.k)}</td><td class="px-3 py-2 text-right">${fmt(x.c)}</td><td class="px-3 py-2 text-right font-bold text-sky-700">${fmt(x.q)}</td><td class="px-3 py-2 text-right text-amber-700">${fmt(x.open)}</td><td class="px-3 py-2 text-right font-bold text-rose-600">${fmt(x.l34)}</td></tr>`).join(''); } else { h.innerHTML = '<tr><th class="px-3 py-2">Thao tác</th><th class="px-3 py-2">Mã QC</th><th class="px-3 py-2">Ngày</th><th class="px-3 py-2">Khách</th><th class="px-3 py-2">Mã đơn</th><th class="px-3 py-2 text-right">SL</th><th class="px-3 py-2">Bộ phận</th><th class="px-3 py-2">Nhóm lỗi</th><th class="px-3 py-2">Trạng thái</th></tr>'; b.innerHTML = mat.slice(0, 150).map(r => `<tr class="hover:bg-sky-50/40"><td class="px-3 py-2"><button type="button" onclick="openEditModal('${escAttr(r.id)}')" class="px-2 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold border border-sky-200 cursor-pointer">✏️ Sửa</button></td><td class="px-3 py-2 font-mono text-[11px]">${esc(r.id)}</td><td class="px-3 py-2">${esc(r.ngay)}</td><td class="px-3 py-2 font-medium">${esc(r.cust)}</td><td class="px-3 py-2 font-mono text-[11px]">${esc(r.order)}</td><td class="px-3 py-2 text-right font-bold">${fmt(r.qty)}</td><td class="px-3 py-2">${esc(r.dept)}</td><td class="px-3 py-2 max-w-[180px] truncate">${esc(r.err)}</td><td class="px-3 py-2">${statusBadge(r.status)}</td></tr>`).join(''); } }
 function fillDrops() { const set = (id, arr, all) => { const el = document.getElementById(id); if (el) el.innerHTML = (all ? '<option value="">Tất cả</option>' : '') + arr.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(''); }; const uniq = (k, fld) => [...new Set([...(LISTS[k] || []), ...RECORDS.map(r => r[fld]).filter(Boolean)])].sort(); set('fDept', uniq('Bộ phận gây lỗi', 'dept'), true); set('fCust', uniq('Khách hàng', 'cust'), true); set('fGroup', uniq('Nhóm khách hàng', 'grp'), true); set('fRca', uniq('Cấp độ RCA', 'rca'), true); set('fStatus', uniq('Trạng thái xử lý', 'status'), true); set('eCust', uniq('Khách hàng', 'cust'), false); set('eStage', uniq('Công đoạn phát hiện', 'stage'), false); set('eDept', uniq('Bộ phận gây lỗi', 'dept'), false); set('eErrGroup', uniq('Nhóm mã lỗi', 'err'), false); set('eStatus', uniq('Trạng thái xử lý', 'status'), false); const stf = [...new Set([...(LISTS['Nhân sự chịu trách nhiệm'] || []), ...STAFF_ACCOUNTS.map(x => x.name), ...RECORDS.map(r => r.staff).filter(Boolean)])].sort(); document.getElementById('eStaff').innerHTML = '<option value="">-- Chọn nhân sự --</option>' + stf.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(''); }
-function openEditModal(id) { const r = id ? (RECORDS.find(x => x.id === id) || {}) : {}; document.getElementById('eQcId').value = id || ''; document.getElementById('editTitle').textContent = id ? `✏️ Xử lý ${id}` : '➕ Báo lỗi QC mới'; if (r.cust) document.getElementById('eCust').value = r.cust; document.getElementById('eOrder').value = r.order || ''; document.getElementById('eQty').value = r.qty || 1; if (r.stage) document.getElementById('eStage').value = r.stage; if (r.dept) document.getElementById('eDept').value = r.dept; document.getElementById('eStaff').value = r.staff || ''; if (r.err) document.getElementById('eErrGroup').value = r.err; if (r.status) document.getElementById('eStatus').value = r.status; document.getElementById('eNvl').value = ''; document.getElementById('eDetail').value = r.detail || ''; document.getElementById('editModal').classList.replace('hidden', 'flex'); }
-function closeEditModal() { document.getElementById('editModal').classList.replace('flex', 'hidden'); }
+function openEditModal(id) { const r = id ? (RECORDS.find(x => x.id === id) || {}) : {}; document.getElementById('eQcId').value = id || ''; document.getElementById('editTitle').textContent = id ? `✏️ Xử lý ${id}` : '➕ Báo lỗi QC mới'; if (r.cust) setSelectSmart_('eCust', r.cust); document.getElementById('eOrder').value = r.order || ''; document.getElementById('eQty').value = r.qty || 1; if (r.stage) setSelectSmart_('eStage', r.stage); if (r.dept) setSelectSmart_('eDept', r.dept); document.getElementById('eStaff').value = r.staff || ''; if (r.err) setSelectSmart_('eErrGroup', r.err); if (r.status) setSelectSmart_('eStatus', r.status); document.getElementById('eNvl').value = ''; document.getElementById('eDetail').value = r.detail || ''; document.getElementById('editModal').classList.replace('hidden', 'flex'); }
+function closeEditModal() { document.getElementById('editModal').classList.replace('hidden', 'flex'); }
 async function submitQcForm(e) { e.preventDefault(); const btn = document.getElementById('eSubmitBtn'); btn.disabled = true; btn.textContent = '⏳ Đang lưu...'; const id = document.getElementById('eQcId').value; try { const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: id ? 'update_qc' : 'create_qc', qc_id: id, customer: document.getElementById('eCust').value, order_id: document.getElementById('eOrder').value, qty: document.getElementById('eQty').value, stage: document.getElementById('eStage').value, dept: document.getElementById('eDept').value, staff: document.getElementById('eStaff').value, error_group: document.getElementById('eErrGroup').value, status: document.getElementById('eStatus').value, nvl_confirm: document.getElementById('eNvl').value || undefined, detail: document.getElementById('eDetail').value, reporter: AUTH ? AUTH.staff : '' }) }); const out = JSON.parse(await res.text()); closeEditModal(); playFeedback(out.ok ? 'pass' : 'err'); alert(out.ok ? '✅ ' + out.message : '⚠️ ' + out.error); startProgressiveLoad(true); } catch (err) { playFeedback('err'); alert('⚠️ Lỗi lưu dữ liệu: ' + err.message); } finally { btn.disabled = false; btn.textContent = '💾 Lưu lên Sheets'; } }
 
 document.querySelectorAll('.qbtn').forEach(b => b.addEventListener('click', () => applyQuickRange(b.dataset.range)));
