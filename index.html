@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.19)</title>
+  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.20)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -30,7 +30,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white">NTH - ĐỐI CHIẾU THIẾT KẾ, QUÉT PASS & BÁO CÁO QC</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.19</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.20</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -96,12 +96,12 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50">
-                <div class="flex justify-between items-center text-xs font-bold text-slate-700"><span>🎨 Ảnh mẫu / Link DS</span><span class="text-[10px] text-slate-400">Chạm ảnh để phóng to</span></div>
-                <div id="previewImgBox" class="min-h-[14rem] max-h-96 overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 flex items-center justify-center text-xs text-slate-400">Không có ảnh</div>
+                <div class="flex justify-between items-center text-xs font-bold text-slate-700"><span>🎨 Ảnh mẫu & Quy cách</span><span class="text-[10px] text-slate-400">Chạm ảnh phóng to</span></div>
+                <div id="previewImgBox" class="min-h-[14rem] max-h-96 overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 text-xs text-slate-400">Không có ảnh</div>
               </div>
               <div class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50">
-                <div class="flex justify-between items-center text-xs font-bold text-slate-700"><span>📐 Bản vẽ NTH (File SX)</span><span class="text-[10px] text-slate-400">Chạm ảnh để phóng to</span></div>
-                <div id="previewFileBox" class="min-h-[14rem] max-h-96 overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 flex items-center justify-center text-xs text-slate-400">Không có file</div>
+                <div class="flex justify-between items-center text-xs font-bold text-slate-700"><span>📐 Bản vẽ PDF (TRA_CUU)</span><span class="text-[10px] text-slate-400">File thiết kế chuẩn</span></div>
+                <div id="previewFileBox" class="min-h-[20rem] bg-white rounded-lg border border-slate-200 p-2 text-xs text-slate-400">Không có file</div>
               </div>
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
@@ -364,7 +364,7 @@
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyR2mc5lBYYQJPRntXXOiNLpQ63cf8WeE2VGpg2957vLSjwZTjlAZD0NSzh6NxJ5M2v/exec';
-const CACHE_KEY = 'NTH_QC_V419_CACHE';
+const CACHE_KEY = 'NTH_QC_V420_CACHE';
 const AUTO_REFRESH_MS = 4 * 60 * 1000;
 
 let RECORDS = [], PASS_LOGS = [], ACTIVE_ORDERS = [], STAFF_ACCOUNTS = [], LISTS = {}, LAST_FILTERED = [];
@@ -524,6 +524,32 @@ async function submitLogin(e) {
   }
 }
 
+function extractDriveFileId(u) {
+  const m1 = String(u || '').match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (m1) return m1[1];
+  const m2 = String(u || '').match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m2 && !String(u).includes('folders')) return m2[1];
+  return '';
+}
+
+function toDriveEmbedUrl(url) {
+  const fId = extractDriveFileId(url);
+  if (fId) return `https://drive.google.com/file/d/${fId}/preview`;
+  return url;
+}
+
+function selectDesignFile(url) {
+  const frame = document.getElementById('designPdfFrame');
+  if (frame) frame.src = toDriveEmbedUrl(url);
+}
+
+function fallbackImgToIframe(imgEl, previewUrl) {
+  const iframe = document.createElement('iframe');
+  iframe.src = previewUrl;
+  iframe.className = 'w-full h-48 border-0';
+  imgEl.replaceWith(iframe);
+}
+
 function parseMediaAndNotes(rawText) {
   const txt = String(rawText || '').trim();
   if (!txt || txt === '—') return { urls: [], notes: '' };
@@ -544,12 +570,13 @@ function renderMediaPreview(rawText, folderFiles, emptyLabel) {
   }
   const items = [];
   urls.forEach(u => {
-    const fileM = u.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    const fileId = extractDriveFileId(u);
     const folderM = u.match(/folders\/([a-zA-Z0-9_-]+)/);
     const isDirectImg = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].some(ext => u.toLowerCase().includes(ext)) || u.includes('etsystatic') || u.includes('cdn.');
-    if (fileM) {
-      const thumb = `https://drive.google.com/thumbnail?id=${fileM[1]}&sz=w1000`;
-      items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${thumb}" onclick="openLightbox('${thumb}','${escAttr(u)}')" class="w-full h-44 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở file Drive</a></div>`);
+    if (fileId) {
+      const thumb = `https://lh3.googleusercontent.com/d/${fileId}=s1000`;
+      const prev = `https://drive.google.com/file/d/${fileId}/preview`;
+      items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightbox('${thumb}','${escAttr(u)}')" class="w-full h-44 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở file Drive</a></div>`);
     } else if (isDirectImg) {
       items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${escAttr(u)}" onclick="openLightbox('${escAttr(u)}','${escAttr(u)}')" class="w-full h-44 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở ảnh gốc</a></div>`);
     } else if (folderM) {
@@ -560,8 +587,13 @@ function renderMediaPreview(rawText, folderFiles, emptyLabel) {
   });
   if (folderFiles && folderFiles.length) {
     folderFiles.forEach(f => {
-      const thumb = `https://drive.google.com/thumbnail?id=${f.id}&sz=w1000`;
-      items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${thumb}" onclick="openLightbox('${thumb}','${escAttr(f.url)}')" class="w-full h-40 object-contain cursor-zoom-in"><div class="px-2 py-1 bg-slate-100 text-[10px] truncate font-medium" title="${esc(f.name)}">📄 ${esc(f.name)}</div></div>`);
+      const thumb = `https://lh3.googleusercontent.com/d/${f.id}=s1000`;
+      const prev = `https://drive.google.com/file/d/${f.id}/preview`;
+      const isPdf = (f.mime || '').includes('pdf') || (f.name || '').toLowerCase().endsWith('.pdf');
+      const mediaHtml = isPdf
+        ? `<iframe src="${prev}" class="w-full h-44 border-0"></iframe>`
+        : `<img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightbox('${thumb}','${escAttr(f.url)}')" class="w-full h-44 object-contain cursor-zoom-in">`;
+      items.push(`<div class="border rounded-lg overflow-hidden bg-white">${mediaHtml}<a href="${escAttr(f.url)}" target="_blank" class="block px-2 py-1 bg-slate-100 text-[10px] text-sky-700 truncate font-medium" title="${esc(f.name)}">📄 ${esc(f.name)}</a></div>`);
     });
   }
   if (!items.length && !notes) return `<div class="text-slate-400 text-xs py-12 text-center">Chưa có ${emptyLabel}</div>`;
@@ -580,7 +612,7 @@ function openLightbox(imgSrc, origUrl) {
   lb.classList.replace('hidden', 'flex');
 }
 
-function normCodeKey(c) { return String(c || '').trim().replace(/^#/, '').toLowerCase(); }
+function normCodeKey(c) { return String(c || '').trim().replace(/^#+/, '').toLowerCase(); }
 
 async function handleScanCode(raw) {
   const code = String(raw || '').trim();
@@ -594,18 +626,26 @@ async function handleScanCode(raw) {
   }
   LAST_SCAN.set(key, now);
 
-  let ord = ACTIVE_ORDERS.find(x => normCodeKey(x.o) === key);
-  const hasFolder = ord && ((ord.img || '').includes('folders/') || (ord.file || '').includes('folders/'));
-  if (!ord || hasFolder) {
-    showScanAlert(`🔍 Đang tải đầy đủ bản vẽ & thư mục đơn #${code}...`, 'sky');
-    try {
-      const res = await fetch(`${API_URL}?action=lookup&order=${encodeURIComponent(code)}`);
-      const data = JSON.parse(await res.text());
-      if (data.ok && data.order) ord = data.order;
-    } catch (e) {}
+  // 1. Hiện ngay thông tin tiến độ & ảnh mẫu từ RAM (0ms) nếu có
+  const cachedOrd = ACTIVE_ORDERS.find(x => normCodeKey(x.o) === key);
+  if (cachedOrd) renderScanDetail(cachedOrd);
+
+  // 2. Luôn gọi lookup sang TRA_CUU (1955j...) để mở bản vẽ PDF & Folder thiết kế chuẩn
+  showScanAlert(`🔍 Đang tải bản vẽ PDF từ TRA_CUU cho đơn #${code}...`, 'sky');
+  try {
+    const res = await fetch(`${API_URL}?action=lookup&order=${encodeURIComponent(code)}`);
+    const data = JSON.parse(await res.text());
+    if (data.ok && data.order) {
+      renderScanDetail(data.order);
+      return;
+    }
+  } catch (e) {}
+
+  if (!cachedOrd) {
+    renderScanDetail({ o: code, c: 'Chưa rõ', s: 'Chưa rõ', q: 1, status: 'Không tìm thấy trong TIEN_DO_SX & TRA_CUU' });
+  } else {
+    document.getElementById('scanAlert').classList.add('hidden');
   }
-  if (!ord) ord = { o: code, c: 'Chưa rõ', s: 'Chưa rõ', q: 1, status: 'Không tìm thấy trong TIEN_DO_SX' };
-  renderScanDetail(ord);
 }
 
 function renderScanDetail(ord) {
@@ -613,18 +653,37 @@ function renderScanDetail(ord) {
   document.getElementById('scanOrderEmpty').classList.add('hidden');
   document.getElementById('scanOrderDetail').classList.remove('hidden');
   document.getElementById('scanOrderBadge').textContent = `Đơn: #${ord.o}`;
-  document.getElementById('orderHeaderBox').innerHTML = `<div><div class="font-bold text-slate-900 text-sm">#${esc(ord.o)} • ${esc(ord.c)} <span class="text-xs font-normal text-slate-500">(${esc(ord.sheet || '')})</span></div><div class="text-xs text-slate-600">SKU: <b>${esc(ord.s)}</b> • SL: <b>${fmt(ord.q)}</b> • Tag DS: <b>${esc(ord.ds_tag || '—')}</b></div></div><span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">${esc(ord.cur || ord.status || '')}</span>`;
+
+  document.getElementById('orderHeaderBox').innerHTML = `
+    <div>
+      <div class="font-bold text-slate-900 text-sm">#${esc(ord.o)} • ${esc(ord.c || 'Khách')} <span class="text-xs font-normal text-slate-500">(${esc(ord.sheet || '')})</span></div>
+      <div class="text-xs text-slate-600">SKU: <b>${esc(ord.s || '—')}</b> • SL: <b>${fmt(ord.q)}</b> • Tag DS: <b>${esc(ord.ds_tag || '—')}</b></div>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">${esc(ord.cur || ord.status || '')}</span>`;
 
   const stgs = [['🎨 Thiết kế', ord.ds_tag ? '✅' : '⏳'], ['🖨️ In UV', ord.p_uv || '—'], ['✂️ Cắt', ord.p_cut || '—'], ['🛠️ Gia công', ord.p_gc || '—'], ['🔎 QC', ord.p_qc || '—'], ['📦 Đóng gói', ord.p_pack || '—']];
   document.getElementById('orderStagesBox').innerHTML = stgs.map(([n, v]) => `<div class="p-1.5 rounded-lg border text-center ${String(v).includes('✅') ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'}"><div class="font-bold">${n}</div><div class="truncate">${esc(v)}</div></div>`).join('');
 
+  // Khung trái: Quy cách từ TRA_CUU + Ảnh mẫu khách từ TIEN_DO_SX
   const imgBox = document.getElementById('previewImgBox');
-  imgBox.className = 'min-h-[14rem] max-h-96 overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 block';
-  imgBox.innerHTML = renderMediaPreview(ord.img, null, 'ảnh mẫu');
+  imgBox.className = 'min-h-[14rem] max-h-96 overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 block space-y-2';
+  const specsHtml = ord.design_specs ? `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-700">${esc(ord.design_specs)}</div>` : '';
+  imgBox.innerHTML = specsHtml + renderMediaPreview(ord.img, null, 'ảnh mẫu');
 
+  // Khung phải: Bản vẽ PDF / Folder thiết kế chuẩn từ TRA_CUU
   const fileBox = document.getElementById('previewFileBox');
-  fileBox.className = 'min-h-[14rem] max-h-96 overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 block';
-  fileBox.innerHTML = renderMediaPreview(ord.file, ord.folder_files || [], 'file thiết kế');
+  fileBox.className = 'min-h-[20rem] bg-white rounded-lg border border-slate-200 p-2 block space-y-2';
+  const dFiles = ord.design_files || [];
+  const mainUrl = ord.design_url || (dFiles[0] && dFiles[0].url) || '';
+  if (mainUrl) {
+    const fileBtns = dFiles.length > 1
+      ? `<div class="flex flex-wrap gap-1 pb-1">${dFiles.map((f, i) => `<button type="button" onclick="selectDesignFile('${escAttr(f.url)}')" class="px-2 py-1 rounded text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 cursor-pointer">📄 ${i + 1}. ${esc(f.name)}</button>`).join('')}</div>`
+      : '';
+    const openOrig = ord.orig_url ? `<div class="flex justify-end gap-2"><a href="${escAttr(ord.orig_url)}" target="_blank" class="text-[11px] font-semibold text-sky-600 hover:underline">↗ Mở gốc trên Drive</a></div>` : '';
+    fileBox.innerHTML = openOrig + fileBtns + `<iframe id="designPdfFrame" src="${escAttr(toDriveEmbedUrl(mainUrl))}" class="w-full h-80 rounded border border-slate-200" allow="autoplay"></iframe>`;
+  } else {
+    fileBox.innerHTML = renderMediaPreview(ord.file, [], 'file thiết kế trong TRA_CUU');
+  }
 
   const openErrs = RECORDS.filter(r => normCodeKey(r.order) === normCodeKey(ord.o) && !isDone(r));
   const warn = document.getElementById('orderErrWarning');
