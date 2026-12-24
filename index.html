@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.24-pg-layout)</title>
+  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.24-pg-compact)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -25,7 +25,6 @@
     .flash-amber { animation: flashAmber 0.65s ease; }
     .flash-red   { animation: flashRed 0.65s ease; }
 
-    /* Hover-reveal nav drawer */
     .nav-drawer-wrap:hover .nav-drawer-panel,
     .nav-drawer-wrap.open .nav-drawer-panel {
       display: flex;
@@ -43,7 +42,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white">NTH - ĐỐI CHIẾU THIẾT KẾ, QUÉT PASS & BÁO CÁO QC</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.24-pg-layout</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.24-pg-compact</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -59,9 +58,7 @@
 
   <main class="max-w-[1760px] mx-auto px-3 sm:px-4 py-3">
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 items-start">
-      <!-- CỘT DỌC BÊN TRÁI (1/5) -->
       <aside class="lg:col-span-1 space-y-2.5 lg:sticky lg:top-[70px] lg:max-h-[calc(100vh-82px)] lg:overflow-y-auto pr-0.5">
-        <!-- Menu ẩn gọn, đưa chuột vào thì xổ bảng -->
         <div id="navDrawerWrap" class="nav-drawer-wrap relative bg-white rounded-xl border border-slate-200 shadow-xs">
           <button type="button" onclick="toggleNavDrawer()" class="w-full px-3 py-2 flex items-center justify-between text-xs font-bold text-slate-800 hover:bg-slate-50 rounded-xl cursor-pointer">
             <span class="flex items-center gap-1.5 truncate">
@@ -82,7 +79,6 @@
           </div>
         </div>
 
-        <!-- Khối quét mã -->
         <div id="scanBoxCard" class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2 transition-colors">
           <div class="flex justify-between items-center gap-1">
             <h2 class="font-bold text-slate-800 text-[11px] uppercase">📷 Quét mã Order</h2>
@@ -100,13 +96,11 @@
           <div id="scanAlert" class="hidden p-2 rounded-lg border text-[11px] font-semibold"></div>
         </div>
 
-        <!-- 6 ô tiến độ công đoạn gọn 3x2 + người & thời gian -->
         <div id="sideProgressCard" class="hidden bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
           <div class="font-bold text-slate-700 text-[10px] uppercase">📍 Tiến độ (6 công đoạn)</div>
           <div id="orderStagesBox" class="grid grid-cols-3 gap-1 text-[10px]"></div>
         </div>
 
-        <!-- Ảnh mẫu & Quy cách DS -->
         <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
           <div class="flex justify-between items-center text-[10px] font-bold text-slate-700 uppercase">
             <span>🎨 Ảnh mẫu & Quy cách DS</span>
@@ -115,7 +109,6 @@
           <div id="previewImgBox" class="max-h-[38vh] overflow-y-auto bg-slate-50 rounded-lg border border-slate-200 p-2 text-[11px] text-slate-400">Chưa có ảnh mẫu</div>
         </div>
 
-        <!-- Nhật ký quét gọn -->
         <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
           <div class="flex justify-between items-center gap-1">
             <h3 class="font-bold text-slate-700 text-[10px] uppercase">🕒 Nhật ký quét</h3>
@@ -132,38 +125,33 @@
         </div>
       </aside>
 
-      <!-- KHU VỰC CHÍNH BÊN PHẢI (4/5) -->
       <section class="lg:col-span-4 space-y-4">
         <div id="panel_scan">
-          <div id="designMainCard" class="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-xs space-y-3 min-h-[88vh] flex flex-col transition-colors">
-            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="font-bold text-slate-800 text-xs uppercase">📐 Khu vực hiển thị Bản vẽ thiết kế chuẩn (TRA_CUU)</h2>
-                <span id="scanOrderBadge" class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-xs font-mono font-bold">Chưa chọn đơn</span>
-                <span id="folderCountBadge" class="hidden px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-bold">📁 0 file</span>
+          <div id="designMainCard" class="bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200 shadow-xs space-y-2 min-h-[90vh] flex flex-col transition-colors">
+            <!-- 1 thanh gọn duy nhất: Thông tin đơn + Công cụ xem + Báo lỗi / PASS QC -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
+              <div id="orderHeaderBox" data-code="" data-missing="0" class="flex items-center gap-1.5 flex-wrap min-w-0 text-xs">
+                <span class="font-bold text-slate-500">📐 Bản vẽ thiết kế chuẩn (TRA_CUU)</span>
+                <span id="scanOrderBadge" class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[11px] font-mono font-bold">Chưa chọn đơn</span>
               </div>
-              <div id="pdfViewSwitch" class="flex items-center gap-1.5 flex-wrap"></div>
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                <span id="folderCountBadge" class="hidden px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">📁 0 file</span>
+                <div id="pdfViewSwitch" class="flex items-center gap-1"></div>
+                <button type="button" id="btnReportFail" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 font-bold text-[11px] cursor-pointer">⚠️ Báo lỗi QC</button>
+                <button type="button" id="btnConfirmPass" class="px-3.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold text-[11px] shadow-xs cursor-pointer">✅ PASS QC</button>
+              </div>
             </div>
 
             <div id="scanOrderEmpty" class="flex-1 flex flex-col items-center justify-center py-24 text-center text-slate-400 text-xs space-y-1.5">
               <div class="text-4xl">📐</div>
               <div class="font-semibold text-slate-600 text-sm">⚡ Bắn mã vạch / QR hoặc nhập mã Order để mở bản vẽ thiết kế</div>
-              <div>Menu báo cáo thu gọn (hover để mở); tiến độ 6 ô có thêm người & giờ.</div>
+              <div>Thanh điều khiển gọn 1 dòng; thao tác Báo lỗi QC đặt tách biệt trước PASS QC.</div>
             </div>
 
-            <div id="scanOrderDetail" class="hidden flex-1 flex flex-col space-y-2.5">
-              <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col xl:flex-row xl:justify-between xl:items-center gap-2.5">
-                <div id="orderHeaderBox" class="min-w-0"></div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  <button type="button" id="btnConfirmPass" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold text-xs shadow-sm cursor-pointer">✅ Đối chiếu OK ➔ PASS QC</button>
-                  <button type="button" id="btnReportFail" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-sm cursor-pointer">⚠️ Không đạt ➔ Báo lỗi QC</button>
-                </div>
-              </div>
-
-              <div id="orderErrWarning" class="hidden p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-xs font-semibold"></div>
-              <div id="qtyAlertBox" class="hidden p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold"></div>
-
-              <div id="previewFileBox" class="flex-1 min-h-[74vh] max-h-[84vh] overflow-y-auto bg-slate-50/60 rounded-xl border border-slate-200 p-2.5 text-xs text-slate-400 flex flex-col">Không có file</div>
+            <div id="scanOrderDetail" class="hidden flex-1 flex flex-col space-y-2">
+              <div id="orderErrWarning" class="hidden px-3 py-1.5 rounded-lg bg-rose-100 border border-rose-300 text-rose-800 text-xs font-semibold"></div>
+              <div id="qtyAlertBox" class="hidden px-3 py-1.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold"></div>
+              <div id="previewFileBox" class="flex-1 min-h-[78vh] max-h-[86vh] overflow-y-auto bg-slate-50/60 rounded-xl border border-slate-200 p-2 text-xs text-slate-400 flex flex-col">Không có file</div>
             </div>
           </div>
         </div>
@@ -427,8 +415,8 @@ window.onerror = function(msg, src, line) {
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbyR2mc5lBYYQJPRntXXOiNLpQ63cf8WeE2VGpg2957vLSjwZTjlAZD0NSzh6NxJ5M2v/exec';
 const PG_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbwAJ1tBcHpvCoLpX1xcrKlJa1TnQ1IJ5dORwLjPL0e2TVDjuwfAow5ysPaNErYWray0/exec';
-const CACHE_KEY = 'NTH_QC_V424_PG_LAYOUT_CACHE';
-const PG_PRELOAD_KEY = 'nth_qc_pg_preload_v424';
+const CACHE_KEY = 'NTH_QC_V424_PG_COMPACT_CACHE';
+const PG_PRELOAD_KEY = 'nth_qc_pg_preload_v424c';
 const AUTO_REFRESH_MS = 4 * 60 * 1000;
 
 let RECORDS = [], PASS_LOGS = [], ACTIVE_ORDERS = [], STAFF_ACCOUNTS = [], LISTS = {}, LAST_FILTERED = [];
@@ -547,68 +535,45 @@ function preloadProgressTraCuu(force = false) {
 }
 
 function parseProgressFromSpecs_(specs) {
-  const txt = String(specs || '');
-  const out = {};
-  const shipM = txt.match(/Đã giao\s*([0-9\/:-]*)/i);
-  if (shipM) out.ship = { val: '✅ ' + (shipM[1] || 'Giao'), meta: 'TRA_CUU' };
-  const qcM = txt.match(/QC[^\n]*?(PASS|OK|ĐẠT)[^\n]*/i);
-  if (qcM) out.qc = { val: '✅ OK', meta: 'TRA_CUU' };
+  const txt = String(specs || ''), out = {};
+  const shipM = txt.match(/Đã giao\s*([0-9\/:-]*)/i); if (shipM) out.ship = { val: '✅ ' + (shipM[1] || 'Giao'), meta: 'TRA_CUU' };
+  const qcM = txt.match(/QC[^\n]*?(PASS|OK|ĐẠT)[^\n]*/i); if (qcM) out.qc = { val: '✅ OK', meta: 'TRA_CUU' };
   return out;
 }
-function shortPerson_(name) {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-  return parts.length ? parts[parts.length - 1] : '';
-}
-function shortTime_(ts) {
-  const s = String(ts || '').trim();
-  const m = s.match(/(\d{1,2}:\d{2})/);
-  return m ? m[1] : s.slice(-5);
-}
+function shortPerson_(name) { const parts = String(name || '').trim().split(/\s+/).filter(Boolean); return parts.length ? parts[parts.length - 1] : ''; }
+function shortTime_(ts) { const s = String(ts || '').trim(), m = s.match(/(\d{1,2}:\d{2})/); return m ? m[1] : s.slice(-5); }
 function buildStageStatuses_(ord, code) {
-  const key = normCodeKey(code);
-  const logsOfOrder = PASS_LOGS.filter(l => normCodeKey(l.order) === key);
+  const key = normCodeKey(code), logsOfOrder = PASS_LOGS.filter(l => normCodeKey(l.order) === key);
   const findLog = rx => [...logsOfOrder].reverse().find(l => rx.test(l.stage || ''));
   const logTk = findLog(/thiết kế|tk/i), logUv = findLog(/uv/i), logCut = findLog(/cắt|laser|cnc/i), logGc = findLog(/gia công|lắp/i), logQc = findLog(/qc/i), logPack = findLog(/đóng gói|giao|kho/i);
   const fromSpecs = parseProgressFromSpecs_(ord.design_specs || (LAST_PG_META[code] && LAST_PG_META[code].specs) || '');
   const hasDs = Boolean(ord.ds_tag || (LAST_PG_META[code] && LAST_PG_META[code].files && LAST_PG_META[code].files.length));
-
   const cell = (label, icon, rawVal, logObj, specObj) => {
-    let status = rawVal || (specObj ? specObj.val : '—');
-    let who = '', when = '';
-    if (logObj) {
-      status = '✅';
-      who = shortPerson_(logObj.staff);
-      when = shortTime_(logObj.time);
-    } else if (specObj) {
-      who = specObj.meta || '';
-    }
+    let status = rawVal || (specObj ? specObj.val : '—'), who = '', when = '';
+    if (logObj) { status = '✅'; who = shortPerson_(logObj.staff); when = shortTime_(logObj.time); } else if (specObj) who = specObj.meta || '';
     const ok = String(status).includes('✅') || /đã|ok|pass/i.test(String(status));
     const metaLine = [who, when].filter(Boolean).join(' • ') || '—';
     const title = `${label}: ${status}${logObj ? ` (${logObj.staff} - ${logObj.time})` : ''}`;
     return `<div title="${escAttr(title)}" class="p-1 rounded border text-center leading-tight ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-600'}"><div class="font-bold text-[9.5px] truncate">${icon} ${esc(label)} ${esc(status)}</div><div class="text-[8.5px] truncate opacity-80 mt-0.5">${esc(metaLine)}</div></div>`;
   };
+  return [cell('TK', '🎨', hasDs ? '✅' : '⏳', logTk, null), cell('UV', '🖨️', ord.p_uv, logUv, null), cell('Cắt', '✂️', ord.p_cut, logCut, null), cell('GC', '🛠️', ord.p_gc, logGc, null), cell('QC', '🔎', ord.p_qc, logQc, fromSpecs.qc), cell('Giao', '📦', ord.p_pack, logPack, fromSpecs.ship)];
+}
 
-  return [
-    cell('TK', '🎨', hasDs ? '✅' : '⏳', logTk, null),
-    cell('UV', '🖨️', ord.p_uv, logUv, null),
-    cell('Cắt', '✂️', ord.p_cut, logCut, null),
-    cell('GC', '🛠️', ord.p_gc, logGc, null),
-    cell('QC', '🔎', ord.p_qc, logQc, fromSpecs.qc),
-    cell('Giao', '📦', ord.p_pack, logPack, fromSpecs.ship)
-  ];
+function renderSwitchButtons_(origUrl, hasFiles) {
+  const switchEl = document.getElementById('pdfViewSwitch');
+  if (!switchEl) return;
+  switchEl.innerHTML =
+    (origUrl ? `<a href="${escAttr(origUrl)}" target="_blank" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-semibold text-sky-700 hover:bg-slate-100">↗ Gốc</a>` : '') +
+    (hasFiles ? `<button type="button" onclick="openPdfIframe(0)" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold cursor-pointer">PDF</button>` : '');
 }
 
 function applyProgressDesignToUI_(code, entry, seq) {
   if (seq !== SCAN_SEQ || !entry) return;
-  const files = entry.files || [], badge = document.getElementById('folderCountBadge'), switchEl = document.getElementById('pdfViewSwitch');
+  const files = entry.files || [], badge = document.getElementById('folderCountBadge');
   if (files.length) {
     CUR_DESIGN_FILES = files;
-    if (badge) { badge.textContent = `📁 Có ${files.length} file`; badge.classList.remove('hidden'); }
-    if (switchEl) {
-      const orig = entry.origUrl || (files[0] && files[0].url) || '';
-      switchEl.innerHTML = (orig ? `<a href="${escAttr(orig)}" target="_blank" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-sky-700">↗ Mở gốc</a>` : '') +
-        `<button type="button" onclick="openPdfIframe(0)" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold cursor-pointer">📄 Xem PDF đầy đủ</button>`;
-    }
+    if (badge) { badge.textContent = `📁 ${files.length} file`; badge.classList.remove('hidden'); }
+    renderSwitchButtons_(entry.origUrl || (files[0] && files[0].url) || '', true);
     renderDesignThumbGrid();
   }
   const imgBox = document.getElementById('previewImgBox');
@@ -635,7 +600,7 @@ function fetchDesignFromProgress_(code, seq) {
     PG_CACHE[code] = entry; LAST_PG_META[code] = entry;
     const hdr = document.getElementById('orderHeaderBox');
     if (hdr && hdr.dataset.code === code && hdr.dataset.missing === '1') {
-      hdr.innerHTML = `<div class="font-bold text-slate-900 text-sm flex flex-wrap items-center gap-2"><span>#${esc(code)} • TRA_CUU</span><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Chưa có trong TIEN_DO_SX</span></div><div class="text-xs text-slate-600 mt-0.5">SKU: <b>${esc(entry.sku || '—')}</b> • Nguồn: <b>TRA_CUU</b></div>`;
+      hdr.innerHTML = `<span class="font-mono font-bold text-slate-900">#${esc(code)}</span><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">TRA_CUU</span><span class="text-[11px] text-slate-500 truncate" title="${escAttr(entry.sku || '')}">SKU: ${esc(entry.sku || '—')}</span>`;
     }
     applyProgressDesignToUI_(code, entry, seq);
     document.getElementById('scanAlert').classList.add('hidden');
@@ -649,8 +614,8 @@ function updateQtyAlert_(specsText, fallbackQty) {
   const m = String(specsText || '').match(/(?:SL|Số\s*lượng|QTY)\s*[:=]\s*(\d+(?:[.,]\d+)?)/i);
   const qty = m ? parseFloat(m[1].replace(',', '.')) : (Number(fallbackQty) || 0);
   const box = document.getElementById('qtyAlertBox'); if (!box) return;
-  if (qty >= 10) { box.className = 'p-2.5 rounded-xl bg-rose-600 border border-rose-800 text-white text-xs font-bold'; box.textContent = `🚨 LÔ LỚN: ${qty} SP (≥ 10) — Kiểm tra đủ phôi, bản vẽ & thùng đóng gói!`; box.classList.remove('hidden'); }
-  else if (qty >= 2) { box.className = 'p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold'; box.textContent = `⚠️ CẢNH BÁO SỐ LƯỢNG: ${qty} SP (≥ 2) — Tránh thiếu chiếc khi QC / đóng gói!`; box.classList.remove('hidden'); }
+  if (qty >= 10) { box.className = 'px-3 py-1.5 rounded-lg bg-rose-600 border border-rose-800 text-white text-xs font-bold'; box.textContent = `🚨 LÔ LỚN: ${qty} SP (≥ 10) — Kiểm tra đủ phôi, bản vẽ & thùng đóng gói!`; box.classList.remove('hidden'); }
+  else if (qty >= 2) { box.className = 'px-3 py-1.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold'; box.textContent = `⚠️ CẢNH BÁO SỐ LƯỢNG: ${qty} SP (≥ 2) — Tránh thiếu chiếc khi QC / đóng gói!`; box.classList.remove('hidden'); }
   else box.classList.add('hidden');
 }
 
@@ -683,7 +648,7 @@ function renderMediaPreview(rawText, emptyLabel) {
 }
 function renderDesignThumbGrid() {
   const fileBox = document.getElementById('previewFileBox'), dFiles = CUR_DESIGN_FILES; if (!dFiles.length) return;
-  const cols = dFiles.length === 1 ? 'grid-cols-1' : 'grid-cols-1 xl:grid-cols-2', hCls = dFiles.length === 1 ? 'h-[70vh]' : 'h-[45vh]';
+  const cols = dFiles.length === 1 ? 'grid-cols-1' : 'grid-cols-1 xl:grid-cols-2', hCls = dFiles.length === 1 ? 'h-[74vh]' : 'h-[47vh]';
   fileBox.innerHTML = `<div class="grid ${cols} gap-2.5 w-full flex-1">` + dFiles.map((f, idx) => {
     const thumb = `https://lh3.googleusercontent.com/d/${f.id}=s2048`, prev = `https://drive.google.com/file/d/${f.id}/preview`, lbIdx = LB_ITEMS.length;
     LB_ITEMS.push({ thumb, orig: f.url, name: f.name });
@@ -694,7 +659,7 @@ function openPdfIframe(idx) {
   const f = CUR_DESIGN_FILES[idx]; if (!f) return;
   const fileBox = document.getElementById('previewFileBox');
   const btns = CUR_DESIGN_FILES.map((x, i) => `<button type="button" onclick="openPdfIframe(${i})" class="px-2.5 py-1 rounded text-[11px] font-semibold ${i === idx ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} cursor-pointer">${i + 1}. ${esc(x.name)}</button>`).join('');
-  fileBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1.5 pb-2"><div class="flex flex-wrap gap-1">${btns}</div><button type="button" onclick="renderDesignThumbGrid()" class="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">🖼️ Về lưới Thumbnail</button></div><iframe src="${escAttr(toDriveEmbedUrl(f.url))}" class="w-full flex-1 min-h-[72vh] rounded border border-slate-200" allow="autoplay"></iframe>`;
+  fileBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1.5 pb-2"><div class="flex flex-wrap gap-1">${btns}</div><button type="button" onclick="renderDesignThumbGrid()" class="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">🖼️ Về lưới Thumbnail</button></div><iframe src="${escAttr(toDriveEmbedUrl(f.url))}" class="w-full flex-1 min-h-[76vh] rounded border border-slate-200" allow="autoplay"></iframe>`;
 }
 function openLightboxIdx(idx) {
   LB_IDX = Math.max(0, Math.min(idx, LB_ITEMS.length - 1)); let lb = document.getElementById('imgLightbox');
@@ -717,17 +682,18 @@ async function handleScanCode(raw) {
 
 function renderScanDetail(ord) {
   LB_ITEMS = []; const code = normOrderKey(ord.o);
-  document.getElementById('scanAlert').classList.add('hidden'); document.getElementById('scanOrderEmpty').classList.add('hidden'); document.getElementById('scanOrderDetail').classList.remove('hidden'); document.getElementById('sideProgressCard').classList.remove('hidden'); document.getElementById('scanOrderBadge').textContent = `Đơn: #${code}`;
+  document.getElementById('scanAlert').classList.add('hidden'); document.getElementById('scanOrderEmpty').classList.add('hidden'); document.getElementById('scanOrderDetail').classList.remove('hidden'); document.getElementById('sideProgressCard').classList.remove('hidden');
+  const metaTitle = `SKU: ${ord.s || '—'} • SL: ${fmt(ord.q)} • Nhóm: ${ord.sheet || '—'} • DS: ${ord.ds_tag || '—'}`;
   const hdr = document.getElementById('orderHeaderBox'); hdr.dataset.code = code; hdr.dataset.missing = ord._missing ? '1' : '0';
-  hdr.innerHTML = `<div class="font-bold text-slate-900 text-sm flex flex-wrap items-center gap-2"><span>#${esc(code)} • ${esc(ord.c || 'Khách')}</span><span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold">${esc(ord.cur || ord.status || '')}</span></div><div class="text-xs text-slate-600 mt-0.5">SKU: <b>${esc(ord.s || '—')}</b> • SL: <b>${fmt(ord.q)}</b> • Nhóm: <b>${esc(ord.sheet || '—')}</b> • Lô DS: <b>${esc(ord.ds_tag || '—')}</b></div>`;
+  hdr.innerHTML = `<span class="font-mono font-bold text-slate-900">#${esc(code)}</span><span class="text-slate-400">•</span><span class="font-semibold text-slate-700">${esc(ord.c || 'Khách')}</span><span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">${esc(ord.cur || ord.status || '')}</span><span class="text-[11px] text-slate-500 truncate max-w-[340px]" title="${escAttr(metaTitle)}">${esc(metaTitle)}</span>`;
   document.getElementById('orderStagesBox').innerHTML = buildStageStatuses_(ord, code).join('');
   const imgBox = document.getElementById('previewImgBox'), specs = ord.design_specs || (LAST_PG_META[code] && LAST_PG_META[code].specs) || '';
   imgBox.innerHTML = (specs ? `<div class="pg-specs-box p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-800"><b>📝 Quy cách TRA_CUU:</b>\n${esc(specs)}</div>` : '') + renderMediaPreview(ord.img, 'ảnh mẫu');
   updateQtyAlert_(specs, ord.q);
-  const fileBox = document.getElementById('previewFileBox'), switchEl = document.getElementById('pdfViewSwitch'), countBadge = document.getElementById('folderCountBadge');
+  const fileBox = document.getElementById('previewFileBox'), countBadge = document.getElementById('folderCountBadge');
   CUR_DESIGN_FILES = (ord.design_files && ord.design_files.length) ? ord.design_files : ((PG_CACHE[code] && PG_CACHE[code].files) || []);
-  if (CUR_DESIGN_FILES.length) { countBadge.textContent = `📁 Có ${CUR_DESIGN_FILES.length} file`; countBadge.classList.remove('hidden'); switchEl.innerHTML = (ord.orig_url ? `<a href="${escAttr(ord.orig_url)}" target="_blank" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-sky-700">↗ Mở gốc</a>` : '') + `<button type="button" onclick="openPdfIframe(0)" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold cursor-pointer">📄 Xem PDF đầy đủ</button>`; renderDesignThumbGrid(); }
-  else { countBadge.classList.add('hidden'); switchEl.innerHTML = ord.orig_url ? `<a href="${escAttr(ord.orig_url)}" target="_blank" class="px-2 py-0.5 rounded bg-slate-100 text-[11px] text-sky-700">↗ Mở gốc</a>` : ''; fileBox.innerHTML = renderMediaPreview(ord.file, 'file thiết kế trong TRA_CUU'); }
+  if (CUR_DESIGN_FILES.length) { countBadge.textContent = `📁 ${CUR_DESIGN_FILES.length} file`; countBadge.classList.remove('hidden'); renderSwitchButtons_(ord.orig_url || (CUR_DESIGN_FILES[0] && CUR_DESIGN_FILES[0].url) || '', true); renderDesignThumbGrid(); }
+  else { countBadge.classList.add('hidden'); renderSwitchButtons_(ord.orig_url || '', false); fileBox.innerHTML = renderMediaPreview(ord.file, 'file thiết kế trong TRA_CUU'); }
   const openErrs = RECORDS.filter(r => normCodeKey(r.order) === normCodeKey(code) && !isDone(r)), warn = document.getElementById('orderErrWarning'); warn.classList.toggle('hidden', !openErrs.length);
   if (openErrs.length) { playFeedback('err'); warn.textContent = `🚨 CẢNH BÁO: Đơn này đang có ${openErrs.length} lỗi QC mở (${openErrs.map(x => x.id).join(', ')}). Bấm PASS sẽ tự động đóng lỗi cũ!`; }
   document.getElementById('btnConfirmPass').onclick = () => confirmPassQc({ ...ord, o: code }, openErrs.map(x => x.id));
@@ -735,9 +701,9 @@ function renderScanDetail(ord) {
 }
 function showScanAlert(msg, col) { const el = document.getElementById('scanAlert'); el.textContent = msg; el.className = `p-2 rounded-lg border text-[11px] font-semibold bg-${col}-50 border-${col}-200 text-${col}-800`; el.classList.remove('hidden'); }
 async function confirmPassQc(ord, openIds) {
-  if (!AUTH) { openLoginModal(); return; } const btn = document.getElementById('btnConfirmPass'); btn.disabled = true; btn.textContent = '⏳ Đang ghi LOG...';
+  if (!AUTH) { openLoginModal(); return; } const btn = document.getElementById('btnConfirmPass'); btn.disabled = true; btn.textContent = '⏳ Đang ghi...';
   try { const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'record_pass', staff: AUTH.staff, password: AUTH.password, stage: AUTH.stage, order_id: ord.o, customer: ord.c, cust_group: ord.sheet, sku: ord.s, qty: ord.q || 1, close_open_qc: openIds.length > 0, open_qc_ids: openIds }) }); const out = JSON.parse(await res.text()); if (!out.ok) throw new Error(out.error || 'Lỗi không xác định'); playFeedback('pass'); showScanAlert(`✅ Đã PASS: #${ord.o} (${out.pass_id})`, 'emerald'); PASS_LOGS.push({ id: out.pass_id, time: out.time || new Date().toLocaleTimeString('vi-VN'), order: ord.o, stage: AUTH.stage, staff: AUTH.staff }); renderPassLogs(); renderScanDetail(ord); document.getElementById('scanInput').focus(); }
-  catch (e) { playFeedback('err'); showScanAlert('⚠️ Lỗi ghi log: ' + e.message, 'rose'); } finally { btn.disabled = false; btn.textContent = '✅ Đối chiếu OK ➔ PASS QC'; }
+  catch (e) { playFeedback('err'); showScanAlert('⚠️ Lỗi ghi log: ' + e.message, 'rose'); } finally { btn.disabled = false; btn.textContent = '✅ PASS QC'; }
 }
 function renderPassLogs() { document.getElementById('passLogRows').innerHTML = [...PASS_LOGS].reverse().slice(0, 40).map(r => `<tr><td class="px-2 py-1 text-[10px] text-slate-500">${esc(String(r.time).slice(-8))}</td><td class="px-2 py-1 font-mono font-bold text-sky-700 cursor-pointer hover:underline" onclick="handleScanCode('${escAttr(r.order)}')">${esc(r.order)}</td><td class="px-2 py-1 truncate max-w-[75px]">${esc(r.staff)}</td></tr>`).join('') || '<tr><td colspan="3" class="p-3 text-center text-slate-400">Chưa có log</td></tr>'; }
 function startScanner() { const el = document.getElementById('reader'); el.classList.remove('hidden'); if (QR) return; QR = new Html5Qrcode('reader'); QR.start({ facingMode: 'environment' }, { fps: 10, qrbox: 180 }, txt => handleScanCode(txt)); }
