@@ -23,6 +23,87 @@
     .flash-green { animation: flashGreen 0.55s ease; }
     .flash-amber { animation: flashAmber 0.65s ease; }
     .flash-red   { animation: flashRed 0.65s ease; }
+
+    /* === MODULE CHECK THIẾT KẾ TỪ PROGRESS === */
+    @keyframes qtyPulseWarn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.012); }
+    }
+    .qty-alert-qc {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #991b1b, #dc2626);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid #fecaca;
+    }
+    .qty-alert-qc.bulk {
+      background: linear-gradient(90deg, #450a0a, #991b1b);
+      border-color: #facc15;
+      animation: qtyPulseWarn 1.1s infinite;
+    }
+    .qty-alert-pill {
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: #facc15;
+      color: #450a0a;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pg-scroll-wrap {
+      flex: 1;
+      min-height: 58vh;
+      max-height: 68vh;
+      width: 100%;
+      overflow: auto;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      position: relative;
+    }
+    .pg-zoom-stage {
+      width: 100%;
+      height: 100%;
+      min-height: 58vh;
+      position: relative;
+    }
+    .pg-frame {
+      width: 100%;
+      height: 58vh;
+      border: none;
+      display: none;
+      transform-origin: 0 0;
+    }
+    .pg-img {
+      width: 100%;
+      height: 58vh;
+      object-fit: contain;
+      display: none;
+      transform-origin: 0 0;
+      margin: 0 auto;
+    }
+    .pg-pill {
+      background: #fff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pg-pill.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #0369a1;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased text-sm overflow-x-hidden">
@@ -83,13 +164,11 @@
             <div id="scanAlert" class="hidden p-2 rounded-lg border text-[11px] font-semibold"></div>
           </div>
 
-          <!-- Tiến độ công đoạn của đơn đang quét -->
           <div id="sideProgressCard" class="hidden bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2">
             <div class="font-bold text-slate-700 text-[11px] uppercase">📍 Tiến độ công đoạn</div>
             <div id="orderStagesBox" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
           </div>
 
-          <!-- Nhật ký quét -->
           <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2">
             <div class="flex justify-between items-center gap-1">
               <h3 class="font-bold text-slate-700 text-[11px] uppercase">🕒 Nhật ký quét</h3>
@@ -128,7 +207,6 @@
           </div>
 
           <div id="scanOrderDetail" class="hidden flex-1 flex flex-col space-y-2.5">
-            <!-- Thanh thông tin đơn + Nút Pass / Báo lỗi đặt ngay trên cùng -->
             <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col xl:flex-row xl:justify-between xl:items-center gap-2.5">
               <div id="orderHeaderBox" class="min-w-0"></div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -139,15 +217,50 @@
 
             <div id="orderErrWarning" class="hidden p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-xs font-semibold"></div>
 
-            <!-- Khung hiển thị thiết kế 4/5 màn hình -->
             <div id="designSplitGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1">
-              <!-- Khung Bản vẽ PDF / Folder thiết kế (8/12) -->
+              <!-- Khung Bản vẽ PDF / Folder thiết kế (8/12) - Progress Engine -->
               <div id="designPdfCol" class="lg:col-span-8 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col">
-                <div class="flex justify-between items-center text-xs font-bold text-slate-700 flex-wrap gap-1">
-                  <span>📐 Bản vẽ thiết kế chuẩn (TRA_CUU — Thumbnail siêu tốc)</span>
-                  <div id="pdfViewSwitch" class="flex items-center gap-1.5"></div>
+                <div class="flex justify-between items-center text-xs font-bold text-slate-700 flex-wrap gap-1.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span>📐 Bản vẽ thiết kế chuẩn (Progress Engine)</span>
+                    <span id="pgCacheBadge" class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">⚡ Cache: 0</span>
+                  </div>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <button type="button" onclick="pgChangeZoom(-25)" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-[11px] font-bold cursor-pointer">➖</button>
+                    <span id="pgZoomText" class="text-[11px] font-bold min-w-[38px] text-center">100%</span>
+                    <button type="button" onclick="pgChangeZoom(25)" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-[11px] font-bold cursor-pointer">➕</button>
+                    <button type="button" onclick="pgResetZoom()" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-[10.5px] font-semibold cursor-pointer">Vừa khung</button>
+                    <button type="button" id="pgBtnViewerMode" onclick="pgToggleViewerMode()" class="hidden px-2 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-300 text-[10.5px] font-bold cursor-pointer">🔍 Nét cao (w3000)</button>
+                    <a id="pgBtnOpenFolder" href="#" target="_blank" class="hidden px-2 py-0.5 rounded bg-indigo-600 text-white text-[10.5px] font-semibold">📂 Folder</a>
+                    <a id="pgBtnOpenOrig" href="#" target="_blank" class="hidden px-2 py-0.5 rounded bg-emerald-600 text-white text-[10.5px] font-semibold">↗ Mở gốc</a>
+                  </div>
                 </div>
-                <div id="previewFileBox" class="flex-1 min-h-[64vh] max-h-[72vh] overflow-y-auto bg-white rounded-lg border border-slate-200 p-2 text-xs text-slate-400 flex flex-col">Không có file</div>
+
+                <div id="pgMultiFileBar" class="hidden bg-sky-50 border border-sky-200 rounded-lg p-2 space-y-1.5">
+                  <div class="flex items-center justify-between text-[11px] font-bold text-sky-900">
+                    <span id="pgMultiFileCount">📁 Folder có 0 file</span>
+                    <div class="flex gap-1">
+                      <button type="button" id="pgBtnPrevFile" onclick="pgSwitchFile(-1)" class="px-2 py-0.5 rounded bg-sky-200 hover:bg-sky-300 text-sky-900 text-[10.5px] disabled:opacity-40 cursor-pointer">◀ Trước</button>
+                      <button type="button" id="pgBtnNextFile" onclick="pgSwitchFile(1)" class="px-2 py-0.5 rounded bg-sky-200 hover:bg-sky-300 text-sky-900 text-[10.5px] disabled:opacity-40 cursor-pointer">Sau ▶</button>
+                    </div>
+                  </div>
+                  <div id="pgMultiFilePills" class="flex gap-1 overflow-x-auto pb-0.5"></div>
+                </div>
+
+                <div id="pgQtyAlert" class="qty-alert-qc" role="alert">
+                  <span id="pgQtyAlertText"></span>
+                  <span id="pgQtyAlertPill" class="qty-alert-pill"></span>
+                </div>
+
+                <div id="pgEmptyBox" class="flex-1 min-h-[58vh] flex items-center justify-center bg-white rounded-lg border border-slate-200 text-slate-400 text-xs">
+                  Quét mã Order để mở bản vẽ thiết kế.
+                </div>
+                <div id="pgScrollWrapper" class="pg-scroll-wrap hidden">
+                  <div class="pg-zoom-stage">
+                    <iframe id="pgPdfFrame" class="pg-frame" allow="autoplay"></iframe>
+                    <img id="pgDesignImg" class="pg-img" alt="Bản vẽ thiết kế">
+                  </div>
+                </div>
               </div>
 
               <!-- Khung Ảnh mẫu & Quy cách (4/12) -->
@@ -438,8 +551,8 @@ window.addEventListener('resize', syncNav);
 syncNav();
 
 const fmt = n => (Number(n) || 0).toLocaleString('vi-VN');
-const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-const escAttr = s => String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]));
+const escAttr = s => String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '"');
 const fmtVi = iso => (iso && iso.length >= 10) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '';
 const getDay = off => {
   const d = new Date();
@@ -463,9 +576,7 @@ const toggleFilterPanel = () => {
   p.classList.toggle('hidden', !h); p.classList.toggle('grid', h); i.textContent = h ? '▴' : '▾';
 };
 
-// --- PHẢN HỒI ÂM THANH + RUNG + NHÁY MÀN HÌNH ---
 function playFeedback(type) {
-  // 1. Rung (hỗ trợ điện thoại & máy quét PDA)
   try {
     if (navigator.vibrate) {
       if (type === 'pass') navigator.vibrate([50, 40, 80]);
@@ -473,8 +584,6 @@ function playFeedback(type) {
       else navigator.vibrate(45);
     }
   } catch (e) {}
-
-  // 2. Tiếng kêu Web Audio API
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (AudioCtx) {
@@ -485,8 +594,7 @@ function playFeedback(type) {
         gain.gain.setValueAtTime(0.1, ctx.currentTime + start);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + start);
-        osc.stop(ctx.currentTime + start + dur);
+        osc.start(ctx.currentTime + start); osc.stop(ctx.currentTime + start + dur);
       };
       if (type === 'pass') { tone(880, 0, 0.08); tone(1320, 0.09, 0.14); }
       else if (type === 'warn' || type === 'err') { tone(240, 0, 0.14, 'sawtooth'); tone(190, 0.16, 0.18, 'sawtooth'); }
@@ -494,15 +602,12 @@ function playFeedback(type) {
       setTimeout(() => ctx.close(), 500);
     }
   } catch (e) {}
-
-  // 3. Nháy viền / nền
   const cls = (type === 'pass' || type === 'ok') ? 'flash-green' : type === 'warn' ? 'flash-amber' : 'flash-red';
   ['scanBoxCard', 'designMainCard'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     el.classList.remove('flash-green', 'flash-amber', 'flash-red');
-    void el.offsetWidth;
-    el.classList.add(cls);
+    void el.offsetWidth; el.classList.add(cls);
   });
 }
 
@@ -554,12 +659,10 @@ function applyPayload(raw, label, preservePage = false) {
   const tp = PASS_LOGS.length, te = RECORDS.length;
   document.getElementById('passRateBadge').textContent = `Pass: ${tp + te ? ((tp / (tp + te)) * 100).toFixed(1) : '100.0'}%`;
 
-  fillDrops();
-  renderPassLogs();
+  fillDrops(); renderPassLogs();
   if (TAB !== 'scan') {
     renderTodaySection();
-    if (preservePage) renderFiltered(true);
-    else applyQuickRange(currentRange);
+    if (preservePage) renderFiltered(true); else applyQuickRange(currentRange);
   }
 }
 
@@ -572,11 +675,9 @@ async function startProgressiveLoad(force = false) {
     const r7 = await (await fetch(API_URL + '?days=7&t=' + Date.now())).json();
     applyPayload(r7, '✅ 7 ngày •');
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(r7)); } catch (e) {}
-
     const r60 = await (await fetch(API_URL + '?days=60&t=' + Date.now())).json();
     applyPayload(r60, '✅ 60 ngày •', true);
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(r60)); } catch (e) {}
-
     setTimeout(async () => {
       try {
         const ra = await (await fetch(API_URL + '?days=all&t=' + Date.now())).json();
@@ -623,22 +724,12 @@ function setDesignLayout(mode) {
   DESIGN_LAYOUT = mode;
   document.querySelectorAll('.dview-btn').forEach(b => {
     const a = b.dataset.dview === mode;
-    b.className = a
-      ? 'dview-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 text-white cursor-pointer'
-      : 'dview-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+    b.className = a ? 'dview-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 text-white cursor-pointer' : 'dview-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
   });
-  const pdfCol = document.getElementById('designPdfCol');
-  const imgCol = document.getElementById('designImgCol');
-  if (mode === 'pdf') {
-    pdfCol.className = 'lg:col-span-12 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col';
-    imgCol.className = 'hidden';
-  } else if (mode === 'img') {
-    pdfCol.className = 'hidden';
-    imgCol.className = 'lg:col-span-12 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col';
-  } else {
-    pdfCol.className = 'lg:col-span-8 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col';
-    imgCol.className = 'lg:col-span-4 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col';
-  }
+  const pdfCol = document.getElementById('designPdfCol'), imgCol = document.getElementById('designImgCol');
+  if (mode === 'pdf') { pdfCol.className = 'lg:col-span-12 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col'; imgCol.className = 'hidden'; }
+  else if (mode === 'img') { pdfCol.className = 'hidden'; imgCol.className = 'lg:col-span-12 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col'; }
+  else { pdfCol.className = 'lg:col-span-8 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col'; imgCol.className = 'lg:col-span-4 border border-slate-200 rounded-xl p-2.5 space-y-2 bg-slate-50/50 flex flex-col'; }
 }
 
 function extractDriveFileId(u) {
@@ -648,98 +739,41 @@ function extractDriveFileId(u) {
   if (m2 && !String(u).includes('folders')) return m2[1];
   return '';
 }
-
-function toDriveEmbedUrl(url) {
-  const fId = extractDriveFileId(url);
-  if (fId) return `https://drive.google.com/file/d/${fId}/preview`;
-  return url;
-}
-
 function fallbackImgToIframe(imgEl, previewUrl) {
   const iframe = document.createElement('iframe');
-  iframe.src = previewUrl;
-  iframe.className = 'w-full h-56 border-0';
+  iframe.src = previewUrl; iframe.className = 'w-full h-56 border-0';
   imgEl.replaceWith(iframe);
 }
-
 function parseMediaAndNotes(rawText) {
   const txt = String(rawText || '').trim();
   if (!txt || txt === '—') return { urls: [], notes: '' };
   const urlRegex = /(?:https?:\/\/)?(?:drive\.google\.com|i\.etsystatic\.com|cdn\.[^\s]+|prnt\.sc|chatgpt\.com)[^\s<>"']+/gi;
   const rawUrls = txt.match(urlRegex) || [];
   const urls = rawUrls.map(u => u.startsWith('http') ? u : 'https://' + u);
-  let notes = txt;
-  rawUrls.forEach(u => { notes = notes.replace(u, ''); });
-  notes = notes.replace(/\n{2,}/g, '\n').trim();
-  return { urls: [...new Set(urls)], notes };
+  let notes = txt; rawUrls.forEach(u => { notes = notes.replace(u, ''); });
+  return { urls: [...new Set(urls)], notes: notes.replace(/\n{2,}/g, '\n').trim() };
 }
-
 function renderMediaPreview(rawText, emptyLabel) {
   const { urls, notes } = parseMediaAndNotes(rawText);
-  let html = '';
-  if (notes) {
-    html += `<div class="w-full p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] whitespace-pre-line font-medium text-left">📝 ${esc(notes)}</div>`;
-  }
+  let html = notes ? `<div class="w-full p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] whitespace-pre-line font-medium text-left">📝 ${esc(notes)}</div>` : '';
   const items = [];
   urls.forEach(u => {
     const fileId = extractDriveFileId(u);
     const folderM = u.match(/folders\/([a-zA-Z0-9_-]+)/);
     const isDirectImg = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].some(ext => u.toLowerCase().includes(ext)) || u.includes('etsystatic') || u.includes('cdn.');
     if (fileId) {
-      const thumb = `https://lh3.googleusercontent.com/d/${fileId}=s1200`;
-      const prev = `https://drive.google.com/file/d/${fileId}/preview`;
-      const lbIdx = LB_ITEMS.length;
-      LB_ITEMS.push({ thumb, orig: u, name: 'Ảnh mẫu Drive' });
+      const thumb = `https://lh3.googleusercontent.com/d/${fileId}=s1200`, prev = `https://drive.google.com/file/d/${fileId}/preview`;
+      const lbIdx = LB_ITEMS.length; LB_ITEMS.push({ thumb, orig: u, name: 'Ảnh mẫu Drive' });
       items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightboxIdx(${lbIdx})" class="w-full h-56 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở file Drive</a></div>`);
     } else if (isDirectImg) {
-      const lbIdx = LB_ITEMS.length;
-      LB_ITEMS.push({ thumb: u, orig: u, name: 'Ảnh mẫu khách' });
+      const lbIdx = LB_ITEMS.length; LB_ITEMS.push({ thumb: u, orig: u, name: 'Ảnh mẫu khách' });
       items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${escAttr(u)}" onclick="openLightboxIdx(${lbIdx})" class="w-full h-56 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở ảnh gốc</a></div>`);
     } else if (folderM) {
       items.push(`<a href="${escAttr(u)}" target="_blank" class="flex items-center justify-center p-3 rounded-lg border border-sky-200 bg-sky-50 text-sky-800 font-semibold text-xs hover:bg-sky-100">📂 Mở Folder Drive</a>`);
-    } else {
-      items.push(`<a href="${escAttr(u)}" target="_blank" class="flex items-center justify-center p-3 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-semibold text-xs hover:bg-slate-100">🔗 ${esc(u.slice(0, 35))}...</a>`);
     }
   });
   if (!items.length && !notes) return `<div class="text-slate-400 text-xs py-12 text-center">Chưa có ${emptyLabel}</div>`;
-  if (!items.length) return html;
-  return html + `<div class="grid grid-cols-1 gap-2 w-full">${items.join('')}</div>`;
-}
-
-// --- HIỂN THỊ THUMBNAIL SIÊU TỐC CHO NHIỀU FILE PDF & ẢNH ---
-function renderDesignThumbGrid() {
-  const fileBox = document.getElementById('previewFileBox');
-  const dFiles = CUR_DESIGN_FILES;
-  if (!dFiles.length) return;
-  const cols = dFiles.length === 1 ? 'grid-cols-1' : dFiles.length === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3';
-  const hCls = dFiles.length === 1 ? 'h-[58vh]' : 'h-60';
-  fileBox.innerHTML = `<div class="grid ${cols} gap-2.5 w-full">` + dFiles.map((f, idx) => {
-    const thumb = `https://lh3.googleusercontent.com/d/${f.id}=s1600`;
-    const prev = `https://drive.google.com/file/d/${f.id}/preview`;
-    const lbIdx = LB_ITEMS.length;
-    LB_ITEMS.push({ thumb, orig: f.url, name: f.name });
-    return `<div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex flex-col shadow-xs">
-      <div class="px-2.5 py-1.5 bg-slate-800 text-white text-[11px] font-semibold flex justify-between items-center gap-1">
-        <span class="truncate">${idx + 1}. ${esc(f.name)}</span>
-        <button type="button" onclick="openPdfIframe(${idx})" class="shrink-0 px-1.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-[10px] cursor-pointer">📄 PDF</button>
-      </div>
-      <div class="bg-white flex-1 flex items-center justify-center p-1">
-        <img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightboxIdx(${lbIdx})" class="w-full ${hCls} object-contain cursor-zoom-in" title="Chạm để phóng to">
-      </div>
-    </div>`;
-  }).join('') + `</div>`;
-}
-
-function openPdfIframe(idx) {
-  const f = CUR_DESIGN_FILES[idx];
-  if (!f) return;
-  const fileBox = document.getElementById('previewFileBox');
-  const btns = CUR_DESIGN_FILES.map((x, i) => `<button type="button" onclick="openPdfIframe(${i})" class="px-2.5 py-1 rounded text-[11px] font-semibold ${i === idx ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} cursor-pointer">${i + 1}. ${esc(x.name)}</button>`).join('');
-  fileBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1.5 pb-2">
-    <div class="flex flex-wrap gap-1">${btns}</div>
-    <button type="button" onclick="renderDesignThumbGrid()" class="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">🖼️ Về lưới Thumbnail</button>
-  </div>
-  <iframe src="${escAttr(toDriveEmbedUrl(f.url))}" class="w-full flex-1 min-h-[60vh] rounded border border-slate-200" allow="autoplay"></iframe>`;
+  return items.length ? html + `<div class="grid grid-cols-1 gap-2 w-full">${items.join('')}</div>` : html;
 }
 
 function openLightboxIdx(idx) {
@@ -761,59 +795,15 @@ function openLightboxIdx(idx) {
       </div>`);
     lb = document.getElementById('imgLightbox');
   }
-  const it = LB_ITEMS[LB_IDX];
-  if (!it) return;
+  const it = LB_ITEMS[LB_IDX]; if (!it) return;
   document.getElementById('lbTitle').textContent = `${LB_IDX + 1} / ${LB_ITEMS.length} • ${it.name || ''}`;
   document.getElementById('lbImg').src = it.thumb;
   document.getElementById('lbLink').href = it.orig || it.thumb;
   lb.classList.replace('hidden', 'flex');
 }
-function stepLightbox(d) {
-  if (!LB_ITEMS.length) return;
-  openLightboxIdx((LB_IDX + d + LB_ITEMS.length) % LB_ITEMS.length);
-}
+function stepLightbox(d) { if (LB_ITEMS.length) openLightboxIdx((LB_IDX + d + LB_ITEMS.length) % LB_ITEMS.length); }
 
 function normCodeKey(c) { return String(c || '').trim().replace(/^#+/, '').toLowerCase(); }
-
-async function handleScanCode(raw) {
-  const code = String(raw || '').trim();
-  const inp = document.getElementById('scanInput');
-  inp.value = '';
-  inp.focus();
-  if (!code) return;
-  const key = normCodeKey(code);
-  const now = Date.now();
-  if (LAST_SCAN.has(key) && now - LAST_SCAN.get(key) < 8000) {
-    playFeedback('warn');
-    showScanAlert(`⚠️ Cảnh báo trùng 0s: Đơn #${code} vừa mới quét!`, 'amber');
-    return;
-  }
-  LAST_SCAN.set(key, now);
-
-  const cachedOrd = ACTIVE_ORDERS.find(x => normCodeKey(x.o) === key);
-  if (cachedOrd) {
-    playFeedback('ok');
-    renderScanDetail(cachedOrd);
-  }
-
-  showScanAlert(`🔍 Đang tải bản vẽ từ TRA_CUU cho đơn #${code}...`, 'sky');
-  try {
-    const res = await fetch(`${API_URL}?action=lookup&order=${encodeURIComponent(code)}`);
-    const data = JSON.parse(await res.text());
-    if (data.ok && data.order) {
-      if (!cachedOrd) playFeedback('ok');
-      renderScanDetail(data.order);
-      return;
-    }
-  } catch (e) {}
-
-  if (!cachedOrd) {
-    playFeedback('warn');
-    renderScanDetail({ o: code, c: 'Chưa rõ', s: 'Chưa rõ', q: 1, status: 'Không tìm thấy trong TIEN_DO_SX & TRA_CUU' });
-  } else {
-    document.getElementById('scanAlert').classList.add('hidden');
-  }
-}
 
 function renderScanDetail(ord) {
   LB_ITEMS = [];
@@ -833,28 +823,10 @@ function renderScanDetail(ord) {
   const stgs = [['🎨 Thiết kế', ord.ds_tag ? '✅' : '⏳'], ['🖨️ In UV', ord.p_uv || '—'], ['✂️ Cắt', ord.p_cut || '—'], ['🛠️ Gia công', ord.p_gc || '—'], ['🔎 QC', ord.p_qc || '—'], ['📦 Đóng gói', ord.p_pack || '—']];
   document.getElementById('orderStagesBox').innerHTML = stgs.map(([n, v]) => `<div class="p-1 rounded border text-center ${String(v).includes('✅') ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'}"><div class="font-bold text-[10px]">${n}</div><div class="truncate text-[10px]">${esc(v)}</div></div>`).join('');
 
-  // Khung Ảnh mẫu & Quy cách
   const imgBox = document.getElementById('previewImgBox');
+  imgBox.dataset.hasSpecs = ord.design_specs ? '1' : '';
   const specsHtml = ord.design_specs ? `<div class="p-2.5 mb-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-700">${esc(ord.design_specs)}</div>` : '';
   imgBox.innerHTML = specsHtml + renderMediaPreview(ord.img, 'ảnh mẫu');
-
-  // Khung Bản vẽ PDF / Folder thiết kế (Thumbnail siêu tốc cho nhiều file)
-  const fileBox = document.getElementById('previewFileBox');
-  const switchEl = document.getElementById('pdfViewSwitch');
-  const countBadge = document.getElementById('folderCountBadge');
-  CUR_DESIGN_FILES = ord.design_files || [];
-
-  if (CUR_DESIGN_FILES.length) {
-    countBadge.textContent = `📁 Có ${CUR_DESIGN_FILES.length} file`;
-    countBadge.classList.remove('hidden');
-    switchEl.innerHTML = (ord.orig_url ? `<a href="${escAttr(ord.orig_url)}" target="_blank" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-sky-700">↗ Mở gốc</a>` : '') +
-      `<button type="button" onclick="openPdfIframe(0)" class="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold cursor-pointer">📄 Xem PDF đầy đủ</button>`;
-    renderDesignThumbGrid();
-  } else {
-    countBadge.classList.add('hidden');
-    switchEl.innerHTML = ord.orig_url ? `<a href="${escAttr(ord.orig_url)}" target="_blank" class="px-2 py-0.5 rounded bg-slate-100 text-[11px] text-sky-700">↗ Mở gốc</a>` : '';
-    fileBox.innerHTML = renderMediaPreview(ord.file, 'file thiết kế trong TRA_CUU');
-  }
 
   const openErrs = RECORDS.filter(r => normCodeKey(r.order) === normCodeKey(ord.o) && !isDone(r));
   const warn = document.getElementById('orderErrWarning');
@@ -901,8 +873,7 @@ async function confirmPassQc(ord, openIds) {
     renderPassLogs();
     document.getElementById('scanInput').focus();
   } catch (e) {
-    playFeedback('err');
-    showScanAlert('⚠️ Lỗi ghi log: ' + e.message, 'rose');
+    playFeedback('err'); showScanAlert('⚠️ Lỗi ghi log: ' + e.message, 'rose');
   } finally {
     btn.disabled = false; btn.textContent = '✅ Đối chiếu OK ➔ PASS QC';
   }
@@ -912,8 +883,7 @@ function renderPassLogs() {
   document.getElementById('passLogRows').innerHTML = [...PASS_LOGS].reverse().slice(0, 40).map(r => `<tr><td class="px-2 py-1 text-[10px] text-slate-500">${esc(String(r.time).slice(-8))}</td><td class="px-2 py-1 font-mono font-bold text-sky-700 cursor-pointer hover:underline" onclick="handleScanCode('${escAttr(r.order)}')">${esc(r.order)}</td><td class="px-2 py-1 truncate max-w-[75px]">${esc(r.staff)}</td></tr>`).join('') || '<tr><td colspan="3" class="p-3 text-center text-slate-400">Chưa có log</td></tr>';
 }
 function startScanner() {
-  const el = document.getElementById('reader');
-  el.classList.remove('hidden');
+  const el = document.getElementById('reader'); el.classList.remove('hidden');
   if (QR) return;
   QR = new Html5Qrcode('reader');
   QR.start({ facingMode: 'environment' }, { fps: 10, qrbox: 180 }, txt => handleScanCode(txt));
@@ -933,11 +903,9 @@ function setMainTab(t) {
   document.getElementById('panel_scan').classList.toggle('hidden', t !== 'scan');
   document.getElementById('reportWrapper').classList.toggle('hidden', t === 'scan');
   if (t === 'scan') { document.getElementById('scanInput').focus(); return; }
-
   document.getElementById('todaySection').classList.toggle('hidden', t !== 'exec');
   document.querySelectorAll('.r-panel').forEach(p => p.classList.add('hidden'));
   document.getElementById('panel_' + t).classList.remove('hidden');
-
   const titles = {
     exec: '🎛️ Báo cáo điều hành theo kỳ', deep: '🔬 Phân tích chuyên sâu & Chi phí NVL',
     custgroup: '👥 Báo cáo theo Nhóm khách hàng', dept: '🏢 Báo cáo theo Phòng ban & Công đoạn',
@@ -945,8 +913,7 @@ function setMainTab(t) {
     cases: '📋 Sổ chi tiết QC & Xử lý trực tiếp'
   };
   document.getElementById('sectionTitleBadge').textContent = titles[t] || 'QC';
-  renderTodaySection();
-  applyQuickRange(currentRange);
+  renderTodaySection(); applyQuickRange(currentRange);
 }
 
 function setTodayChartUnit(u) {
@@ -963,7 +930,6 @@ function renderTodaySection() {
   document.getElementById('todayLabel').textContent = fmtVi(today);
   const newToday = RECORDS.filter(r => r._date === today), openAll = RECORDS.filter(r => !isDone(r)), openL34 = openAll.filter(isL34), openLeak = openAll.filter(isLeak), doneAll = RECORDS.filter(isDone);
   const sumQ = arr => arr.reduce((s, r) => s + r.qty, 0);
-
   document.getElementById('todayCards').innerHTML = [
     ['⚡ Mới hôm nay', `${fmt(newToday.length)} vụ`, `${fmt(sumQ(newToday))} SP`, 'border-slate-200 border-t-4 border-t-sky-500 bg-white', 'text-sky-700', 'NEW_TODAY'],
     ['⏳ Tồn chưa đóng', `${fmt(openAll.length)} vụ`, `${fmt(sumQ(openAll))} SP cần xử lý`, 'border-amber-200 border-t-4 border-t-amber-500 bg-amber-50/30', 'text-amber-700', 'OPEN_ALL'],
@@ -972,7 +938,6 @@ function renderTodaySection() {
     ['✅ Đã khắc phục', `${fmt(doneAll.length)} vụ`, `${RECORDS.length ? ((doneAll.length / RECORDS.length) * 100).toFixed(1) : 0}% toàn sổ`, 'border-slate-200 border-t-4 border-t-emerald-500 bg-white', 'text-emerald-700', 'DONE_ALL'],
     ['📦 Tổng sổ QC', `${fmt(RECORDS.length)} vụ`, `${fmt(sumQ(RECORDS))} SP lũy kế`, 'border-slate-200 border-t-4 border-t-indigo-500 bg-white', 'text-indigo-700', 'ALL']
   ].map(([t, m, s, cls, txt, k]) => `<div onclick="openPresetModal('${k}')" class="p-2.5 sm:p-3 rounded-xl border shadow-xs cursor-pointer hover:shadow-md transition ${cls}"><div class="text-[10px] sm:text-xs font-semibold text-slate-600 flex justify-between"><span>${t}</span><span>↗</span></div><div class="text-base sm:text-xl font-extrabold mt-1 ${txt}">${m}</div><div class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">${s}</div></div>`).join('');
-
   renderTodayCharts();
 }
 
@@ -980,7 +945,6 @@ function renderTodayCharts() {
   if (typeof Chart === 'undefined' || TAB !== 'exec') return;
   const openAll = RECORDS.filter(r => !isDone(r)), dm = new Map();
   let cL34 = 0, cL2 = 0, cL1 = 0, qL34 = 0, qL2 = 0, qL1 = 0;
-
   openAll.forEach(r => {
     const d = r.dept || 'Khác', rca = (r.rca || '').toUpperCase();
     if (!dm.has(d)) dm.set(d, { dept: d, l34C: 0, l34Q: 0, l2C: 0, l2Q: 0, l1C: 0, l1Q: 0, totC: 0, totQ: 0 });
@@ -989,46 +953,24 @@ function renderTodayCharts() {
     else if (rca.includes('L2')) { g.l2C++; g.l2Q += r.qty; cL2++; qL2 += r.qty; }
     else { g.l1C++; g.l1Q += r.qty; cL1++; qL1 += r.qty; }
   });
-
   const isQ = TODAY_UNIT === 'qty', top8 = [...dm.values()].sort((a, b) => isQ ? b.totQ - a.totQ : b.totC - a.totC).slice(0, 8);
   CHART_STATE.topDepts = top8.map(x => x.dept);
   const ds = [top8.map(x => isQ ? x.l34Q : x.l34C), top8.map(x => isQ ? x.l2Q : x.l2C), top8.map(x => isQ ? x.l1Q : x.l1C)];
-
-  if (CHARTS.todayDept) {
-    CHARTS.todayDept.data.labels = CHART_STATE.topDepts;
-    ds.forEach((d, i) => { CHARTS.todayDept.data.datasets[i].data = d; });
-    CHARTS.todayDept.update('none');
-  } else {
+  if (CHARTS.todayDept) { CHARTS.todayDept.data.labels = CHART_STATE.topDepts; ds.forEach((d, i) => { CHARTS.todayDept.data.datasets[i].data = d; }); CHARTS.todayDept.update('none'); }
+  else {
     CHARTS.todayDept = new Chart(document.getElementById('todayDeptChart'), {
       type: 'bar',
-      data: {
-        labels: CHART_STATE.topDepts,
-        datasets: [
-          { label: 'L3/L4 Nghiêm trọng', data: ds[0], backgroundColor: '#e11d48', stack: 's', borderRadius: 2 },
-          { label: 'L2 Trung bình', data: ds[1], backgroundColor: '#d97706', stack: 's', borderRadius: 2 },
-          { label: 'L1 / Khác', data: ds[2], backgroundColor: '#0284c7', stack: 's', borderRadius: 2 }
-        ]
-      },
-      options: {
-        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-        onClick: (e, els, ch) => { const h = ch.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true)[0] || els[0]; if (h) openDrilldownWithList('🏢 Tồn chưa đóng: ' + CHART_STATE.topDepts[h.index], openAll.filter(r => (r.dept || 'Khác') === CHART_STATE.topDepts[h.index]), 'cases'); },
-        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }, datalabels: { display: 'auto', color: '#fff', font: { size: 9, weight: '700' }, formatter: v => v > 0 ? fmt(v) : '' } },
-        scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } }
-      }
+      data: { labels: CHART_STATE.topDepts, datasets: [{ label: 'L3/L4 Nghiêm trọng', data: ds[0], backgroundColor: '#e11d48', stack: 's', borderRadius: 2 }, { label: 'L2 Trung bình', data: ds[1], backgroundColor: '#d97706', stack: 's', borderRadius: 2 }, { label: 'L1 / Khác', data: ds[2], backgroundColor: '#0284c7', stack: 's', borderRadius: 2 }] },
+      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, onClick: (e, els, ch) => { const h = ch.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true)[0] || els[0]; if (h) openDrilldownWithList('🏢 Tồn chưa đóng: ' + CHART_STATE.topDepts[h.index], openAll.filter(r => (r.dept || 'Khác') === CHART_STATE.topDepts[h.index]), 'cases'); }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }, datalabels: { display: 'auto', color: '#fff', font: { size: 9, weight: '700' }, formatter: v => v > 0 ? fmt(v) : '' } }, scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } } }
     });
   }
-
   const uVals = isQ ? [qL34, qL2, qL1] : [cL34, cL2, cL1];
   if (CHARTS.todayRca) { CHARTS.todayRca.data.datasets[0].data = uVals; CHARTS.todayRca.update('none'); }
   else {
     CHARTS.todayRca = new Chart(document.getElementById('todayRcaChart'), {
       type: 'doughnut',
       data: { labels: ['L3 / L4', 'L2', 'L1 / Khác'], datasets: [{ data: uVals, backgroundColor: ['#e11d48', '#d97706', '#0284c7'], borderWidth: 1.5, borderColor: '#fff' }] },
-      options: {
-        responsive: true, maintainAspectRatio: false, cutout: '52%',
-        onClick: (e, els) => { if (!els[0]) return; const idx = els[0].index; openDrilldownWithList('⏱️ Tồn chưa đóng theo RCA', openAll.filter(r => { const s = (r.rca || '').toUpperCase(); return idx === 0 ? (s.includes('L3') || s.includes('L4')) : idx === 1 ? s.includes('L2') : (!s.includes('L2') && !s.includes('L3') && !s.includes('L4')); }), 'cases'); },
-        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }, datalabels: { color: '#fff', font: { size: 9.5, weight: '700' }, formatter: (v, c) => { const s = c.dataset.data.reduce((a, b) => a + b, 0) || 1; return v > 0 && (v / s * 100) >= 5 ? `${fmt(v)}\n(${(v / s * 100).toFixed(0)}%)` : ''; } } }
-      }
+      options: { responsive: true, maintainAspectRatio: false, cutout: '52%', onClick: (e, els) => { if (!els[0]) return; const idx = els[0].index; openDrilldownWithList('⏱️ Tồn chưa đóng theo RCA', openAll.filter(r => { const s = (r.rca || '').toUpperCase(); return idx === 0 ? (s.includes('L3') || s.includes('L4')) : idx === 1 ? s.includes('L2') : (!s.includes('L2') && !s.includes('L3') && !s.includes('L4')); }), 'cases'); }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }, datalabels: { color: '#fff', font: { size: 9.5, weight: '700' }, formatter: (v, c) => { const s = c.dataset.data.reduce((a, b) => a + b, 0) || 1; return v > 0 && (v / s * 100) >= 5 ? `${fmt(v)}\n(${(v / s * 100).toFixed(0)}%)` : ''; } } } }
     });
   }
 }
@@ -1036,11 +978,7 @@ function renderTodayCharts() {
 function applyQuickRange(type) {
   currentRange = type; currentPage = 1;
   const t = getDay(0); let from = t, to = t;
-  if (type === 'yesterday') from = to = getDay(-1);
-  else if (type === '3d') from = getDay(-2);
-  else if (type === '7d') from = getDay(-6);
-  else if (type === '30d') from = getDay(-29);
-  else if (type === 'all') { from = ''; to = ''; }
+  if (type === 'yesterday') from = to = getDay(-1); else if (type === '3d') from = getDay(-2); else if (type === '7d') from = getDay(-6); else if (type === '30d') from = getDay(-29); else if (type === 'all') { from = ''; to = ''; }
   document.getElementById('fromDate').value = from; document.getElementById('toDate').value = to;
   document.querySelectorAll('.qbtn').forEach(b => { b.className = b.dataset.range === type ? 'qbtn px-2.5 py-1 rounded-md text-xs font-semibold bg-[#1E3A5F] text-white shadow-xs cursor-pointer' : 'qbtn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 cursor-pointer'; });
   renderFiltered();
@@ -1050,30 +988,17 @@ function renderFiltered(preservePage = false) {
   if (!preservePage) currentPage = 1;
   const from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
   const d = document.getElementById('fDept').value, c = document.getElementById('fCust').value, g = document.getElementById('fGroup').value, rca = document.getElementById('fRca').value, st = document.getElementById('fStatus').value, q = document.getElementById('fSearch').value.trim().toLowerCase();
-
   const labels = { today: 'Hôm nay', yesterday: 'Hôm qua', '3d': '3 ngày', '7d': '7 ngày', '30d': '30 ngày', all: 'Tất cả', custom: 'Tùy chỉnh' };
   const dp = (from && to) ? (from === to ? ` (${fmtVi(from)})` : ` (${fmtVi(from)} ➔ ${fmtVi(to)})`) : ' (Toàn bộ)';
   document.getElementById('stickyPeriodBadge').textContent = `Kỳ: ${labels[currentRange] || 'Kỳ lọc'}${dp}`;
-
-  LAST_FILTERED = RECORDS.filter(r =>
-    (!from || (r._date && r._date >= from)) && (!to || (r._date && r._date <= to)) &&
-    (!d || r.dept === d) && (!c || r.cust === c) && (!g || r.grp === g) &&
-    (!rca || r.rca === rca) && (!st || r.status === st) && (!q || JSON.stringify(r).toLowerCase().includes(q))
-  );
-
+  LAST_FILTERED = RECORDS.filter(r => (!from || (r._date && r._date >= from)) && (!to || (r._date && r._date <= to)) && (!d || r.dept === d) && (!c || r.cust === c) && (!g || r.grp === g) && (!rca || r.rca === rca) && (!st || r.status === st) && (!q || JSON.stringify(r).toLowerCase().includes(q)));
   document.getElementById('filterSummary').innerHTML = `Kỳ: <b>${from || 'Đầu kỳ'} ➔ ${to || 'Hiện tại'}</b> • Bộ phận: <b>${d || 'Tất cả'}</b> • Khách: <b>${c || 'Tất cả'}</b> • Tìm thấy: <b class="text-sky-700">${fmt(LAST_FILTERED.length)}</b> vụ QC.`;
-
   const totQ = LAST_FILTERED.reduce((s, r) => s + r.qty, 0), openC = LAST_FILTERED.filter(r => !isDone(r)).length, l34C = LAST_FILTERED.filter(isL34).length, leakC = LAST_FILTERED.filter(isLeak).length, doneC = LAST_FILTERED.length - openC;
-
   document.getElementById('kpiGrid').innerHTML = [
-    ['Tổng vụ QC', fmt(LAST_FILTERED.length), 'text-slate-900', 'ALL'],
-    ['Tổng SP lỗi', fmt(totQ), 'text-sky-700', 'ALL'],
-    ['Chưa khắc phục', fmt(openC), 'text-amber-600', 'OPEN'],
-    ['Sự cố L3 / L4', fmt(l34C), 'text-rose-600', 'L34'],
-    ['Lọt khách hàng', fmt(leakC), 'text-orange-600', 'LEAK'],
-    ['Tỷ lệ khắc phục', (LAST_FILTERED.length ? ((doneC / LAST_FILTERED.length) * 100).toFixed(1) : '100.0') + '%', 'text-emerald-600', 'DONE']
+    ['Tổng vụ QC', fmt(LAST_FILTERED.length), 'text-slate-900', 'ALL'], ['Tổng SP lỗi', fmt(totQ), 'text-sky-700', 'ALL'],
+    ['Chưa khắc phục', fmt(openC), 'text-amber-600', 'OPEN'], ['Sự cố L3 / L4', fmt(l34C), 'text-rose-600', 'L34'],
+    ['Lọt khách hàng', fmt(leakC), 'text-orange-600', 'LEAK'], ['Tỷ lệ khắc phục', (LAST_FILTERED.length ? ((doneC / LAST_FILTERED.length) * 100).toFixed(1) : '100.0') + '%', 'text-emerald-600', 'DONE']
   ].map(([t, v, cl, k]) => `<div onclick="openFilteredPreset('${k}')" class="bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200 shadow-xs cursor-pointer hover:shadow-md transition"><div class="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase flex justify-between"><span>${t}</span><span>↗</span></div><div class="text-lg sm:text-2xl font-extrabold mt-0.5 ${cl}">${v}</div></div>`).join('');
-
   renderActiveTab();
 }
 
@@ -1095,20 +1020,14 @@ function renderActiveTab() {
       return `<tr onclick="openFilteredField('err','${escAttr(x.name)}')" class="h-10 hover:bg-sky-50/40 cursor-pointer"><td class="px-3 font-bold text-slate-400">${i + 1}</td><td class="px-3 font-medium text-slate-800 max-w-[190px] truncate hover:underline" title="${esc(x.name)}">${esc(x.name)}</td><td class="px-3 text-slate-600">${esc(md)}</td><td class="px-3 text-right">${fmt(x.c)}</td><td class="px-3 text-right font-bold text-slate-800">${fmt(x.q)}</td><td class="px-3 text-right ${x.l34 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${fmt(x.l34)}</td></tr>`;
     }).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">Không có dữ liệu</td></tr>';
   }
-  else if (TAB === 'deep') renderDeepTab(f, totQ);
-  else if (TAB === 'custgroup') renderCustGroupTab(f, totQ);
-  else if (TAB === 'dept') renderDeptTab(f, totQ);
-  else if (TAB === 'staff') renderStaffTab(f);
-  else if (TAB === 'awards') renderAwardsTab(f);
-  else if (TAB === 'cases') renderCasesTab(f);
+  else if (TAB === 'deep') renderDeepTab(f, totQ); else if (TAB === 'custgroup') renderCustGroupTab(f, totQ);
+  else if (TAB === 'dept') renderDeptTab(f, totQ); else if (TAB === 'staff') renderStaffTab(f);
+  else if (TAB === 'awards') renderAwardsTab(f); else if (TAB === 'cases') renderCasesTab(f);
 }
 
 function setWeightMode(m) {
   WEIGHT_MODE = m;
-  document.querySelectorAll('.wmode-btn').forEach(b => {
-    const a = b.dataset.wmode === m;
-    b.className = a ? 'wmode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-[#1E3A5F] text-white cursor-pointer' : 'wmode-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer';
-  });
+  document.querySelectorAll('.wmode-btn').forEach(b => { const a = b.dataset.wmode === m; b.className = a ? 'wmode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-[#1E3A5F] text-white cursor-pointer' : 'wmode-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer'; });
   renderWeightChart();
 }
 function renderWeightChart() {
@@ -1117,8 +1036,7 @@ function renderWeightChart() {
   LAST_FILTERED.forEach(r => { const k = r[field] || 'Khác'; mp.set(k, (mp.get(k) || 0) + r.qty); });
   const s = [...mp.entries()].sort((a, b) => b[1] - a[1]), top5 = s.slice(0, 5), oth = s.slice(5).reduce((a, b) => a + b[1], 0);
   const lbls = top5.map(x => x[0]), vals = top5.map(x => x[1]);
-  if (oth > 0) { lbls.push('Khác'); vals.push(oth); }
-  if (!lbls.length) { lbls.push('Trống'); vals.push(1); }
+  if (oth > 0) { lbls.push('Khác'); vals.push(oth); } if (!lbls.length) { lbls.push('Trống'); vals.push(1); }
   CHART_STATE.weightLabels = lbls;
   const cols = ['#0284c7', '#1e3a5f', '#0ea5e9', '#6366f1', '#f59e0b', '#cbd5e1'];
   if (CHARTS.weight) { CHARTS.weight.data.labels = lbls; CHARTS.weight.data.datasets[0].data = vals; CHARTS.weight.update('none'); }
@@ -1146,7 +1064,6 @@ function renderDeepTab(f, totQ) {
     ['📝 Vụ không hao NVL', `${fmt(nvlNo.length)} vụ (${fmt(qNo)} SP)`, 'Sửa file, đóng gói lại, nhắc nhở', 'border-emerald-200 bg-emerald-50/40 text-emerald-700'],
     ['📊 Tỷ lệ hao hụt NVL', `${f.length ? ((nvlYes.length / f.length) * 100).toFixed(1) : 0}% số vụ`, `${((qYes / totQ) * 100).toFixed(1)}% trên tổng SP lỗi`, 'border-sky-200 bg-sky-50/40 text-sky-700']
   ].map(([t, v, s, cl]) => `<div class="p-3.5 rounded-xl border ${cl}"><div class="text-xs font-semibold">${t}</div><div class="text-xl font-extrabold mt-1">${v}</div><div class="text-[11px] opacity-80 mt-0.5">${s}</div></div>`).join('');
-
   const em = new Map();
   f.forEach(r => { const er = r.err || 'Khác', dp = r.dept || 'Khác'; if (!em.has(er)) em.set(er, { name: er, c: 0, q: 0, depts: {} }); const g = em.get(er); g.c++; g.q += r.qty; g.depts[dp] = (g.depts[dp] || 0) + 1; });
   let cum = 0;
@@ -1155,7 +1072,6 @@ function renderDeepTab(f, totQ) {
     const md = Object.entries(x.depts).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
     return `<tr onclick="openFilteredField('err','${escAttr(x.name)}')" class="hover:bg-sky-50/40 cursor-pointer"><td class="px-3 py-2 font-bold text-slate-400">${i + 1}</td><td class="px-3 py-2 font-semibold">${esc(x.name)}</td><td class="px-3 py-2">${esc(md)}</td><td class="px-3 py-2 text-right">${fmt(x.c)}</td><td class="px-3 py-2 text-right font-bold text-sky-700">${fmt(x.q)}</td><td class="px-3 py-2 text-right">${pct.toFixed(1)}%</td><td class="px-3 py-2 text-right font-semibold">${cum.toFixed(1)}%</td><td class="px-3 py-2">${cum <= 80 ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">🔥 Trọng yếu 80%</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px]">20% còn lại</span>'}</td></tr>`;
   }).join('') || '<tr><td colspan="8" class="p-6 text-center text-slate-400">Không có dữ liệu</td></tr>';
-
   const depts = [...new Set(f.map(r => r.dept || 'Khác'))].sort(), stages = [...new Set(f.map(r => r.stage || 'Khác'))].sort(), mx = {};
   f.forEach(r => { const k = (r.dept || 'Khác') + '___' + (r.stage || 'Khác'); mx[k] = (mx[k] || 0) + r.qty; });
   document.getElementById('matrixTable').innerHTML = `<thead class="bg-slate-800 text-slate-100 uppercase text-[11px]"><tr><th class="px-3 py-2">Bộ phận \\ Công đoạn</th>${stages.map(s => `<th class="px-3 py-2 text-right">${esc(s)}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100">${depts.map(dp => `<tr><td class="px-3 py-2 font-semibold bg-slate-50">${esc(dp)}</td>${stages.map(st => { const v = mx[dp + '___' + st] || 0; return `<td class="px-3 py-2 text-right ${v > 0 ? 'font-bold text-rose-600 bg-rose-50/40' : 'text-slate-300'}">${v ? fmt(v) : '-'}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
@@ -1207,7 +1123,6 @@ function renderAwardsTab(f) {
   const errStaff = new Map();
   f.forEach(r => { if (r.staff) errStaff.set(r.staff, (errStaff.get(r.staff) || 0) + r.qty); });
   const zeroList = allStaff.filter(s => !errStaff.has(s));
-
   const from = document.getElementById('fromDate').value, to = document.getElementById('toDate').value;
   let improved = [];
   if (from && to) {
@@ -1225,7 +1140,6 @@ function renderAwardsTab(f) {
     ['🚀 Bứt phá giảm lỗi', `${improved.length} Nhân sự`, `Giảm ${fmt(improved.reduce((s, x) => s + x.drop, 0))} SP so với kỳ trước`, 'border-sky-200 bg-sky-50/50 text-sky-800'],
     ['🛡️ Nhân sự phát sinh lỗi', `${errStaff.size} Nhân sự`, 'Cần đồng hành & rà soát checklist', 'border-amber-200 bg-amber-50/50 text-amber-800']
   ].map(([t, v, s, cl]) => `<div class="p-3.5 rounded-xl border ${cl}"><div class="text-xs font-semibold">${t}</div><div class="text-xl font-extrabold mt-1">${v}</div><div class="text-[11px] opacity-80 mt-0.5">${s}</div></div>`).join('');
-
   document.getElementById('zeroDefectRows').innerHTML = zeroList.map((s, i) => `<tr class="hover:bg-emerald-50/40"><td class="px-3 py-2 font-bold text-slate-400">${i + 1}</td><td class="px-3 py-2 font-semibold">${esc(s)}</td><td class="px-3 py-2 text-right font-bold text-emerald-700">0</td><td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">🏅 Zero Defects</span></td></tr>`).join('') || '<tr><td colspan="4" class="p-6 text-center text-slate-400">Chưa có danh sách</td></tr>';
   document.getElementById('improveRows').innerHTML = improved.map((x, i) => `<tr class="hover:bg-sky-50/40"><td class="px-3 py-2 font-bold text-slate-400">${i + 1}</td><td class="px-3 py-2 font-semibold">${esc(x.s)}</td><td class="px-3 py-2 text-right text-slate-500">${fmt(x.pq)}</td><td class="px-3 py-2 text-right font-semibold">${fmt(x.cq)}</td><td class="px-3 py-2 text-right font-bold text-emerald-600">-${fmt(x.drop)} SP</td></tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-slate-400">Chọn khoảng ngày để so sánh kỳ trước</td></tr>';
 }
@@ -1239,16 +1153,14 @@ function renderCasesTab(f) {
   document.getElementById('casesCountLabel').textContent = `Tổng ${fmt(total)} vụ`;
   document.getElementById('pageInfo').textContent = total ? `Đang xem ${fmt(st + 1)} – ${fmt(st + rows.length)} / ${fmt(total)}` : '0 vụ';
   document.getElementById('pageNumberBadge').textContent = `${currentPage} / ${tp}`;
-  document.getElementById('prevPageBtn').disabled = currentPage <= 1;
-  document.getElementById('nextPageBtn').disabled = currentPage >= tp;
+  document.getElementById('prevPageBtn').disabled = currentPage <= 1; document.getElementById('nextPageBtn').disabled = currentPage >= tp;
   document.getElementById('casesTableRows').innerHTML = rows.map(r => `<tr class="hover:bg-sky-50/40"><td class="px-3 py-2"><button onclick="openEditModal('${escAttr(r.id)}')" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold border border-sky-200 cursor-pointer">✏️ Xử lý</button></td><td class="px-3 py-2 font-mono text-[11px] font-bold">${esc(r.id)}</td><td class="px-3 py-2">${esc(r.ngay)}</td><td class="px-3 py-2 font-medium">${esc(r.cust)}</td><td class="px-3 py-2 font-mono text-[11px] text-sky-700 cursor-pointer hover:underline" onclick="setMainTab('scan');handleScanCode('${escAttr(r.order)}')">${esc(r.order)}</td><td class="px-3 py-2 text-right font-bold">${fmt(r.qty)}</td><td class="px-3 py-2">${esc(r.dept)}</td><td class="px-3 py-2">${esc(r.staff)}</td><td class="px-3 py-2 max-w-[180px] truncate" title="${esc(r.detail)}">${esc(r.err)}</td><td class="px-3 py-2">${esc(r.rca)}</td><td class="px-3 py-2">${statusBadge(r.status)}</td><td class="px-3 py-2 text-[11px]">${esc(r.nvl)}</td></tr>`).join('') || '<tr><td colspan="12" class="p-6 text-center text-slate-400">Không có dữ liệu</td></tr>';
 }
 
 function openPresetModal(k) {
   const t = getDay(0);
   const map = { NEW_TODAY: ['⚡ Mới hôm nay', RECORDS.filter(r => r._date === t)], OPEN_ALL: ['⏳ Tồn chưa khắc phục', RECORDS.filter(r => !isDone(r))], OPEN_L34: ['🚨 Tồn L3 / L4', RECORDS.filter(r => !isDone(r) && isL34(r))], OPEN_LEAK: ['🔥 Lọt khách đang mở', RECORDS.filter(r => !isDone(r) && isLeak(r))], DONE_ALL: ['✅ Đã khắc phục', RECORDS.filter(isDone)], ALL: ['📦 Toàn bộ sổ QC', RECORDS] };
-  const [ti, li] = map[k] || ['Chi tiết', RECORDS];
-  openDrilldownWithList(ti, li, 'cases');
+  const [ti, li] = map[k] || ['Chi tiết', RECORDS]; openDrilldownWithList(ti, li, 'cases');
 }
 function openFilteredPreset(k) {
   const li = k === 'OPEN' ? LAST_FILTERED.filter(r => !isDone(r)) : k === 'L34' ? LAST_FILTERED.filter(isL34) : k === 'LEAK' ? LAST_FILTERED.filter(isLeak) : k === 'DONE' ? LAST_FILTERED.filter(isDone) : LAST_FILTERED;
@@ -1256,17 +1168,13 @@ function openFilteredPreset(k) {
 }
 function openFilteredField(field, val) { openDrilldownWithList(`${val || 'Chưa gán'}`, LAST_FILTERED.filter(r => (r[field] || '') === val), 'cases'); }
 function openDrilldownWithList(title, list, defView = 'cases') {
-  MODAL_LIST = list;
-  document.getElementById('modalTitle').textContent = title;
+  MODAL_LIST = list; document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalSub').textContent = `${fmt(list.length)} vụ • ${fmt(list.reduce((s, r) => s + r.qty, 0))} SP`;
-  document.getElementById('modalSearch').value = '';
-  setModalView(defView);
-  document.getElementById('detailModal').classList.replace('hidden', 'flex');
+  document.getElementById('modalSearch').value = ''; setModalView(defView); document.getElementById('detailModal').classList.replace('hidden', 'flex');
 }
 function closeDrilldown() { document.getElementById('detailModal').classList.replace('flex', 'hidden'); }
 function setModalView(v) {
-  MODAL_VIEW = v;
-  document.querySelectorAll('.mview-btn').forEach(b => { const a = b.dataset.mview === v; b.className = a ? 'mview-btn px-3 py-1 rounded text-xs font-semibold bg-slate-900 text-white cursor-pointer' : 'mview-btn px-3 py-1 rounded text-xs font-medium text-slate-600 cursor-pointer'; });
+  MODAL_VIEW = v; document.querySelectorAll('.mview-btn').forEach(b => { const a = b.dataset.mview === v; b.className = a ? 'mview-btn px-3 py-1 rounded text-xs font-semibold bg-slate-900 text-white cursor-pointer' : 'mview-btn px-3 py-1 rounded text-xs font-medium text-slate-600 cursor-pointer'; });
   renderModalRows();
 }
 function renderModalRows() {
@@ -1336,22 +1244,207 @@ document.querySelectorAll('.qbtn').forEach(b => b.addEventListener('click', () =
 document.getElementById('pageSizeSelect').addEventListener('change', e => { pageSize = Number(e.target.value) || 50; currentPage = 1; renderCasesTab(LAST_FILTERED); });
 document.getElementById('modalSearch').addEventListener('input', renderModalRows);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    closeEditModal(); closeDrilldown();
-    const lb = document.getElementById('imgLightbox');
-    if (lb) lb.classList.replace('flex', 'hidden');
-  }
+  if (e.key === 'Escape') { closeEditModal(); closeDrilldown(); const lb = document.getElementById('imgLightbox'); if (lb) lb.classList.replace('flex', 'hidden'); }
   const lb = document.getElementById('imgLightbox');
-  if (lb && lb.classList.contains('flex')) {
-    if (e.key === 'ArrowLeft') stepLightbox(-1);
-    if (e.key === 'ArrowRight') stepLightbox(1);
-  }
+  if (lb && lb.classList.contains('flex')) { if (e.key === 'ArrowLeft') stepLightbox(-1); if (e.key === 'ArrowRight') stepLightbox(1); }
 });
 setInterval(() => {
   if (!document.hidden && document.getElementById('detailModal').classList.contains('hidden') && document.getElementById('editModal').classList.contains('hidden')) {
     startProgressiveLoad(true);
   }
 }, AUTO_REFRESH_MS);
+
+// =========================================================================
+// MODULE CHECK THIẾT KẾ SIÊU TỐC (PORT TỪ PROGRESS SANG QC v4.22)
+// =========================================================================
+const PG_LOOKUP_URL = "https://script.google.com/macros/s/AKfycbwAJ1tBcHpvCoLpX1xcrKlJa1TnQ1IJ5dORwLjPL0e2TVDjuwfAow5ysPaNErYWray0/exec";
+const PG_PRELOAD_KEY = "nth_qc_pg_preload_tracuu_v1";
+
+let PG_ORDER_CACHE = {};
+let PG_FOLDER_FILES = [];
+let PG_FILE_IDX = 0;
+let PG_CURRENT_URL = "";
+let PG_ZOOM = 100;
+let PG_HIGH_RES = false;
+let PG_USE_IFRAME = false;
+let PG_TIMEOUT = null;
+
+function pgNormalizeCode(raw) {
+  const code = String(raw || '').trim().replace(/^#+/, '').toUpperCase().replace(/[|\\]/g, '/');
+  if (!code) return '';
+  const m = code.match(/([A-Z0-9]+-[A-Z0-9\/-]+|[A-Z]*\d{5,}[A-Z0-9\/-]*)$/);
+  return m ? m[1] : code;
+}
+function pgExpandDriveUrl(compact) {
+  if (!compact) return "";
+  if (compact.indexOf("F:") === 0) return "https://drive.google.com/file/d/" + compact.substring(2) + "/view";
+  return compact;
+}
+function pgExtractDriveId(url) {
+  if (!url || url.indexOf('/folders/') !== -1) return '';
+  const m = String(url).match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : '';
+}
+function pgIndexPreload(items) {
+  let count = 0;
+  for (let i = 0; i < items.length; i++) {
+    const row = items[i]; if (!row || !row[0]) continue;
+    const code = String(row[0]).trim().replace(/^#+/, '').toUpperCase();
+    const fullUrl = pgExpandDriveUrl(row[1] || "");
+    const isFolder = fullUrl.indexOf("/folders/") !== -1;
+    let files = [], resolved = !isFolder;
+    if (isFolder && Array.isArray(row[3]) && row[3].length > 0) {
+      files = row[3].map(f => ({ name: f.name || f.n || "File thiết kế", url: f.url || (f.id ? `https://drive.google.com/file/d/${f.id}/view` : "") })).filter(x => Boolean(x.url));
+      if (files.length > 0) resolved = true;
+    }
+    PG_ORDER_CACHE[code] = { orderCode: code, pdfUrl: resolved && files.length > 0 ? files[0].url : fullUrl, origUrl: fullUrl, specs: row[2] || "", isFolder, files, resolved };
+    count++;
+  }
+  const badge = document.getElementById('pgCacheBadge');
+  if (badge) badge.textContent = `⚡ Cache: ${count.toLocaleString('vi-VN')}`;
+  return count;
+}
+function pgPreloadTraCuu() {
+  try { const cached = JSON.parse(localStorage.getItem(PG_PRELOAD_KEY) || 'null'); if (cached && Array.isArray(cached.items)) pgIndexPreload(cached.items); } catch (e) {}
+  const cb = 'nthQcPgPreload_' + Date.now(), s = document.createElement('script');
+  window[cb] = function(res) {
+    delete window[cb]; if (s.parentNode) s.parentNode.removeChild(s);
+    if (res && res.success && Array.isArray(res.items)) {
+      PG_ORDER_CACHE = {}; pgIndexPreload(res.items);
+      try { localStorage.setItem(PG_PRELOAD_KEY, JSON.stringify({ items: res.items, ts: Date.now() })); } catch (e) {}
+    }
+  };
+  s.src = `${PG_LOOKUP_URL}?action=preload&callback=${cb}`; document.body.appendChild(s);
+}
+function pgApplyZoom() {
+  const scale = PG_ZOOM / 100;
+  document.getElementById('pgZoomText').textContent = PG_ZOOM + '%';
+  const img = document.getElementById('pgDesignImg'), frm = document.getElementById('pgPdfFrame'), wrap = document.getElementById('pgScrollWrapper');
+  img.style.transform = PG_ZOOM <= 100 ? 'none' : `scale(${scale})`;
+  frm.style.transform = PG_ZOOM <= 100 ? 'none' : `scale(${scale})`;
+  wrap.style.cursor = PG_ZOOM > 100 ? 'grab' : 'default';
+}
+function pgChangeZoom(delta) { PG_ZOOM = Math.min(400, Math.max(100, PG_ZOOM + delta)); pgApplyZoom(); }
+function pgResetZoom() { PG_ZOOM = 100; pgApplyZoom(); const wrap = document.getElementById('pgScrollWrapper'); wrap.scrollTop = 0; wrap.scrollLeft = 0; }
+(function initPgPan() {
+  const wrap = document.getElementById('pgScrollWrapper');
+  let down = false, sx = 0, sy = 0, sl = 0, st = 0;
+  if (!wrap) return;
+  wrap.addEventListener('mousedown', e => { if (PG_ZOOM <= 100) return; down = true; wrap.style.cursor = 'grabbing'; sx = e.pageX - wrap.offsetLeft; sy = e.pageY - wrap.offsetTop; sl = wrap.scrollLeft; st = wrap.scrollTop; e.preventDefault(); });
+  window.addEventListener('mouseup', () => { down = false; wrap.style.cursor = PG_ZOOM > 100 ? 'grab' : 'default'; });
+  wrap.addEventListener('mousemove', e => { if (!down) return; wrap.scrollLeft = sl - ((e.pageX - wrap.offsetLeft) - sx); wrap.scrollTop = st - ((e.pageY - wrap.offsetTop) - sy); });
+})();
+function pgToggleViewerMode() {
+  if (!PG_CURRENT_URL) return;
+  if (!PG_USE_IFRAME && !PG_HIGH_RES) { PG_HIGH_RES = true; pgRenderFile(PG_CURRENT_URL, false); }
+  else if (!PG_USE_IFRAME && PG_HIGH_RES) { PG_HIGH_RES = false; pgRenderFile(PG_CURRENT_URL, true); }
+  else { PG_HIGH_RES = false; pgRenderFile(PG_CURRENT_URL, false); }
+}
+function pgRenderFile(fileUrl, forceIframe) {
+  if (PG_TIMEOUT) { clearTimeout(PG_TIMEOUT); PG_TIMEOUT = null; }
+  PG_CURRENT_URL = fileUrl; PG_USE_IFRAME = Boolean(forceIframe); pgResetZoom();
+  const empty = document.getElementById('pgEmptyBox'), wrap = document.getElementById('pgScrollWrapper'), img = document.getElementById('pgDesignImg'), frm = document.getElementById('pgPdfFrame'), btnMode = document.getElementById('pgBtnViewerMode'), btnOrig = document.getElementById('pgBtnOpenOrig');
+  empty.classList.add('hidden'); wrap.classList.remove('hidden'); btnOrig.href = fileUrl; btnOrig.classList.remove('hidden');
+  const driveId = pgExtractDriveId(fileUrl);
+  if (driveId) {
+    btnMode.classList.remove('hidden');
+    if (!PG_USE_IFRAME) {
+      const wParam = PG_HIGH_RES ? '=w3000' : '=w1600';
+      btnMode.textContent = PG_HIGH_RES ? '📄 Xem PDF' : '🔍 Nét cao (w3000)';
+      frm.style.display = 'none'; frm.src = 'about:blank'; img.style.display = 'block';
+      img.onload = () => { if (PG_TIMEOUT) { clearTimeout(PG_TIMEOUT); PG_TIMEOUT = null; } };
+      img.onerror = () => { if (PG_TIMEOUT) { clearTimeout(PG_TIMEOUT); PG_TIMEOUT = null; } PG_HIGH_RES = false; pgRenderFile(fileUrl, true); };
+      PG_TIMEOUT = setTimeout(() => { if (img.style.display === 'block' && !img.complete) { PG_HIGH_RES = false; pgRenderFile(fileUrl, true); } }, 5000);
+      img.src = `https://lh3.googleusercontent.com/d/${driveId}${wParam}`;
+    } else {
+      btnMode.textContent = '⚡ Xem nhanh (w1600)';
+      img.style.display = 'none'; img.removeAttribute('src'); frm.style.display = 'block'; frm.src = `https://drive.google.com/file/d/${driveId}/preview`;
+    }
+    return;
+  }
+  btnMode.classList.add('hidden');
+  if (/\.(png|jpe?g|webp|gif|bmp|svg)(\?.*|#.*)?$/i.test(fileUrl)) { frm.style.display = 'none'; frm.src = 'about:blank'; img.src = fileUrl; img.style.display = 'block'; }
+  else { img.style.display = 'none'; img.removeAttribute('src'); frm.style.display = 'block'; frm.src = fileUrl; }
+}
+function pgUpdateMultiFileBar() {
+  const bar = document.getElementById('pgMultiFileBar'), total = PG_FOLDER_FILES.length;
+  if (total <= 1) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  document.getElementById('pgMultiFileCount').textContent = `📁 Folder có ${total} file (Đang xem ${PG_FILE_IDX + 1}/${total})`;
+  document.getElementById('pgBtnPrevFile').disabled = (PG_FILE_IDX <= 0); document.getElementById('pgBtnNextFile').disabled = (PG_FILE_IDX >= total - 1);
+  const pills = document.getElementById('pgMultiFilePills'); pills.innerHTML = '';
+  PG_FOLDER_FILES.forEach((f, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pg-pill' + (i === PG_FILE_IDX ? ' active' : '');
+    b.textContent = `${i + 1}. ${f.name || ('File ' + (i + 1))}`;
+    b.onclick = () => { PG_FILE_IDX = i; pgUpdateMultiFileBar(); pgRenderFile(f.url, false); }; pills.appendChild(b);
+  });
+}
+function pgSwitchFile(delta) { const ni = PG_FILE_IDX + delta; if (ni < 0 || ni >= PG_FOLDER_FILES.length) return; PG_FILE_IDX = ni; pgUpdateMultiFileBar(); pgRenderFile(PG_FOLDER_FILES[ni].url, false); }
+function pgUpdateQtyAlert(specsText, fallbackQty) {
+  const m = String(specsText || '').match(/(?:SL|Số\s*lượng|QTY)\s*[:=]\s*(\d+(?:[.,]\d+)?)/i);
+  const qty = m ? parseFloat(m[1].replace(',', '.')) : (Number(fallbackQty) || 0);
+  const el = document.getElementById('pgQtyAlert'), txt = document.getElementById('pgQtyAlertText'), pill = document.getElementById('pgQtyAlertPill');
+  el.classList.remove('bulk');
+  if (qty >= 10) { el.style.display = 'flex'; el.classList.add('bulk'); txt.textContent = `🚨 LÔ LỚN: ${qty} SP (≥ 10) — KIỂM TRA ĐỦ PHÔI, BẢN VẼ & ĐÓNG GÓI!`; pill.textContent = 'LÔ LỚN ≥ 10'; }
+  else if (qty >= 2) { el.style.display = 'flex'; txt.textContent = `⚠️ CẢNH BÁO SỐ LƯỢNG: ${qty} SP (≥ 2) — Tránh thiếu chiếc khi QC/đóng gói!`; pill.textContent = 'ĐƠN NHIỀU SP'; }
+  else { el.style.display = 'none'; }
+}
+function pgDisplayDesign(code, specs, pdfUrl, hasLink, files, isFolder, origUrl, fallbackQty) {
+  pgUpdateQtyAlert(specs, fallbackQty);
+  PG_FOLDER_FILES = Array.isArray(files) ? files : []; PG_FILE_IDX = 0;
+  const btnFolder = document.getElementById('pgBtnOpenFolder');
+  if (isFolder && origUrl && origUrl.indexOf('/folders/') !== -1) { btnFolder.href = origUrl; btnFolder.classList.remove('hidden'); } else btnFolder.classList.add('hidden');
+  const badge = document.getElementById('folderCountBadge');
+  if (PG_FOLDER_FILES.length > 0) { badge.textContent = `📁 ${PG_FOLDER_FILES.length} file`; badge.classList.remove('hidden'); } else badge.classList.add('hidden');
+  if (hasLink) { pgUpdateMultiFileBar(); pgRenderFile(PG_FOLDER_FILES.length > 0 ? PG_FOLDER_FILES[0].url : pdfUrl, false); }
+  else {
+    document.getElementById('pgMultiFileBar').classList.add('hidden'); document.getElementById('pgScrollWrapper').classList.add('hidden');
+    document.getElementById('pgBtnViewerMode').classList.add('hidden'); document.getElementById('pgBtnOpenOrig').classList.add('hidden');
+    const empty = document.getElementById('pgEmptyBox'); empty.classList.remove('hidden');
+    empty.innerHTML = `<div class="text-rose-600 font-semibold">⚠️ Đơn #${esc(code)} chưa có bản vẽ thiết kế trên Sheet.</div>`;
+  }
+  if (specs) {
+    const imgBox = document.getElementById('previewImgBox');
+    if (imgBox && !imgBox.dataset.hasSpecs) {
+      imgBox.dataset.hasSpecs = '1';
+      imgBox.insertAdjacentHTML('afterbegin', `<div class="p-2.5 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-800"><b>📝 Quy cách TRA_CUU:</b>\n${esc(specs)}</div>`);
+    }
+  }
+}
+function pgLookupFast(cleanCode, fallbackQty) {
+  const cached = PG_ORDER_CACHE[cleanCode];
+  if (cached && cached.resolved) {
+    const hasUrl = Boolean(cached.pdfUrl && cached.pdfUrl.indexOf("http") === 0 && cached.pdfUrl.indexOf("/folders/") === -1);
+    pgDisplayDesign(cached.orderCode, cached.specs, cached.pdfUrl, hasUrl, cached.files, cached.isFolder, cached.origUrl, fallbackQty); return;
+  }
+  const cb = 'nthQcPgLookup_' + Date.now(), s = document.createElement('script');
+  window[cb] = function(res) {
+    delete window[cb]; if (s.parentNode) s.parentNode.removeChild(s);
+    if (res && res.success) {
+      const hasUrl = Boolean(res.hasLink && res.pdfUrl && res.pdfUrl.indexOf('/folders/') === -1);
+      PG_ORDER_CACHE[cleanCode] = { orderCode: res.orderCode, specs: res.specs, pdfUrl: hasUrl ? res.pdfUrl : '', origUrl: res.origUrl || res.pdfUrl || '', isFolder: Boolean(res.isFolder), files: Array.isArray(res.files) ? res.files : [], resolved: true };
+      pgDisplayDesign(res.orderCode, res.specs, res.pdfUrl, hasUrl, res.files, res.isFolder, res.origUrl, fallbackQty);
+    } else pgDisplayDesign(cleanCode, '', '', false, [], false, '', fallbackQty);
+  };
+  s.src = `${PG_LOOKUP_URL}?code=${encodeURIComponent(cleanCode)}&callback=${cb}`; document.body.appendChild(s);
+}
+handleScanCode = async function(raw) {
+  const code = pgNormalizeCode(raw), inp = document.getElementById('scanInput');
+  inp.value = ''; inp.focus(); if (!code) return;
+  const key = normCodeKey(code), now = Date.now();
+  if (LAST_SCAN.has(key) && now - LAST_SCAN.get(key) < 8000) { playFeedback('warn'); showScanAlert(`⚠️ Cảnh báo trùng 0s: Đơn #${code} vừa mới quét!`, 'amber'); return; }
+  LAST_SCAN.set(key, now);
+  const cachedOrd = ACTIVE_ORDERS.find(x => normCodeKey(x.o) === key);
+  playFeedback('ok');
+  renderScanDetail(cachedOrd || { o: code, c: 'Đang tải...', s: '—', q: 1, status: 'Đang đồng bộ QC...' });
+  pgLookupFast(code, cachedOrd ? cachedOrd.q : 1);
+  try {
+    const res = await fetch(`${API_URL}?action=lookup&order=${encodeURIComponent(code)}`);
+    const data = JSON.parse(await res.text());
+    if (data.ok && data.order) { renderScanDetail(data.order); pgUpdateQtyAlert(data.order.design_specs || '', data.order.q); }
+  } catch (e) {}
+};
+pgPreloadTraCuu();
 
 updateAuthUI();
 startProgressiveLoad(false);
