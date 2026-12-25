@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.24-pg-compact-v4)</title>
+  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.24-pg-compact-v6)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
-  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdn.tailwindcss.com" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/html5-qrcode" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -49,7 +49,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white">NTH - ĐỐI CHIẾU THIẾT KẾ, QUÉT PASS & BÁO CÁO QC</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.24-pg-compact-v4</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.24-pg-compact-v6</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -114,9 +114,13 @@
           </div>
         </div>
 
-        <div id="sideProgressCard" class="hidden bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
-          <div class="font-bold text-slate-700 text-[10px] uppercase">📍 Tiến độ (6 công đoạn)</div>
-          <div id="orderStagesBox" class="grid grid-cols-3 gap-1 text-[10px]"></div>
+        <!-- Khung tiến độ đơn dạng danh sách dọc 7 bước chuẩn mẫu -->
+        <div id="sideProgressCard" class="hidden bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs space-y-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <div id="progressOrderTitle" class="font-bold text-slate-800 text-[11px] truncate">📍 Tiến độ đơn</div>
+            <span id="progressCurrentBadge" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold shrink-0">✓ Đang cập nhật</span>
+          </div>
+          <div id="orderStagesBox" class="space-y-1.5 text-[11px]"></div>
         </div>
 
         <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs space-y-1.5">
@@ -424,14 +428,20 @@
 
 <script>
 window.onerror = function(msg, src, line) {
+  const m = String(msg || '');
+  if (!src && Number(line) === 0 && (!m || m === 'Script error.')) return false;
   const el = document.getElementById('syncTime');
-  if (el) el.textContent = '❌ JS L' + line + ': ' + msg;
+  if (el && Number(line) > 0) el.textContent = '⚠️ JS L' + line + ': ' + m;
+  return false;
 };
+window.addEventListener('unhandledrejection', function(ev) {
+  console.warn('Unhandled rejection:', ev && ev.reason ? ev.reason : ev);
+});
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbyR2mc5lBYYQJPRntXXOiNLpQ63cf8WeE2VGpg2957vLSjwZTjlAZD0NSzh6NxJ5M2v/exec';
 const PG_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbwAJ1tBcHpvCoLpX1xcrKlJa1TnQ1IJ5dORwLjPL0e2TVDjuwfAow5ysPaNErYWray0/exec';
-const CACHE_KEY = 'NTH_QC_V424_PG_COMPACT_V4_CACHE';
-const PG_PRELOAD_KEY = 'nth_qc_pg_preload_v424c4';
+const CACHE_KEY = 'NTH_QC_V424_PG_COMPACT_V6_CACHE';
+const PG_PRELOAD_KEY = 'nth_qc_pg_preload_v424c6';
 const AUTO_REFRESH_MS = 4 * 60 * 1000;
 
 let RECORDS = [], PASS_LOGS = [], ACTIVE_ORDERS = [], STAFF_ACCOUNTS = [], LISTS = {}, LAST_FILTERED = [];
@@ -462,6 +472,25 @@ const isL34 = r => { const s = (r.rca || '').toUpperCase(); return s.includes('L
 const isLeak = r => (r.leak || '').toUpperCase().includes('KHÁCH');
 const toggleFilterPanel = () => { const p = document.getElementById('advancedFilters'), i = document.getElementById('toggleFilterIcon'), h = p.classList.contains('hidden'); p.classList.toggle('hidden', !h); p.classList.toggle('grid', h); i.textContent = h ? '▴' : '▾'; };
 const toggleNavDrawer = () => document.getElementById('navDrawerWrap').classList.toggle('open');
+
+function callGasJsonp_(urlWithParams, timeoutMs, onDone) {
+  const cbName = 'nthJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+  const s = document.createElement('script');
+  let finished = false;
+  const cleanup = () => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+    if (s.parentNode) s.parentNode.removeChild(s);
+  };
+  const timer = setTimeout(() => { cleanup(); onDone(null); }, timeoutMs || 12000);
+  window[cbName] = function(res) { cleanup(); onDone(res || null); };
+  s.onerror = function() { cleanup(); onDone(null); };
+  const sep = urlWithParams.indexOf('?') === -1 ? '?' : '&';
+  s.src = `${urlWithParams}${sep}callback=${cbName}`;
+  document.body.appendChild(s);
+}
 
 function playFeedback(type) {
   try { if (navigator.vibrate) { if (type === 'pass') navigator.vibrate([50, 40, 80]); else if (type === 'warn' || type === 'err') navigator.vibrate([120, 60, 120]); else navigator.vibrate(45); } } catch (e) {}
@@ -540,38 +569,103 @@ function indexProgressPreload_(items) {
 }
 function preloadProgressTraCuu(force = false) {
   if (!force) { try { const saved = JSON.parse(localStorage.getItem(PG_PRELOAD_KEY) || 'null'); if (saved && Array.isArray(saved.items)) indexProgressPreload_(saved.items); } catch (e) {} }
-  const cbName = 'nthPgPreload_' + Date.now() + '_' + Math.floor(Math.random() * 1000), s = document.createElement('script');
-  const cleanup = () => { delete window[cbName]; if (s.parentNode) s.parentNode.removeChild(s); };
-  const timer = setTimeout(cleanup, 15000);
-  window[cbName] = function(res) { clearTimeout(timer); cleanup(); if (res && res.success && Array.isArray(res.items)) { PG_CACHE = Object.create(null); indexProgressPreload_(res.items); try { localStorage.setItem(PG_PRELOAD_KEY, JSON.stringify({ items: res.items, ts: Date.now() })); } catch (e) {} } };
-  s.onerror = () => { clearTimeout(timer); cleanup(); };
-  const sep = PG_LOOKUP_URL.indexOf('?') === -1 ? '?' : '&';
-  s.src = `${PG_LOOKUP_URL}${sep}action=preload${force ? '&force=1' : ''}&callback=${cbName}`; document.body.appendChild(s);
+  const url = `${PG_LOOKUP_URL}?action=preload${force ? '&force=1' : ''}`;
+  callGasJsonp_(url, 15000, function(res) {
+    if (res && res.success && Array.isArray(res.items)) {
+      PG_CACHE = Object.create(null);
+      indexProgressPreload_(res.items);
+      try { localStorage.setItem(PG_PRELOAD_KEY, JSON.stringify({ items: res.items, ts: Date.now() })); } catch (e) {}
+    }
+  });
 }
 
-function parseProgressFromSpecs_(specs) {
-  const txt = String(specs || ''), out = {};
-  const shipM = txt.match(/Đã giao\s*([0-9\/:-]*)/i); if (shipM) out.ship = { val: '✅ ' + (shipM[1] || 'Giao'), meta: 'TRA_CUU' };
-  const qcM = txt.match(/QC[^\n]*?(PASS|OK|ĐẠT)[^\n]*/i); if (qcM) out.qc = { val: '✅ OK', meta: 'TRA_CUU' };
+function parseSpecsTimeline_(specs) {
+  const txt = String(specs || '');
+  const out = {};
+  const shipM = txt.match(/Đã giao\s*([0-9\/:-]*)/i);
+  if (shipM) out.shipDate = shipM[1] || 'Đã giao';
+  const qcM = txt.match(/QC[^\n]*?(PASS|OK|ĐẠT)[^\n]*/i);
+  if (qcM) out.qcDone = true;
   return out;
 }
-function shortPerson_(name) { const parts = String(name || '').trim().split(/\s+/).filter(Boolean); return parts.length ? parts[parts.length - 1] : ''; }
 function shortTime_(ts) { const s = String(ts || '').trim(), m = s.match(/(\d{1,2}:\d{2})/); return m ? m[1] : s.slice(-5); }
+
 function buildStageStatuses_(ord, code) {
-  const key = normCodeKey(code), logsOfOrder = PASS_LOGS.filter(l => normCodeKey(l.order) === key);
+  const key = normCodeKey(code);
+  const meta = LAST_PG_META[code] || {};
+  const specs = ord.design_specs || meta.specs || '';
+  const specInfo = parseSpecsTimeline_(specs);
+  const logsOfOrder = PASS_LOGS.filter(l => normCodeKey(l.order) === key);
   const findLog = rx => [...logsOfOrder].reverse().find(l => rx.test(l.stage || ''));
-  const logTk = findLog(/thiết kế|tk/i), logUv = findLog(/uv/i), logCut = findLog(/cắt|laser|cnc/i), logGc = findLog(/gia công|lắp/i), logQc = findLog(/qc/i), logPack = findLog(/đóng gói|giao|kho/i);
-  const fromSpecs = parseProgressFromSpecs_(ord.design_specs || (LAST_PG_META[code] && LAST_PG_META[code].specs) || '');
-  const hasDs = Boolean(ord.ds_tag || (LAST_PG_META[code] && LAST_PG_META[code].files && LAST_PG_META[code].files.length));
-  const cell = (label, icon, rawVal, logObj, specObj) => {
-    let status = rawVal || (specObj ? specObj.val : '—'), who = '', when = '';
-    if (logObj) { status = '✅'; who = shortPerson_(logObj.staff); when = shortTime_(logObj.time); } else if (specObj) who = specObj.meta || '';
-    const ok = String(status).includes('✅') || /đã|ok|pass/i.test(String(status));
-    const metaLine = [who, when].filter(Boolean).join(' • ') || '—';
-    const title = `${label}: ${status}${logObj ? ` (${logObj.staff} - ${logObj.time})` : ''}`;
-    return `<div title="${escAttr(title)}" class="p-1 rounded border text-center leading-tight ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-600'}"><div class="font-bold text-[9.5px] truncate">${icon} ${esc(label)} ${esc(status)}</div><div class="text-[8.5px] truncate opacity-80 mt-0.5">${esc(metaLine)}</div></div>`;
-  };
-  return [cell('TK', '🎨', hasDs ? '✅' : '⏳', logTk, null), cell('UV', '🖨️', ord.p_uv, logUv, null), cell('Cắt', '✂️', ord.p_cut, logCut, null), cell('GC', '🛠️', ord.p_gc, logGc, null), cell('QC', '🔎', ord.p_qc, logQc, fromSpecs.qc), cell('Giao', '📦', ord.p_pack, logPack, fromSpecs.ship)];
+
+  const logTk = findLog(/thiết kế|tk/i);
+  const logUv = findLog(/uv/i);
+  const logCut = findLog(/cắt|laser|cnc/i);
+  const logGc = findLog(/gia công|lắp/i);
+  const logQc = findLog(/qc/i);
+  const logPack = findLog(/đóng gói|xuất kho/i);
+  const logShip = findLog(/giao|ship/i);
+
+  const hasDs = Boolean(ord.ds_tag || (meta.files && meta.files.length) || /lên\s*[:：]/i.test(specs));
+  const dsRight = logTk
+    ? `${logTk.staff} • ${shortTime_(logTk.time)}`
+    : [ord.c || meta.cust || '', ord.ds_tag || ''].filter(Boolean).join(' • ');
+
+  const shipDone = Boolean(logShip || ord.p_ship || specInfo.shipDate || /đã\s*giao/i.test(String(ord.cur || ord.status || '')));
+  const shipRight = logShip
+    ? `${logShip.staff} • ${shortTime_(logShip.time)}`
+    : (specInfo.shipDate ? `Kho / Vận chuyển • ${specInfo.shipDate}` : (ord.p_ship || ''));
+
+  const stages = [
+    { icon: '🎨', label: 'Thiết kế', done: hasDs, right: dsRight },
+    { icon: '🖨️', label: 'In UV', done: Boolean(logUv || ord.p_uv), right: logUv ? `${logUv.staff} • ${shortTime_(logUv.time)}` : (ord.p_uv || '') },
+    { icon: '✂️', label: 'Cắt Laser / CNC', done: Boolean(logCut || ord.p_cut), right: logCut ? `${logCut.staff} • ${shortTime_(logCut.time)}` : (ord.p_cut || '') },
+    { icon: '🛠️', label: 'Gia công / Lắp ráp', done: Boolean(logGc || ord.p_gc), right: logGc ? `${logGc.staff} • ${shortTime_(logGc.time)}` : (ord.p_gc || '') },
+    { icon: '🔎', label: 'QC Kiểm tra', done: Boolean(logQc || ord.p_qc || specInfo.qcDone), right: logQc ? `${logQc.staff} • ${shortTime_(logQc.time)}` : (ord.p_qc || '') },
+    { icon: '📦', label: 'Đóng gói / Xuất kho', done: Boolean(logPack || ord.p_pack), right: logPack ? `${logPack.staff} • ${shortTime_(logPack.time)}` : (ord.p_pack || '') },
+    { icon: '🚚', label: 'Đã giao hàng', done: shipDone, right: shipRight }
+  ];
+
+  const curText = shipDone
+    ? 'Đã giao hàng'
+    : (logQc || ord.p_qc) ? 'Đã QC'
+    : (logPack || ord.p_pack) ? 'Đóng gói'
+    : (logGc || ord.p_gc) ? 'Gia công'
+    : (logCut || ord.p_cut) ? 'Cắt Laser'
+    : (logUv || ord.p_uv) ? 'In UV'
+    : hasDs ? 'Đã lên TK' : 'Chờ xử lý';
+
+  const titleEl = document.getElementById('progressOrderTitle');
+  const badgeEl = document.getElementById('progressCurrentBadge');
+  if (titleEl) titleEl.textContent = `📍 Tiến độ đơn #${code}`;
+  if (badgeEl) {
+    badgeEl.textContent = `✓ Hiện tại: ${curText}`;
+    badgeEl.className = shipDone
+      ? 'px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 border border-violet-200 text-[10px] font-bold shrink-0'
+      : 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold shrink-0';
+  }
+
+  return stages.map(st => {
+    const titleTip = `${st.label}: ${st.done ? 'Hoàn thành' : 'Chờ thực hiện'}${st.right ? ' (' + st.right + ')' : ''}`;
+    if (st.done) {
+      return `<div title="${escAttr(titleTip)}" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-emerald-400 bg-emerald-50/80 text-emerald-900">
+        <div class="flex items-center gap-1.5 min-w-0 font-bold">
+          <span class="w-4 h-4 rounded bg-emerald-500 text-white text-[10px] flex items-center justify-center shrink-0">✓</span>
+          <span>${st.icon}</span>
+          <span class="truncate">${esc(st.label)}</span>
+        </div>
+        <span class="text-[10px] font-semibold text-emerald-700 truncate max-w-[145px]">${esc(st.right || 'Hoàn tất')}</span>
+      </div>`;
+    }
+    return `<div title="${escAttr(titleTip)}" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500">
+      <div class="flex items-center gap-1.5 min-w-0 font-medium">
+        <span class="w-4 h-4 rounded bg-purple-100 border border-purple-200 shrink-0"></span>
+        <span>${st.icon}</span>
+        <span class="truncate text-slate-700">${esc(st.label)}</span>
+      </div>
+      <span class="text-[10px] text-slate-400 shrink-0">Chờ thực hiện</span>
+    </div>`;
+  });
 }
 
 function renderSwitchButtons_(origUrl, hasFiles) {
@@ -601,11 +695,8 @@ function applyProgressDesignToUI_(code, entry, seq) {
 }
 
 function fetchDesignFromProgress_(code, seq) {
-  const cbName = 'nthPgLookup_' + Date.now() + '_' + Math.floor(Math.random() * 1000), s = document.createElement('script');
-  const cleanup = () => { delete window[cbName]; if (s.parentNode) s.parentNode.removeChild(s); };
-  const timer = setTimeout(cleanup, 12000);
-  window[cbName] = function(res) {
-    clearTimeout(timer); cleanup();
+  const url = `${PG_LOOKUP_URL}?code=${encodeURIComponent(code)}`;
+  callGasJsonp_(url, 12000, function(res) {
     if (!res || !res.success || seq !== SCAN_SEQ) return;
     const files = [];
     if (Array.isArray(res.files) && res.files.length) { res.files.forEach((f, idx) => { const u = f.url || (f.id ? `https://drive.google.com/file/d/${f.id}/view` : ''); const id = extractDriveFileId(u) || f.id || ''; if (id) files.push({ id, name: f.name || `File ${idx + 1}`, url: u }); }); }
@@ -624,10 +715,7 @@ function fetchDesignFromProgress_(code, seq) {
     }
     applyProgressDesignToUI_(code, entry, seq);
     document.getElementById('scanAlert').classList.add('hidden');
-  };
-  s.onerror = () => { clearTimeout(timer); cleanup(); };
-  const sep = PG_LOOKUP_URL.indexOf('?') === -1 ? '?' : '&';
-  s.src = `${PG_LOOKUP_URL}${sep}code=${encodeURIComponent(code)}&callback=${cbName}`; document.body.appendChild(s);
+  });
 }
 
 function updateQtyAlert_(specsText, fallbackQty) {
