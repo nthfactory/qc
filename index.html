@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.24-pg-compact-v6)</title>
+  <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.24-pg-compact-v7)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    :root { --nav-h: 64px; }
+    :root { --nav-h: 60px; }
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; margin: 0; background: #f8fafc; color: #1e293b; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
@@ -25,12 +25,10 @@
     .flash-amber { animation: flashAmber 0.65s ease; }
     .flash-red   { animation: flashRed 0.65s ease; }
 
-    /* Fallback layout if Tailwind CDN is slow or blocked */
     #topNavbar img { width: 28px; height: 28px; max-width: 28px; max-height: 28px; object-fit: contain; display: block; }
-    .nth-fallback-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 12px; align-items: start; }
-    @media (max-width: 1023px) { .nth-fallback-grid { grid-template-columns: 1fr; } }
+    .nth-grid-main { display: grid; grid-template-columns: minmax(255px, 19vw) minmax(0, 1fr); gap: 10px; align-items: start; }
+    @media (max-width: 1023px) { .nth-grid-main { grid-template-columns: 1fr; } }
     .nav-drawer-panel { display: none; flex-direction: column; gap: 4px; }
-
     .nav-drawer-btn {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 65%, #0369a1 100%);
       color: #fff;
@@ -39,14 +37,12 @@
     }
     .nav-drawer-btn:hover { filter: brightness(1.06); }
     .nav-drawer-wrap:hover .nav-drawer-panel,
-    .nav-drawer-wrap.open .nav-drawer-panel {
-      display: flex;
-    }
+    .nav-drawer-wrap.open .nav-drawer-panel { display: flex; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased text-sm overflow-x-hidden">
   <header id="topNavbar" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-white shadow-sm">
-    <div class="max-w-[1760px] mx-auto px-3 sm:px-4 py-2 flex flex-wrap justify-between items-center gap-2">
+    <div class="w-full px-2.5 sm:px-3 py-2 flex flex-wrap justify-between items-center gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 shrink-0 rounded-lg bg-white p-1 flex items-center justify-center overflow-hidden">
           <img src="nthfactory.png" alt="NTH" class="w-full h-full object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
@@ -55,7 +51,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white">NTH - ĐỐI CHIẾU THIẾT KẾ, QUÉT PASS & BÁO CÁO QC</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.24-pg-compact-v6</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.24-pg-compact-v7</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -69,9 +65,9 @@
     </div>
   </header>
 
-  <main class="max-w-[1760px] mx-auto px-3 sm:px-4 py-3">
-    <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 items-start nth-fallback-grid">
-      <aside class="lg:col-span-1 space-y-2.5 lg:sticky lg:top-[70px] lg:max-h-[calc(100vh-82px)] lg:overflow-y-auto pr-0.5">
+  <main class="w-full px-2.5 sm:px-3 py-2.5">
+    <div class="nth-grid-main">
+      <aside class="space-y-2.5 lg:sticky lg:top-[68px] lg:max-h-[calc(100vh-78px)] lg:overflow-y-auto pr-0.5">
         <div id="navDrawerWrap" class="nav-drawer-wrap relative rounded-xl border-2 border-sky-500/40 bg-slate-900 shadow-md">
           <button type="button" onclick="toggleNavDrawer()" class="nav-drawer-btn w-full px-3 py-2.5 flex items-center justify-between gap-2 text-xs font-extrabold tracking-wide rounded-xl cursor-pointer">
             <span class="flex items-center gap-2 min-w-0">
@@ -123,7 +119,7 @@
         <div id="sideProgressCard" class="hidden bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs space-y-2">
           <div class="flex items-center justify-between gap-1.5">
             <div id="progressOrderTitle" class="font-bold text-slate-800 text-[11px] truncate">📍 Tiến độ đơn</div>
-            <span id="progressCurrentBadge" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold shrink-0">✓ Đang cập nhật</span>
+            <span id="progressCurrentBadge" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold shrink-0">Chờ tra</span>
           </div>
           <div id="orderStagesBox" class="space-y-1.5 text-[11px]"></div>
         </div>
@@ -152,7 +148,7 @@
         </div>
       </aside>
 
-      <section class="lg:col-span-4 space-y-4">
+      <section class="min-w-0 space-y-4">
         <div id="panel_scan">
           <div id="designMainCard" class="bg-white p-2.5 sm:p-3 rounded-xl border border-slate-200 shadow-xs space-y-2 min-h-[90vh] flex flex-col transition-colors">
             <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
@@ -445,8 +441,8 @@ window.addEventListener('unhandledrejection', function(ev) {
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbyR2mc5lBYYQJPRntXXOiNLpQ63cf8WeE2VGpg2957vLSjwZTjlAZD0NSzh6NxJ5M2v/exec';
 const PG_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbwAJ1tBcHpvCoLpX1xcrKlJa1TnQ1IJ5dORwLjPL0e2TVDjuwfAow5ysPaNErYWray0/exec';
-const CACHE_KEY = 'NTH_QC_V424_PG_COMPACT_V6_CACHE';
-const PG_PRELOAD_KEY = 'nth_qc_pg_preload_v424c6';
+const CACHE_KEY = 'NTH_QC_V424_PG_COMPACT_V7_CACHE';
+const PG_PRELOAD_KEY = 'nth_qc_pg_preload_v424c7';
 const AUTO_REFRESH_MS = 4 * 60 * 1000;
 
 let RECORDS = [], PASS_LOGS = [], ACTIVE_ORDERS = [], STAFF_ACCOUNTS = [], LISTS = {}, LAST_FILTERED = [];
@@ -584,38 +580,44 @@ function preloadProgressTraCuu(force = false) {
   });
 }
 
-function parseSpecsTimeline_(specs) {
-  const txt = String(specs || ''), out = {};
-  const shipM = txt.match(/Đã giao\s*([0-9\/:-]*)/i); if (shipM) out.shipDate = shipM[1] || 'Đã giao';
-  const qcM = txt.match(/QC[^\n]*?(PASS|OK|ĐẠT)[^\n]*/i); if (qcM) out.qcDone = true;
-  return out;
+function isStageDoneVal_(v) {
+  const s = String(v || '').trim().toLowerCase();
+  if (!s || s === '—' || s === '-' || s === 'pending' || s === 'chờ' || s.includes('chờ')) return false;
+  return s.includes('✅') || s.includes('✓') || s.includes('xong') || s.includes('hoàn thành') || s.includes('pass') || s.includes('ok') || s.includes('đạt') || s.includes('đã ');
 }
 function shortTime_(ts) { const s = String(ts || '').trim(), m = s.match(/(\d{1,2}:\d{2})/); return m ? m[1] : s.slice(-5); }
 
 function buildStageStatuses_(ord, code) {
-  const key = normCodeKey(code), meta = LAST_PG_META[code] || {}, specs = ord.design_specs || meta.specs || '', specInfo = parseSpecsTimeline_(specs);
+  const key = normCodeKey(code), meta = LAST_PG_META[code] || {}, specs = ord.design_specs || meta.specs || '';
   const logsOfOrder = PASS_LOGS.filter(l => normCodeKey(l.order) === key);
   const findLog = rx => [...logsOfOrder].reverse().find(l => rx.test(l.stage || ''));
   const logTk = findLog(/thiết kế|tk/i), logUv = findLog(/uv/i), logCut = findLog(/cắt|laser|cnc/i), logGc = findLog(/gia công|lắp/i), logQc = findLog(/qc/i), logPack = findLog(/đóng gói|xuất kho/i), logShip = findLog(/giao|ship/i);
-  const hasDs = Boolean(ord.ds_tag || (meta.files && meta.files.length) || /lên\s*[:：]/i.test(specs));
-  const dsRight = logTk ? `${logTk.staff} • ${shortTime_(logTk.time)}` : [ord.c || meta.cust || '', ord.ds_tag || ''].filter(Boolean).join(' • ');
-  const shipDone = Boolean(logShip || ord.p_ship || specInfo.shipDate || /đã\s*giao/i.test(String(ord.cur || ord.status || '')));
-  const shipRight = logShip ? `${logShip.staff} • ${shortTime_(logShip.time)}` : (specInfo.shipDate ? `Kho / Vận chuyển • ${specInfo.shipDate}` : (ord.p_ship || ''));
+
+  const hasDs = Boolean(ord.ds_tag || (meta.files && meta.files.length) || logTk);
+  const uvDone = Boolean(logUv || isStageDoneVal_(ord.p_uv));
+  const cutDone = Boolean(logCut || isStageDoneVal_(ord.p_cut));
+  const gcDone = Boolean(logGc || isStageDoneVal_(ord.p_gc));
+  const qcDone = Boolean(logQc || isStageDoneVal_(ord.p_qc));
+  const packDone = Boolean(logPack || isStageDoneVal_(ord.p_pack));
+  const shipDone = Boolean(logShip || isStageDoneVal_(ord.p_ship) || (packDone && /đã\s*giao/i.test(String(ord.cur || ''))));
 
   const stages = [
-    { icon: '🎨', label: 'Thiết kế', done: hasDs, right: dsRight },
-    { icon: '🖨️', label: 'In UV', done: Boolean(logUv || ord.p_uv), right: logUv ? `${logUv.staff} • ${shortTime_(logUv.time)}` : (ord.p_uv || '') },
-    { icon: '✂️', label: 'Cắt Laser / CNC', done: Boolean(logCut || ord.p_cut), right: logCut ? `${logCut.staff} • ${shortTime_(logCut.time)}` : (ord.p_cut || '') },
-    { icon: '🛠️', label: 'Gia công / Lắp ráp', done: Boolean(logGc || ord.p_gc), right: logGc ? `${logGc.staff} • ${shortTime_(logGc.time)}` : (ord.p_gc || '') },
-    { icon: '🔎', label: 'QC Kiểm tra', done: Boolean(logQc || ord.p_qc || specInfo.qcDone), right: logQc ? `${logQc.staff} • ${shortTime_(logQc.time)}` : (ord.p_qc || '') },
-    { icon: '📦', label: 'Đóng gói / Xuất kho', done: Boolean(logPack || ord.p_pack), right: logPack ? `${logPack.staff} • ${shortTime_(logPack.time)}` : (ord.p_pack || '') },
-    { icon: '🚚', label: 'Đã giao hàng', done: shipDone, right: shipRight }
+    { icon: '🎨', label: 'Thiết kế', done: hasDs, right: logTk ? `${logTk.staff} • ${shortTime_(logTk.time)}` : (ord.ds_tag || '') },
+    { icon: '🖨️', label: 'In UV', done: uvDone, right: logUv ? `${logUv.staff} • ${shortTime_(logUv.time)}` : (ord.p_uv || '') },
+    { icon: '✂️', label: 'Cắt Laser / CNC', done: cutDone, right: logCut ? `${logCut.staff} • ${shortTime_(logCut.time)}` : (ord.p_cut || '') },
+    { icon: '🛠️', label: 'Gia công / Lắp ráp', done: gcDone, right: logGc ? `${logGc.staff} • ${shortTime_(logGc.time)}` : (ord.p_gc || '') },
+    { icon: '🔎', label: 'QC Kiểm tra', done: qcDone, right: logQc ? `${logQc.staff} • ${shortTime_(logQc.time)}` : (ord.p_qc || '') },
+    { icon: '📦', label: 'Đóng gói / Xuất kho', done: packDone, right: logPack ? `${logPack.staff} • ${shortTime_(logPack.time)}` : (ord.p_pack || '') },
+    { icon: '🚚', label: 'Đã giao hàng', done: shipDone, right: logShip ? `${logShip.staff} • ${shortTime_(logShip.time)}` : (ord.p_ship || '') }
   ];
 
-  const curText = shipDone ? 'Đã giao hàng' : (logQc || ord.p_qc) ? 'Đã QC' : (logPack || ord.p_pack) ? 'Đóng gói' : (logGc || ord.p_gc) ? 'Gia công' : (logCut || ord.p_cut) ? 'Cắt Laser' : (logUv || ord.p_uv) ? 'In UV' : hasDs ? 'Đã lên TK' : 'Chờ xử lý';
+  const curText = ord.cur || (shipDone ? 'Đã giao hàng' : qcDone ? 'Đã QC' : packDone ? 'Đóng gói' : gcDone ? 'Gia công' : cutDone ? 'Cắt Laser' : uvDone ? 'In UV' : hasDs ? 'Đã lên TK' : 'Chờ xử lý');
   const titleEl = document.getElementById('progressOrderTitle'), badgeEl = document.getElementById('progressCurrentBadge');
   if (titleEl) titleEl.textContent = `📍 Tiến độ đơn #${code}`;
-  if (badgeEl) { badgeEl.textContent = `✓ Hiện tại: ${curText}`; badgeEl.className = shipDone ? 'px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 border border-violet-200 text-[10px] font-bold shrink-0' : 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold shrink-0'; }
+  if (badgeEl) {
+    badgeEl.textContent = `Hiện tại: ${curText}`;
+    badgeEl.className = shipDone ? 'px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 border border-violet-200 text-[10px] font-bold shrink-0' : qcDone ? 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold shrink-0' : 'px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold shrink-0';
+  }
 
   return stages.map(st => {
     const titleTip = `${st.label}: ${st.done ? 'Hoàn thành' : 'Chờ thực hiện'}${st.right ? ' (' + st.right + ')' : ''}`;
@@ -635,7 +637,7 @@ function applyProgressDesignToUI_(code, entry, seq) {
   if (files.length) { CUR_DESIGN_FILES = files; if (badge) { badge.textContent = `📁 ${files.length} file`; badge.classList.remove('hidden'); } renderSwitchButtons_(entry.origUrl || (files[0] && files[0].url) || '', true); renderDesignThumbGrid(); }
   const imgBox = document.getElementById('previewImgBox');
   if (imgBox && entry.specs) { const old = imgBox.querySelector('.pg-specs-box'); if (old) old.remove(); imgBox.insertAdjacentHTML('afterbegin', `<div class="pg-specs-box p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-800"><b>📝 Quy cách TRA_CUU:</b>\n${esc(entry.specs)}</div>`); updateQtyAlert_(entry.specs, 0); }
-  document.getElementById('orderStagesBox').innerHTML = buildStageStatuses_(LAST_PG_META[code] || {}, code).join('');
+  document.getElementById('orderStagesBox').innerHTML = buildStageStatuses_(CURRENT_SCAN_ORD || LAST_PG_META[code] || {}, code).join('');
 }
 
 function fetchDesignFromProgress_(code, seq) {
