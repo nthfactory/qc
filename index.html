@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NTH - Quét Pass, Đối Chiếu Thiết Kế & Báo Cáo QC (v4.24-pg-compact-v6)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
-  <script src="https://cdn.tailwindcss.com" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/html5-qrcode" crossorigin="anonymous"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root { --nav-h: 64px; }
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; margin: 0; background: #f8fafc; color: #1e293b; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -24,6 +24,12 @@
     .flash-green { animation: flashGreen 0.55s ease; }
     .flash-amber { animation: flashAmber 0.65s ease; }
     .flash-red   { animation: flashRed 0.65s ease; }
+
+    /* Fallback layout if Tailwind CDN is slow or blocked */
+    #topNavbar img { width: 28px; height: 28px; max-width: 28px; max-height: 28px; object-fit: contain; display: block; }
+    .nth-fallback-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 12px; align-items: start; }
+    @media (max-width: 1023px) { .nth-fallback-grid { grid-template-columns: 1fr; } }
+    .nav-drawer-panel { display: none; flex-direction: column; gap: 4px; }
 
     .nav-drawer-btn {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 65%, #0369a1 100%);
@@ -64,7 +70,7 @@
   </header>
 
   <main class="max-w-[1760px] mx-auto px-3 sm:px-4 py-3">
-    <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 items-start nth-fallback-grid">
       <aside class="lg:col-span-1 space-y-2.5 lg:sticky lg:top-[70px] lg:max-h-[calc(100vh-82px)] lg:overflow-y-auto pr-0.5">
         <div id="navDrawerWrap" class="nav-drawer-wrap relative rounded-xl border-2 border-sky-500/40 bg-slate-900 shadow-md">
           <button type="button" onclick="toggleNavDrawer()" class="nav-drawer-btn w-full px-3 py-2.5 flex items-center justify-between gap-2 text-xs font-extrabold tracking-wide rounded-xl cursor-pointer">
@@ -114,7 +120,6 @@
           </div>
         </div>
 
-        <!-- Khung tiến độ đơn dạng danh sách dọc 7 bước chuẩn mẫu -->
         <div id="sideProgressCard" class="hidden bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs space-y-2">
           <div class="flex items-center justify-between gap-1.5">
             <div id="progressOrderTitle" class="font-bold text-slate-800 text-[11px] truncate">📍 Tiến độ đơn</div>
@@ -580,41 +585,22 @@ function preloadProgressTraCuu(force = false) {
 }
 
 function parseSpecsTimeline_(specs) {
-  const txt = String(specs || '');
-  const out = {};
-  const shipM = txt.match(/Đã giao\s*([0-9\/:-]*)/i);
-  if (shipM) out.shipDate = shipM[1] || 'Đã giao';
-  const qcM = txt.match(/QC[^\n]*?(PASS|OK|ĐẠT)[^\n]*/i);
-  if (qcM) out.qcDone = true;
+  const txt = String(specs || ''), out = {};
+  const shipM = txt.match(/Đã giao\s*([0-9\/:-]*)/i); if (shipM) out.shipDate = shipM[1] || 'Đã giao';
+  const qcM = txt.match(/QC[^\n]*?(PASS|OK|ĐẠT)[^\n]*/i); if (qcM) out.qcDone = true;
   return out;
 }
 function shortTime_(ts) { const s = String(ts || '').trim(), m = s.match(/(\d{1,2}:\d{2})/); return m ? m[1] : s.slice(-5); }
 
 function buildStageStatuses_(ord, code) {
-  const key = normCodeKey(code);
-  const meta = LAST_PG_META[code] || {};
-  const specs = ord.design_specs || meta.specs || '';
-  const specInfo = parseSpecsTimeline_(specs);
+  const key = normCodeKey(code), meta = LAST_PG_META[code] || {}, specs = ord.design_specs || meta.specs || '', specInfo = parseSpecsTimeline_(specs);
   const logsOfOrder = PASS_LOGS.filter(l => normCodeKey(l.order) === key);
   const findLog = rx => [...logsOfOrder].reverse().find(l => rx.test(l.stage || ''));
-
-  const logTk = findLog(/thiết kế|tk/i);
-  const logUv = findLog(/uv/i);
-  const logCut = findLog(/cắt|laser|cnc/i);
-  const logGc = findLog(/gia công|lắp/i);
-  const logQc = findLog(/qc/i);
-  const logPack = findLog(/đóng gói|xuất kho/i);
-  const logShip = findLog(/giao|ship/i);
-
+  const logTk = findLog(/thiết kế|tk/i), logUv = findLog(/uv/i), logCut = findLog(/cắt|laser|cnc/i), logGc = findLog(/gia công|lắp/i), logQc = findLog(/qc/i), logPack = findLog(/đóng gói|xuất kho/i), logShip = findLog(/giao|ship/i);
   const hasDs = Boolean(ord.ds_tag || (meta.files && meta.files.length) || /lên\s*[:：]/i.test(specs));
-  const dsRight = logTk
-    ? `${logTk.staff} • ${shortTime_(logTk.time)}`
-    : [ord.c || meta.cust || '', ord.ds_tag || ''].filter(Boolean).join(' • ');
-
+  const dsRight = logTk ? `${logTk.staff} • ${shortTime_(logTk.time)}` : [ord.c || meta.cust || '', ord.ds_tag || ''].filter(Boolean).join(' • ');
   const shipDone = Boolean(logShip || ord.p_ship || specInfo.shipDate || /đã\s*giao/i.test(String(ord.cur || ord.status || '')));
-  const shipRight = logShip
-    ? `${logShip.staff} • ${shortTime_(logShip.time)}`
-    : (specInfo.shipDate ? `Kho / Vận chuyển • ${specInfo.shipDate}` : (ord.p_ship || ''));
+  const shipRight = logShip ? `${logShip.staff} • ${shortTime_(logShip.time)}` : (specInfo.shipDate ? `Kho / Vận chuyển • ${specInfo.shipDate}` : (ord.p_ship || ''));
 
   const stages = [
     { icon: '🎨', label: 'Thiết kế', done: hasDs, right: dsRight },
@@ -626,71 +612,29 @@ function buildStageStatuses_(ord, code) {
     { icon: '🚚', label: 'Đã giao hàng', done: shipDone, right: shipRight }
   ];
 
-  const curText = shipDone
-    ? 'Đã giao hàng'
-    : (logQc || ord.p_qc) ? 'Đã QC'
-    : (logPack || ord.p_pack) ? 'Đóng gói'
-    : (logGc || ord.p_gc) ? 'Gia công'
-    : (logCut || ord.p_cut) ? 'Cắt Laser'
-    : (logUv || ord.p_uv) ? 'In UV'
-    : hasDs ? 'Đã lên TK' : 'Chờ xử lý';
-
-  const titleEl = document.getElementById('progressOrderTitle');
-  const badgeEl = document.getElementById('progressCurrentBadge');
+  const curText = shipDone ? 'Đã giao hàng' : (logQc || ord.p_qc) ? 'Đã QC' : (logPack || ord.p_pack) ? 'Đóng gói' : (logGc || ord.p_gc) ? 'Gia công' : (logCut || ord.p_cut) ? 'Cắt Laser' : (logUv || ord.p_uv) ? 'In UV' : hasDs ? 'Đã lên TK' : 'Chờ xử lý';
+  const titleEl = document.getElementById('progressOrderTitle'), badgeEl = document.getElementById('progressCurrentBadge');
   if (titleEl) titleEl.textContent = `📍 Tiến độ đơn #${code}`;
-  if (badgeEl) {
-    badgeEl.textContent = `✓ Hiện tại: ${curText}`;
-    badgeEl.className = shipDone
-      ? 'px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 border border-violet-200 text-[10px] font-bold shrink-0'
-      : 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold shrink-0';
-  }
+  if (badgeEl) { badgeEl.textContent = `✓ Hiện tại: ${curText}`; badgeEl.className = shipDone ? 'px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 border border-violet-200 text-[10px] font-bold shrink-0' : 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold shrink-0'; }
 
   return stages.map(st => {
     const titleTip = `${st.label}: ${st.done ? 'Hoàn thành' : 'Chờ thực hiện'}${st.right ? ' (' + st.right + ')' : ''}`;
-    if (st.done) {
-      return `<div title="${escAttr(titleTip)}" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-emerald-400 bg-emerald-50/80 text-emerald-900">
-        <div class="flex items-center gap-1.5 min-w-0 font-bold">
-          <span class="w-4 h-4 rounded bg-emerald-500 text-white text-[10px] flex items-center justify-center shrink-0">✓</span>
-          <span>${st.icon}</span>
-          <span class="truncate">${esc(st.label)}</span>
-        </div>
-        <span class="text-[10px] font-semibold text-emerald-700 truncate max-w-[145px]">${esc(st.right || 'Hoàn tất')}</span>
-      </div>`;
-    }
-    return `<div title="${escAttr(titleTip)}" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500">
-      <div class="flex items-center gap-1.5 min-w-0 font-medium">
-        <span class="w-4 h-4 rounded bg-purple-100 border border-purple-200 shrink-0"></span>
-        <span>${st.icon}</span>
-        <span class="truncate text-slate-700">${esc(st.label)}</span>
-      </div>
-      <span class="text-[10px] text-slate-400 shrink-0">Chờ thực hiện</span>
-    </div>`;
+    if (st.done) return `<div title="${escAttr(titleTip)}" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-emerald-400 bg-emerald-50/80 text-emerald-900"><div class="flex items-center gap-1.5 min-w-0 font-bold"><span class="w-4 h-4 rounded bg-emerald-500 text-white text-[10px] flex items-center justify-center shrink-0">✓</span><span>${st.icon}</span><span class="truncate">${esc(st.label)}</span></div><span class="text-[10px] font-semibold text-emerald-700 truncate max-w-[145px]">${esc(st.right || 'Hoàn tất')}</span></div>`;
+    return `<div title="${escAttr(titleTip)}" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500"><div class="flex items-center gap-1.5 min-w-0 font-medium"><span class="w-4 h-4 rounded bg-purple-100 border border-purple-200 shrink-0"></span><span>${st.icon}</span><span class="truncate text-slate-700">${esc(st.label)}</span></div><span class="text-[10px] text-slate-400 shrink-0">Chờ thực hiện</span></div>`;
   });
 }
 
 function renderSwitchButtons_(origUrl, hasFiles) {
-  const switchEl = document.getElementById('pdfViewSwitch');
-  if (!switchEl) return;
-  switchEl.innerHTML =
-    (origUrl ? `<a href="${escAttr(origUrl)}" target="_blank" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-semibold text-sky-700 hover:bg-slate-100">↗ Gốc</a>` : '') +
-    (hasFiles ? `<button type="button" onclick="openPdfIframe(0)" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold cursor-pointer">PDF</button>` : '');
+  const switchEl = document.getElementById('pdfViewSwitch'); if (!switchEl) return;
+  switchEl.innerHTML = (origUrl ? `<a href="${escAttr(origUrl)}" target="_blank" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-semibold text-sky-700 hover:bg-slate-100">↗ Gốc</a>` : '') + (hasFiles ? `<button type="button" onclick="openPdfIframe(0)" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold cursor-pointer">PDF</button>` : '');
 }
 
 function applyProgressDesignToUI_(code, entry, seq) {
   if (seq !== SCAN_SEQ || !entry) return;
   const files = entry.files || [], badge = document.getElementById('folderCountBadge');
-  if (files.length) {
-    CUR_DESIGN_FILES = files;
-    if (badge) { badge.textContent = `📁 ${files.length} file`; badge.classList.remove('hidden'); }
-    renderSwitchButtons_(entry.origUrl || (files[0] && files[0].url) || '', true);
-    renderDesignThumbGrid();
-  }
+  if (files.length) { CUR_DESIGN_FILES = files; if (badge) { badge.textContent = `📁 ${files.length} file`; badge.classList.remove('hidden'); } renderSwitchButtons_(entry.origUrl || (files[0] && files[0].url) || '', true); renderDesignThumbGrid(); }
   const imgBox = document.getElementById('previewImgBox');
-  if (imgBox && entry.specs) {
-    const old = imgBox.querySelector('.pg-specs-box'); if (old) old.remove();
-    imgBox.insertAdjacentHTML('afterbegin', `<div class="pg-specs-box p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-800"><b>📝 Quy cách TRA_CUU:</b>\n${esc(entry.specs)}</div>`);
-    updateQtyAlert_(entry.specs, 0);
-  }
+  if (imgBox && entry.specs) { const old = imgBox.querySelector('.pg-specs-box'); if (old) old.remove(); imgBox.insertAdjacentHTML('afterbegin', `<div class="pg-specs-box p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-800"><b>📝 Quy cách TRA_CUU:</b>\n${esc(entry.specs)}</div>`); updateQtyAlert_(entry.specs, 0); }
   document.getElementById('orderStagesBox').innerHTML = buildStageStatuses_(LAST_PG_META[code] || {}, code).join('');
 }
 
@@ -701,226 +645,94 @@ function fetchDesignFromProgress_(code, seq) {
     const files = [];
     if (Array.isArray(res.files) && res.files.length) { res.files.forEach((f, idx) => { const u = f.url || (f.id ? `https://drive.google.com/file/d/${f.id}/view` : ''); const id = extractDriveFileId(u) || f.id || ''; if (id) files.push({ id, name: f.name || `File ${idx + 1}`, url: u }); }); }
     else if (res.hasLink && res.pdfUrl && String(res.pdfUrl).indexOf('/folders/') === -1) { const id = extractDriveFileId(res.pdfUrl); if (id) files.push({ id, name: res.orderCode || code, url: res.pdfUrl }); }
-    const skuMatch = String(res.specs || '').match(/SKU\s*[:：]\s*([^\n•]+)/i);
-    const custMatch = String(res.specs || '').match(/Khách(?:\s*hàng)?\s*[:：]\s*([^\n•]+)/i);
+    const skuMatch = String(res.specs || '').match(/SKU\s*[:：]\s*([^\n•]+)/i), custMatch = String(res.specs || '').match(/Khách(?:\s*hàng)?\s*[:：]\s*([^\n•]+)/i);
     const entry = { orderCode: res.orderCode || code, origUrl: res.origUrl || res.pdfUrl || '', specs: res.specs || '', sku: skuMatch ? skuMatch[1].trim() : '', cust: custMatch ? custMatch[1].trim() : '', isFolder: Boolean(res.isFolder), files, resolved: true };
     PG_CACHE[code] = entry; LAST_PG_META[code] = entry;
-    if (CURRENT_SCAN_ORD && normOrderKey(CURRENT_SCAN_ORD.o) === code) {
-      if (!CURRENT_SCAN_ORD.c && entry.cust) CURRENT_SCAN_ORD.c = entry.cust;
-      if ((!CURRENT_SCAN_ORD.s || CURRENT_SCAN_ORD.s === '—') && entry.sku) CURRENT_SCAN_ORD.s = entry.sku;
-    }
+    if (CURRENT_SCAN_ORD && normOrderKey(CURRENT_SCAN_ORD.o) === code) { if (!CURRENT_SCAN_ORD.c && entry.cust) CURRENT_SCAN_ORD.c = entry.cust; if ((!CURRENT_SCAN_ORD.s || CURRENT_SCAN_ORD.s === '—') && entry.sku) CURRENT_SCAN_ORD.s = entry.sku; }
     const hdr = document.getElementById('orderHeaderBox');
-    if (hdr && hdr.dataset.code === code && hdr.dataset.missing === '1') {
-      hdr.innerHTML = `<span class="font-mono font-black text-lg sm:text-xl tracking-tight text-slate-950 bg-amber-300 px-2.5 py-0.5 rounded-lg border border-amber-400 shrink-0">#${esc(code)}</span><span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-bold shrink-0">TRA_CUU</span><span class="text-xs font-medium text-slate-600 truncate" title="${escAttr(entry.sku || '')}">SKU: <b>${esc(entry.sku || '—')}</b></span>`;
-    }
+    if (hdr && hdr.dataset.code === code && hdr.dataset.missing === '1') hdr.innerHTML = `<span class="font-mono font-black text-lg sm:text-xl tracking-tight text-slate-950 bg-amber-300 px-2.5 py-0.5 rounded-lg border border-amber-400 shrink-0">#${esc(code)}</span><span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-bold shrink-0">TRA_CUU</span><span class="text-xs font-medium text-slate-600 truncate" title="${escAttr(entry.sku || '')}">SKU: <b>${esc(entry.sku || '—')}</b></span>`;
     applyProgressDesignToUI_(code, entry, seq);
     document.getElementById('scanAlert').classList.add('hidden');
   });
 }
 
-function updateQtyAlert_(specsText, fallbackQty) {
-  const m = String(specsText || '').match(/(?:SL|Số\s*lượng|QTY)\s*[:=]\s*(\d+(?:[.,]\d+)?)/i);
-  const qty = m ? parseFloat(m[1].replace(',', '.')) : (Number(fallbackQty) || 0);
-  const box = document.getElementById('qtyAlertBox'); if (!box) return;
-  if (qty >= 10) { box.className = 'px-3 py-1.5 rounded-lg bg-rose-600 border border-rose-800 text-white text-xs font-bold'; box.textContent = `🚨 LÔ LỚN: ${qty} SP (≥ 10) — Kiểm tra đủ phôi, bản vẽ & thùng đóng gói!`; box.classList.remove('hidden'); }
-  else if (qty >= 2) { box.className = 'px-3 py-1.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold'; box.textContent = `⚠️ CẢNH BÁO SỐ LƯỢNG: ${qty} SP (≥ 2) — Tránh thiếu chiếc khi QC / đóng gói!`; box.classList.remove('hidden'); }
-  else box.classList.add('hidden');
-}
-
+function updateQtyAlert_(specsText, fallbackQty) { const m = String(specsText || '').match(/(?:SL|Số\s*lượng|QTY)\s*[:=]\s*(\d+(?:[.,]\d+)?)/i); const qty = m ? parseFloat(m[1].replace(',', '.')) : (Number(fallbackQty) || 0); const box = document.getElementById('qtyAlertBox'); if (!box) return; if (qty >= 10) { box.className = 'px-3 py-1.5 rounded-lg bg-rose-600 border border-rose-800 text-white text-xs font-bold'; box.textContent = `🚨 LÔ LỚN: ${qty} SP (≥ 10) — Kiểm tra đủ phôi, bản vẽ & thùng đóng gói!`; box.classList.remove('hidden'); } else if (qty >= 2) { box.className = 'px-3 py-1.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold'; box.textContent = `⚠️ CẢNH BÁO SỐ LƯỢNG: ${qty} SP (≥ 2) — Tránh thiếu chiếc khi QC / đóng gói!`; box.classList.remove('hidden'); } else box.classList.add('hidden'); }
 function updateAuthUI() { const b = document.getElementById('authBtn'); if (AUTH) { b.textContent = `👤 ${AUTH.staff} (${AUTH.stage})`; b.onclick = () => { AUTH = null; localStorage.removeItem('NTH_QC_AUTH'); updateAuthUI(); }; } else { b.textContent = '🔐 Đăng nhập QC'; b.onclick = openLoginModal; } }
 function openLoginModal() { document.getElementById('lStaff').innerHTML = STAFF_ACCOUNTS.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join(''); document.getElementById('loginModal').classList.replace('hidden', 'flex'); }
 function closeLoginModal() { document.getElementById('loginModal').classList.replace('flex', 'hidden'); }
-async function submitLogin(e) {
-  e.preventDefault(); const staff = document.getElementById('lStaff').value, password = document.getElementById('lPass').value, stage = document.getElementById('lStage').value;
-  try { const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'login', staff, password }) }); const out = JSON.parse(await res.text()); if (!out.ok) { document.getElementById('lErr').textContent = out.error || 'Đăng nhập thất bại'; document.getElementById('lErr').classList.remove('hidden'); return; } AUTH = { staff: out.staff, password, stage: stage || out.stage }; localStorage.setItem('NTH_QC_AUTH', JSON.stringify(AUTH)); updateAuthUI(); closeLoginModal(); }
-  catch (err) { document.getElementById('lErr').textContent = 'Lỗi kết nối Apps Script'; document.getElementById('lErr').classList.remove('hidden'); }
-}
-
+async function submitLogin(e) { e.preventDefault(); const staff = document.getElementById('lStaff').value, password = document.getElementById('lPass').value, stage = document.getElementById('lStage').value; try { const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'login', staff, password }) }); const out = JSON.parse(await res.text()); if (!out.ok) { document.getElementById('lErr').textContent = out.error || 'Đăng nhập thất bại'; document.getElementById('lErr').classList.remove('hidden'); return; } AUTH = { staff: out.staff, password, stage: stage || out.stage }; localStorage.setItem('NTH_QC_AUTH', JSON.stringify(AUTH)); updateAuthUI(); closeLoginModal(); } catch (err) { document.getElementById('lErr').textContent = 'Lỗi kết nối Apps Script'; document.getElementById('lErr').classList.remove('hidden'); } }
 function extractDriveFileId(u) { const m1 = String(u || '').match(/\/file\/d\/([a-zA-Z0-9_-]+)/); if (m1) return m1[1]; const m2 = String(u || '').match(/[?&]id=([a-zA-Z0-9_-]+)/); if (m2 && !String(u).includes('folders')) return m2[1]; return ''; }
 function toDriveEmbedUrl(url) { const fId = extractDriveFileId(url); return fId ? `https://drive.google.com/file/d/${fId}/preview` : url; }
 function fallbackImgToIframe(imgEl, previewUrl) { const iframe = document.createElement('iframe'); iframe.src = previewUrl; iframe.className = 'w-full h-[68vh] border-0'; imgEl.replaceWith(iframe); }
 function parseMediaAndNotes(rawText) { const txt = String(rawText || '').trim(); if (!txt || txt === '—') return { urls: [], notes: '' }; const urlRegex = /(?:https?:\/\/)?(?:drive\.google\.com|i\.etsystatic\.com|cdn\.[^\s]+|prnt\.sc|chatgpt\.com)[^\s<>"']+/gi; const rawUrls = txt.match(urlRegex) || []; const urls = rawUrls.map(u => u.indexOf('http') === 0 ? u : 'https://' + u); let notes = txt; rawUrls.forEach(u => { notes = notes.replace(u, ''); }); return { urls: [...new Set(urls)], notes: notes.replace(/\n{2,}/g, '\n').trim() }; }
-function renderMediaPreview(rawText, emptyLabel) {
-  const { urls, notes } = parseMediaAndNotes(rawText);
-  let html = notes ? `<div class="w-full p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] whitespace-pre-line font-medium text-left">📝 ${esc(notes)}</div>` : '';
-  const items = [];
-  urls.forEach(u => {
-    const fileId = extractDriveFileId(u), folderM = u.match(/folders\/([a-zA-Z0-9_-]+)/);
-    const isDirectImg = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].some(ext => u.toLowerCase().includes(ext)) || u.includes('etsystatic') || u.includes('cdn.');
-    if (fileId) { const thumb = `https://lh3.googleusercontent.com/d/${fileId}=s1200`, fullThumb = `https://lh3.googleusercontent.com/d/${fileId}=s2048`, prev = `https://drive.google.com/file/d/${fileId}/preview`, lbIdx = LB_ITEMS.length; LB_ITEMS.push({ thumb: fullThumb, orig: u, name: 'Ảnh mẫu Drive' }); items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightboxIdx(${lbIdx})" class="w-full h-56 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở file Drive</a></div>`); }
-    else if (isDirectImg) { const lbIdx = LB_ITEMS.length; LB_ITEMS.push({ thumb: u, orig: u, name: 'Ảnh mẫu khách' }); items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${escAttr(u)}" onclick="openLightboxIdx(${lbIdx})" class="w-full h-56 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở ảnh gốc</a></div>`); }
-    else if (folderM) items.push(`<a href="${escAttr(u)}" target="_blank" class="flex items-center justify-center p-2.5 rounded-lg border border-sky-200 bg-sky-50 text-sky-800 font-semibold text-xs hover:bg-sky-100">📂 Mở Folder Drive</a>`);
-  });
-  if (!items.length && !notes) return `<div class="text-slate-400 text-xs py-8 text-center">Chưa có ${emptyLabel}</div>`;
-  return items.length ? html + `<div class="grid grid-cols-1 gap-2 w-full">${items.join('')}</div>` : html;
-}
-function renderDesignThumbGrid() {
-  const fileBox = document.getElementById('previewFileBox'), dFiles = CUR_DESIGN_FILES; if (!dFiles.length) return;
-  const cols = dFiles.length === 1 ? 'grid-cols-1' : 'grid-cols-1 xl:grid-cols-2', hCls = dFiles.length === 1 ? 'h-[74vh]' : 'h-[47vh]';
-  fileBox.innerHTML = `<div class="grid ${cols} gap-2.5 w-full flex-1">` + dFiles.map((f, idx) => {
-    const thumb = `https://lh3.googleusercontent.com/d/${f.id}=s1024`, fullThumb = `https://lh3.googleusercontent.com/d/${f.id}=s2048`, prev = `https://drive.google.com/file/d/${f.id}/preview`, lbIdx = LB_ITEMS.length;
-    LB_ITEMS.push({ thumb: fullThumb, orig: f.url, name: f.name });
-    return `<div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-900 flex flex-col shadow-xs"><div class="px-2.5 py-1.5 bg-slate-800 text-white text-[11px] font-semibold flex justify-between items-center gap-1"><span class="truncate">${idx + 1}. ${esc(f.name)}</span><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="openLightboxIdx(${lbIdx})" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-[10px] cursor-pointer">🔍 Full</button><button type="button" onclick="openPdfIframe(${idx})" class="px-1.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-[10px] cursor-pointer">📄 PDF</button></div></div><div class="bg-white flex-1 flex items-center justify-center p-0.5 overflow-hidden"><img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightboxIdx(${lbIdx})" class="w-full ${hCls} object-contain scale-105 cursor-zoom-in" title="Chạm để phóng to"></div></div>`;
-  }).join('') + `</div>`;
-}
-function openPdfIframe(idx) {
-  const f = CUR_DESIGN_FILES[idx]; if (!f) return;
-  const fileBox = document.getElementById('previewFileBox');
-  const btns = CUR_DESIGN_FILES.map((x, i) => `<button type="button" onclick="openPdfIframe(${i})" class="px-2.5 py-1 rounded text-[11px] font-semibold ${i === idx ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} cursor-pointer">${i + 1}. ${esc(x.name)}</button>`).join('');
-  fileBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1.5 pb-2"><div class="flex flex-wrap gap-1">${btns}</div><button type="button" onclick="renderDesignThumbGrid()" class="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">🖼️ Về lưới Thumbnail</button></div><iframe src="${escAttr(toDriveEmbedUrl(f.url))}" class="w-full flex-1 min-h-[76vh] rounded border border-slate-200" allow="autoplay"></iframe>`;
-}
-function openLightboxIdx(idx) {
-  LB_IDX = Math.max(0, Math.min(idx, LB_ITEMS.length - 1)); let lb = document.getElementById('imgLightbox');
-  if (!lb) { document.body.insertAdjacentHTML('beforeend', `<div id="imgLightbox" class="fixed inset-0 z-[60] hidden bg-slate-950/92 items-center justify-center p-4 flex-col gap-3" onclick="if(event.target===this)this.classList.replace('flex','hidden')"><div id="lbTitle" class="text-xs font-bold text-slate-200"></div><div class="flex items-center gap-3 max-w-full"><button type="button" onclick="stepLightbox(-1)" class="px-3 py-6 rounded-xl bg-white/10 hover:bg-white/20 text-white text-lg font-bold cursor-pointer">‹</button><img id="lbImg" class="max-h-[84vh] max-w-[88vw] object-contain rounded-lg shadow-2xl bg-white"><button type="button" onclick="stepLightbox(1)" class="px-3 py-6 rounded-xl bg-white/10 hover:bg-white/20 text-white text-lg font-bold cursor-pointer">›</button></div><div class="flex gap-3"><a id="lbLink" target="_blank" class="px-4 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">↗ Mở bản gốc Drive</a><button type="button" onclick="document.getElementById('imgLightbox').classList.replace('flex','hidden')" class="px-4 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold cursor-pointer">✕ Đóng</button></div></div>`); lb = document.getElementById('imgLightbox'); }
-  const it = LB_ITEMS[LB_IDX]; if (!it) return; document.getElementById('lbTitle').textContent = `${LB_IDX + 1} / ${LB_ITEMS.length} • ${it.name || ''}`; document.getElementById('lbImg').src = it.thumb; document.getElementById('lbLink').href = it.orig || it.thumb; lb.classList.replace('hidden', 'flex');
-}
+function renderMediaPreview(rawText, emptyLabel) { const { urls, notes } = parseMediaAndNotes(rawText); let html = notes ? `<div class="w-full p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] whitespace-pre-line font-medium text-left">📝 ${esc(notes)}</div>` : ''; const items = []; urls.forEach(u => { const fileId = extractDriveFileId(u), folderM = u.match(/folders\/([a-zA-Z0-9_-]+)/); const isDirectImg = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].some(ext => u.toLowerCase().includes(ext)) || u.includes('etsystatic') || u.includes('cdn.'); if (fileId) { const thumb = `https://lh3.googleusercontent.com/d/${fileId}=s1200`, fullThumb = `https://lh3.googleusercontent.com/d/${fileId}=s2048`, prev = `https://drive.google.com/file/d/${fileId}/preview`, lbIdx = LB_ITEMS.length; LB_ITEMS.push({ thumb: fullThumb, orig: u, name: 'Ảnh mẫu Drive' }); items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightboxIdx(${lbIdx})" class="w-full h-56 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở file Drive</a></div>`); } else if (isDirectImg) { const lbIdx = LB_ITEMS.length; LB_ITEMS.push({ thumb: u, orig: u, name: 'Ảnh mẫu khách' }); items.push(`<div class="border rounded-lg overflow-hidden bg-white"><img src="${escAttr(u)}" onclick="openLightboxIdx(${lbIdx})" class="w-full h-56 object-contain cursor-zoom-in"><a href="${escAttr(u)}" target="_blank" class="block text-center py-1 bg-slate-100 text-[10px] text-sky-700 font-semibold hover:bg-sky-50">↗ Mở ảnh gốc</a></div>`); } else if (folderM) items.push(`<a href="${escAttr(u)}" target="_blank" class="flex items-center justify-center p-2.5 rounded-lg border border-sky-200 bg-sky-50 text-sky-800 font-semibold text-xs hover:bg-sky-100">📂 Mở Folder Drive</a>`); }); if (!items.length && !notes) return `<div class="text-slate-400 text-xs py-8 text-center">Chưa có ${emptyLabel}</div>`; return items.length ? html + `<div class="grid grid-cols-1 gap-2 w-full">${items.join('')}</div>` : html; }
+function renderDesignThumbGrid() { const fileBox = document.getElementById('previewFileBox'), dFiles = CUR_DESIGN_FILES; if (!dFiles.length) return; const cols = dFiles.length === 1 ? 'grid-cols-1' : 'grid-cols-1 xl:grid-cols-2', hCls = dFiles.length === 1 ? 'h-[74vh]' : 'h-[47vh]'; fileBox.innerHTML = `<div class="grid ${cols} gap-2.5 w-full flex-1">` + dFiles.map((f, idx) => { const thumb = `https://lh3.googleusercontent.com/d/${f.id}=s1024`, fullThumb = `https://lh3.googleusercontent.com/d/${f.id}=s2048`, prev = `https://drive.google.com/file/d/${f.id}/preview`, lbIdx = LB_ITEMS.length; LB_ITEMS.push({ thumb: fullThumb, orig: f.url, name: f.name }); return `<div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-900 flex flex-col shadow-xs"><div class="px-2.5 py-1.5 bg-slate-800 text-white text-[11px] font-semibold flex justify-between items-center gap-1"><span class="truncate">${idx + 1}. ${esc(f.name)}</span><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="openLightboxIdx(${lbIdx})" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-[10px] cursor-pointer">🔍 Full</button><button type="button" onclick="openPdfIframe(${idx})" class="px-1.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-[10px] cursor-pointer">📄 PDF</button></div></div><div class="bg-white flex-1 flex items-center justify-center p-0.5 overflow-hidden"><img src="${thumb}" data-prev="${prev}" onerror="fallbackImgToIframe(this, this.dataset.prev)" onclick="openLightboxIdx(${lbIdx})" class="w-full ${hCls} object-contain scale-105 cursor-zoom-in" title="Chạm để phóng to"></div></div>`; }).join('') + `</div>`; }
+function openPdfIframe(idx) { const f = CUR_DESIGN_FILES[idx]; if (!f) return; const fileBox = document.getElementById('previewFileBox'); const btns = CUR_DESIGN_FILES.map((x, i) => `<button type="button" onclick="openPdfIframe(${i})" class="px-2.5 py-1 rounded text-[11px] font-semibold ${i === idx ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'} cursor-pointer">${i + 1}. ${esc(x.name)}</button>`).join(''); fileBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-1.5 pb-2"><div class="flex flex-wrap gap-1">${btns}</div><button type="button" onclick="renderDesignThumbGrid()" class="px-2.5 py-1 rounded bg-slate-800 text-white text-[11px] font-semibold cursor-pointer">🖼️ Về lưới Thumbnail</button></div><iframe src="${escAttr(toDriveEmbedUrl(f.url))}" class="w-full flex-1 min-h-[76vh] rounded border border-slate-200" allow="autoplay"></iframe>`; }
+function openLightboxIdx(idx) { LB_IDX = Math.max(0, Math.min(idx, LB_ITEMS.length - 1)); let lb = document.getElementById('imgLightbox'); if (!lb) { document.body.insertAdjacentHTML('beforeend', `<div id="imgLightbox" class="fixed inset-0 z-[60] hidden bg-slate-950/92 items-center justify-center p-4 flex-col gap-3" onclick="if(event.target===this)this.classList.replace('flex','hidden')"><div id="lbTitle" class="text-xs font-bold text-slate-200"></div><div class="flex items-center gap-3 max-w-full"><button type="button" onclick="stepLightbox(-1)" class="px-3 py-6 rounded-xl bg-white/10 hover:bg-white/20 text-white text-lg font-bold cursor-pointer">‹</button><img id="lbImg" class="max-h-[84vh] max-w-[88vw] object-contain rounded-lg shadow-2xl bg-white"><button type="button" onclick="stepLightbox(1)" class="px-3 py-6 rounded-xl bg-white/10 hover:bg-white/20 text-white text-lg font-bold cursor-pointer">›</button></div><div class="flex gap-3"><a id="lbLink" target="_blank" class="px-4 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">↗ Mở bản gốc Drive</a><button type="button" onclick="document.getElementById('imgLightbox').classList.replace('flex','hidden')" class="px-4 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold cursor-pointer">✕ Đóng</button></div></div>`); lb = document.getElementById('imgLightbox'); } const it = LB_ITEMS[LB_IDX]; if (!it) return; document.getElementById('lbTitle').textContent = `${LB_IDX + 1} / ${LB_ITEMS.length} • ${it.name || ''}`; document.getElementById('lbImg').src = it.thumb; document.getElementById('lbLink').href = it.orig || it.thumb; lb.classList.replace('hidden', 'flex'); }
 function stepLightbox(d) { if (LB_ITEMS.length) openLightboxIdx((LB_IDX + d + LB_ITEMS.length) % LB_ITEMS.length); }
 
 function renderOrderTextInstant_(code, ord, pgEntry) {
   const key = normCodeKey(code), meta = LAST_PG_META[code] || {}, srcOrd = ord || {};
   const specs = srcOrd.design_specs || (pgEntry && pgEntry.specs) || meta.specs || '';
-  const skuMatch = String(specs).match(/SKU\s*[:：]\s*([^\n•]+)/i);
-  const custMatch = String(specs).match(/Khách(?:\s*hàng)?\s*[:：]\s*([^\n•]+)/i);
+  const skuMatch = String(specs).match(/SKU\s*[:：]\s*([^\n•]+)/i), custMatch = String(specs).match(/Khách(?:\s*hàng)?\s*[:：]\s*([^\n•]+)/i);
   const cust = srcOrd.c || meta.cust || (custMatch ? custMatch[1].trim() : '') || (pgEntry ? 'TRA_CUU' : 'Chưa rõ');
-  const sku = srcOrd.s || meta.sku || (skuMatch ? skuMatch[1].trim() : '—');
-  const qty = srcOrd.q || 1, sheet = srcOrd.sheet || '—';
+  const sku = srcOrd.s || meta.sku || (skuMatch ? skuMatch[1].trim() : '—'), qty = srcOrd.q || 1, sheet = srcOrd.sheet || '—';
   const dsTag = srcOrd.ds_tag || ((pgEntry && pgEntry.files && pgEntry.files.length) ? `${pgEntry.files.length} file` : '—');
   const statusText = srcOrd.cur || srcOrd.status || (pgEntry ? 'Có trong TRA_CUU' : 'Đang tra...');
-
   CURRENT_SCAN_ORD = { ...srcOrd, o: code, c: cust, s: sku, q: qty, sheet, design_specs: specs };
-
-  document.getElementById('scanOrderEmpty').classList.add('hidden');
-  document.getElementById('scanOrderDetail').classList.remove('hidden');
-  document.getElementById('sideProgressCard').classList.remove('hidden');
-
-  const hdr = document.getElementById('orderHeaderBox');
-  hdr.dataset.code = code; hdr.dataset.missing = srcOrd._missing ? '1' : '0';
+  document.getElementById('scanOrderEmpty').classList.add('hidden'); document.getElementById('scanOrderDetail').classList.remove('hidden'); document.getElementById('sideProgressCard').classList.remove('hidden');
+  const hdr = document.getElementById('orderHeaderBox'); hdr.dataset.code = code; hdr.dataset.missing = srcOrd._missing ? '1' : '0';
   const metaFull = `SKU: ${sku} • SL: ${fmt(qty)} • Nhóm: ${sheet} • DS: ${dsTag}`;
   hdr.innerHTML = `<span class="font-mono font-black text-lg sm:text-xl tracking-tight text-slate-950 bg-amber-300 px-2.5 py-0.5 rounded-lg border border-amber-400 shrink-0">#${esc(code)}</span><span class="font-extrabold text-sm sm:text-base text-slate-800 shrink-0">${esc(cust)}</span><span class="px-2 py-0.5 rounded-md bg-sky-600 text-white text-xs font-bold shrink-0">${esc(statusText)}</span><span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 text-xs font-extrabold shrink-0">SL: ${fmt(qty)}</span><span class="text-xs font-medium text-slate-600 truncate max-w-[360px]" title="${escAttr(metaFull)}">SKU: <b>${esc(sku)}</b> • ${esc(sheet)}</span>`;
-
   document.getElementById('orderStagesBox').innerHTML = buildStageStatuses_(CURRENT_SCAN_ORD, code).join('');
-
-  const openErrs = RECORDS.filter(r => normCodeKey(r.order) === key && !isDone(r));
-  const warn = document.getElementById('orderErrWarning');
+  const openErrs = RECORDS.filter(r => normCodeKey(r.order) === key && !isDone(r)), warn = document.getElementById('orderErrWarning');
   warn.classList.toggle('hidden', !openErrs.length);
   if (openErrs.length) { playFeedback('err'); warn.textContent = `🚨 CẢNH BÁO: Đơn này đang có ${openErrs.length} lỗi QC mở (${openErrs.map(x => x.id).join(', ')}). Bấm PASS sẽ tự động đóng lỗi cũ!`; }
-
-  const imgBox = document.getElementById('previewImgBox');
-  const specsHtml = specs ? `<div class="pg-specs-box p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-800"><b>📝 Quy cách TRA_CUU:</b>\n${esc(specs)}</div>` : '';
+  const imgBox = document.getElementById('previewImgBox'), specsHtml = specs ? `<div class="pg-specs-box p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-800"><b>📝 Quy cách TRA_CUU:</b>\n${esc(specs)}</div>` : '';
   imgBox.innerHTML = specsHtml || '<div class="text-slate-400 text-xs py-6 text-center">Đang tải quy cách...</div>';
   updateQtyAlert_(specs, qty);
-
   document.getElementById('btnConfirmPass').onclick = () => confirmPassQc(CURRENT_SCAN_ORD, openErrs.map(x => x.id));
   document.getElementById('btnReportFail').onclick = () => openReportErrorForCurrentOrder(CURRENT_SCAN_ORD);
 }
 
 function renderOrderMediaLazy_(code, ord, pgEntry, seq) {
   requestAnimationFrame(() => {
-    if (seq !== SCAN_SEQ) return;
-    LB_ITEMS = [];
+    if (seq !== SCAN_SEQ) return; LB_ITEMS = [];
     const srcOrd = ord || {}, imgBox = document.getElementById('previewImgBox');
     const specs = srcOrd.design_specs || (pgEntry && pgEntry.specs) || (LAST_PG_META[code] && LAST_PG_META[code].specs) || '';
     const specsHtml = specs ? `<div class="pg-specs-box p-2 mb-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] leading-relaxed whitespace-pre-wrap text-slate-800"><b>📝 Quy cách TRA_CUU:</b>\n${esc(specs)}</div>` : '';
     imgBox.innerHTML = specsHtml + renderMediaPreview(srcOrd.img, 'ảnh mẫu');
-
     const fileBox = document.getElementById('previewFileBox'), countBadge = document.getElementById('folderCountBadge');
     CUR_DESIGN_FILES = (srcOrd.design_files && srcOrd.design_files.length) ? srcOrd.design_files : ((pgEntry && pgEntry.files) || (PG_CACHE[code] && PG_CACHE[code].files) || []);
-    if (CUR_DESIGN_FILES.length) {
-      countBadge.textContent = `📁 ${CUR_DESIGN_FILES.length} file`; countBadge.classList.remove('hidden');
-      renderSwitchButtons_(srcOrd.orig_url || (pgEntry && pgEntry.origUrl) || (CUR_DESIGN_FILES[0] && CUR_DESIGN_FILES[0].url) || '', true);
-      renderDesignThumbGrid();
-    } else {
-      countBadge.classList.add('hidden');
-      renderSwitchButtons_(srcOrd.orig_url || '', false);
-      fileBox.innerHTML = renderMediaPreview(srcOrd.file, 'file thiết kế trong TRA_CUU');
-    }
+    if (CUR_DESIGN_FILES.length) { countBadge.textContent = `📁 ${CUR_DESIGN_FILES.length} file`; countBadge.classList.remove('hidden'); renderSwitchButtons_(srcOrd.orig_url || (pgEntry && pgEntry.origUrl) || (CUR_DESIGN_FILES[0] && CUR_DESIGN_FILES[0].url) || '', true); renderDesignThumbGrid(); }
+    else { countBadge.classList.add('hidden'); renderSwitchButtons_(srcOrd.orig_url || '', false); fileBox.innerHTML = renderMediaPreview(srcOrd.file, 'file thiết kế trong TRA_CUU'); }
   });
 }
 
 async function handleScanCode(raw) {
   const code = normOrderKey(raw), inp = document.getElementById('scanInput'); inp.value = ''; inp.focus(); if (!code) return;
   if (TAB !== 'scan') setMainTab('scan', false);
-
   const key = code.toLowerCase(), now = Date.now();
   if (LAST_SCAN.has(key) && now - LAST_SCAN.get(key) < 8000) { playFeedback('warn'); showScanAlert(`⚠️ Cảnh báo trùng 0s: Đơn #${code} vừa mới quét!`, 'amber'); return; }
   LAST_SCAN.set(key, now); const seq = ++SCAN_SEQ;
   const cachedOrd = ACTIVE_ORDERS.find(x => normCodeKey(x.o) === key), pgEntry = PG_CACHE[code];
-
-  playFeedback('ok');
-  document.getElementById('scanAlert').classList.add('hidden');
+  playFeedback('ok'); document.getElementById('scanAlert').classList.add('hidden');
   renderOrderTextInstant_(code, cachedOrd || { o: code, _missing: !pgEntry }, pgEntry);
   renderOrderMediaLazy_(code, cachedOrd || { o: code }, pgEntry, seq);
-
   if (!pgEntry || !pgEntry.resolved) fetchDesignFromProgress_(code, seq);
-  fetch(`${API_URL}?action=lookup&order=${encodeURIComponent(code)}`)
-    .then(r => r.json())
-    .then(data => {
-      if (seq !== SCAN_SEQ || !data || !data.ok || !data.order) return;
-      renderOrderTextInstant_(code, data.order, PG_CACHE[code]);
-      renderOrderMediaLazy_(code, data.order, PG_CACHE[code], seq);
-    })
-    .catch(() => {});
+  fetch(`${API_URL}?action=lookup&order=${encodeURIComponent(code)}`).then(r => r.json()).then(data => { if (seq !== SCAN_SEQ || !data || !data.ok || !data.order) return; renderOrderTextInstant_(code, data.order, PG_CACHE[code]); renderOrderMediaLazy_(code, data.order, PG_CACHE[code], seq); }).catch(() => {});
 }
 
 function showScanAlert(msg, col) { const el = document.getElementById('scanAlert'); el.textContent = msg; el.className = `p-2 rounded-lg border text-[11px] font-semibold bg-${col}-50 border-${col}-200 text-${col}-800`; el.classList.remove('hidden'); }
-async function confirmPassQc(ord, openIds) {
-  if (!AUTH) { openLoginModal(); return; } const btn = document.getElementById('btnConfirmPass'); btn.disabled = true;
-  try { const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'record_pass', staff: AUTH.staff, password: AUTH.password, stage: AUTH.stage, order_id: ord.o, customer: ord.c, cust_group: ord.sheet, sku: ord.s, qty: ord.q || 1, close_open_qc: openIds.length > 0, open_qc_ids: openIds }) }); const out = JSON.parse(await res.text()); if (!out.ok) throw new Error(out.error || 'Lỗi không xác định'); playFeedback('pass'); showScanAlert(`✅ Đã PASS: #${ord.o} (${out.pass_id})`, 'emerald'); PASS_LOGS.push({ id: out.pass_id, time: out.time || new Date().toLocaleTimeString('vi-VN'), order: ord.o, stage: AUTH.stage, staff: AUTH.staff }); renderPassLogs(); renderOrderTextInstant_(ord.o, ord, PG_CACHE[ord.o]); document.getElementById('scanInput').focus(); }
-  catch (e) { playFeedback('err'); showScanAlert('⚠️ Lỗi ghi log: ' + e.message, 'rose'); } finally { btn.disabled = false; }
-}
+async function confirmPassQc(ord, openIds) { if (!AUTH) { openLoginModal(); return; } const btn = document.getElementById('btnConfirmPass'); btn.disabled = true; try { const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'record_pass', staff: AUTH.staff, password: AUTH.password, stage: AUTH.stage, order_id: ord.o, customer: ord.c, cust_group: ord.sheet, sku: ord.s, qty: ord.q || 1, close_open_qc: openIds.length > 0, open_qc_ids: openIds }) }); const out = JSON.parse(await res.text()); if (!out.ok) throw new Error(out.error || 'Lỗi không xác định'); playFeedback('pass'); showScanAlert(`✅ Đã PASS: #${ord.o} (${out.pass_id})`, 'emerald'); PASS_LOGS.push({ id: out.pass_id, time: out.time || new Date().toLocaleTimeString('vi-VN'), order: ord.o, stage: AUTH.stage, staff: AUTH.staff }); renderPassLogs(); renderOrderTextInstant_(ord.o, ord, PG_CACHE[ord.o]); document.getElementById('scanInput').focus(); } catch (e) { playFeedback('err'); showScanAlert('⚠️ Lỗi ghi log: ' + e.message, 'rose'); } finally { btn.disabled = false; } }
 function renderPassLogs() { document.getElementById('passLogRows').innerHTML = [...PASS_LOGS].reverse().slice(0, 40).map(r => `<tr><td class="px-2 py-1 text-[10px] text-slate-500">${esc(String(r.time).slice(-8))}</td><td class="px-2 py-1 font-mono font-bold text-sky-700 cursor-pointer hover:underline" onclick="handleScanCode('${escAttr(r.order)}')">${esc(r.order)}</td><td class="px-2 py-1 truncate max-w-[75px]">${esc(r.staff)}</td></tr>`).join('') || '<tr><td colspan="3" class="p-3 text-center text-slate-400">Chưa có log</td></tr>'; }
 function startScanner() { const el = document.getElementById('reader'); el.classList.remove('hidden'); if (QR) return; QR = new Html5Qrcode('reader'); QR.start({ facingMode: 'environment' }, { fps: 10, qrbox: 180 }, txt => handleScanCode(txt)); }
 function stopScanner() { if (QR) { QR.stop().then(() => { QR.clear(); QR = null; }); } document.getElementById('reader').classList.add('hidden'); }
 
-function setSelectSmart_(id, val) {
-  const sel = document.getElementById(id);
-  if (!sel || !val) return;
-  const v = String(val).trim();
-  const exact = [...sel.options].find(o => o.value === v || o.textContent.trim() === v);
-  if (exact) { sel.value = exact.value; return; }
-  const partial = [...sel.options].find(o => o.value && (v.toLowerCase().includes(o.value.toLowerCase()) || o.value.toLowerCase().includes(v.toLowerCase())));
-  if (partial) { sel.value = partial.value; return; }
-  const opt = document.createElement('option'); opt.value = v; opt.textContent = v;
-  sel.appendChild(opt); sel.value = v;
-}
+function setSelectSmart_(id, val) { const sel = document.getElementById(id); if (!sel || !val) return; const v = String(val).trim(); const exact = [...sel.options].find(o => o.value === v || o.textContent.trim() === v); if (exact) { sel.value = exact.value; return; } const partial = [...sel.options].find(o => o.value && (v.toLowerCase().includes(o.value.toLowerCase()) || o.value.toLowerCase().includes(v.toLowerCase()))); if (partial) { sel.value = partial.value; return; } const opt = document.createElement('option'); opt.value = v; opt.textContent = v; sel.appendChild(opt); sel.value = v; }
+function openReportErrorForCurrentOrder(ord) { fillDrops(); const code = normOrderKey((ord && ord.o) || document.getElementById('orderHeaderBox').dataset.code || ''); const meta = LAST_PG_META[code] || {}, recentQc = RECORDS.find(r => normCodeKey(r.order) === normCodeKey(code)) || {}; const cust = (ord && ord.c && ord.c !== 'TRA_CUU' && ord.c !== 'Chưa rõ') ? ord.c : (meta.cust || recentQc.cust || ''); const qty = (ord && ord.q) || recentQc.qty || 1, stage = (AUTH && AUTH.stage) || recentQc.stage || 'QC Kiểm tra', staff = (AUTH && AUTH.staff) || recentQc.staff || '', dept = recentQc.dept || (STAFF_ACCOUNTS.find(s => s.name === staff)?.dept) || '', errGrp = recentQc.err || ''; openEditModal(null); document.getElementById('editTitle').textContent = code ? `⚠️ Báo lỗi QC — #${code}` : '➕ Báo lỗi QC mới'; setSelectSmart_('eCust', cust); document.getElementById('eOrder').value = code; document.getElementById('eQty').value = qty; setSelectSmart_('eStage', stage); setSelectSmart_('eDept', dept); setSelectSmart_('eStaff', staff); setSelectSmart_('eErrGroup', errGrp); setSelectSmart_('eStatus', 'Mới phát hiện'); document.getElementById('eDetail').focus(); }
 
-function openReportErrorForCurrentOrder(ord) {
-  fillDrops();
-  const code = normOrderKey((ord && ord.o) || document.getElementById('orderHeaderBox').dataset.code || '');
-  const meta = LAST_PG_META[code] || {};
-  const recentQc = RECORDS.find(r => normCodeKey(r.order) === normCodeKey(code)) || {};
-  const cust = (ord && ord.c && ord.c !== 'TRA_CUU' && ord.c !== 'Chưa rõ') ? ord.c : (meta.cust || recentQc.cust || '');
-  const qty = (ord && ord.q) || recentQc.qty || 1;
-  const stage = (AUTH && AUTH.stage) || recentQc.stage || 'QC Kiểm tra';
-  const staff = (AUTH && AUTH.staff) || recentQc.staff || '';
-  const dept = recentQc.dept || (STAFF_ACCOUNTS.find(s => s.name === staff)?.dept) || '';
-  const errGrp = recentQc.err || '';
-
-  openEditModal(null);
-  document.getElementById('editTitle').textContent = code ? `⚠️ Báo lỗi QC — #${code}` : '➕ Báo lỗi QC mới';
-  setSelectSmart_('eCust', cust);
-  document.getElementById('eOrder').value = code;
-  document.getElementById('eQty').value = qty;
-  setSelectSmart_('eStage', stage);
-  setSelectSmart_('eDept', dept);
-  setSelectSmart_('eStaff', staff);
-  setSelectSmart_('eErrGroup', errGrp);
-  setSelectSmart_('eStatus', 'Mới phát hiện');
-  document.getElementById('eDetail').focus();
-}
-
-function setMainTab(t, focusInput = true) {
-  TAB = t;
-  const tabLabels = { scan: 'Quét & Đối chiếu QC', exec: 'Báo cáo điều hành', deep: 'Chuyên sâu & NVL', custgroup: 'Theo nhóm khách', dept: 'Theo phòng ban', staff: 'Theo nhân sự', awards: 'Vinh danh', cases: 'Sổ QC & Xử lý' };
-  const lbl = document.getElementById('currentTabLabel'); if (lbl) lbl.textContent = tabLabels[t] || 'QC';
-  const drawer = document.getElementById('navDrawerWrap'); if (drawer) drawer.classList.remove('open');
-  document.querySelectorAll('.mtab').forEach(b => { const a = b.dataset.tab === t; b.className = a ? 'mtab w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer' : 'mtab w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800 cursor-pointer'; });
-  document.getElementById('panel_scan').classList.toggle('hidden', t !== 'scan'); document.getElementById('reportWrapper').classList.toggle('hidden', t === 'scan');
-  if (t === 'scan') { if (focusInput) { const inp = document.getElementById('scanInput'); if (inp) inp.focus(); } return; }
-  document.getElementById('todaySection').classList.toggle('hidden', t !== 'exec'); document.querySelectorAll('.r-panel').forEach(p => p.classList.add('hidden')); document.getElementById('panel_' + t).classList.remove('hidden');
-  const titles = { exec: '🎛️ Báo cáo điều hành theo kỳ', deep: '🔬 Phân tích chuyên sâu & Chi phí NVL', custgroup: '👥 Báo cáo theo Nhóm khách hàng', dept: '🏢 Báo cáo theo Phòng ban & Công đoạn', staff: '🧑‍🔧 Tra cứu sự cố theo Nhân sự', awards: '🏆 Vinh danh Zero Defects & Bứt phá', cases: '📋 Sổ chi tiết QC & Xử lý trực tiếp' };
-  document.getElementById('sectionTitleBadge').textContent = titles[t] || 'QC'; renderTodaySection(); applyQuickRange(currentRange);
-}
+function setMainTab(t, focusInput = true) { TAB = t; const tabLabels = { scan: 'Quét & Đối chiếu QC', exec: 'Báo cáo điều hành', deep: 'Chuyên sâu & NVL', custgroup: 'Theo nhóm khách', dept: 'Theo phòng ban', staff: 'Theo nhân sự', awards: 'Vinh danh', cases: 'Sổ QC & Xử lý' }; const lbl = document.getElementById('currentTabLabel'); if (lbl) lbl.textContent = tabLabels[t] || 'QC'; const drawer = document.getElementById('navDrawerWrap'); if (drawer) drawer.classList.remove('open'); document.querySelectorAll('.mtab').forEach(b => { const a = b.dataset.tab === t; b.className = a ? 'mtab w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer' : 'mtab w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800 cursor-pointer'; }); document.getElementById('panel_scan').classList.toggle('hidden', t !== 'scan'); document.getElementById('reportWrapper').classList.toggle('hidden', t === 'scan'); if (t === 'scan') { if (focusInput) { const inp = document.getElementById('scanInput'); if (inp) inp.focus(); } return; } document.getElementById('todaySection').classList.toggle('hidden', t !== 'exec'); document.querySelectorAll('.r-panel').forEach(p => p.classList.add('hidden')); document.getElementById('panel_' + t).classList.remove('hidden'); const titles = { exec: '🎛️ Báo cáo điều hành theo kỳ', deep: '🔬 Phân tích chuyên sâu & Chi phí NVL', custgroup: '👥 Báo cáo theo Nhóm khách hàng', dept: '🏢 Báo cáo theo Phòng ban & Công đoạn', staff: '🧑‍🔧 Tra cứu sự cố theo Nhân sự', awards: '🏆 Vinh danh Zero Defects & Bứt phá', cases: '📋 Sổ chi tiết QC & Xử lý trực tiếp' }; document.getElementById('sectionTitleBadge').textContent = titles[t] || 'QC'; renderTodaySection(); applyQuickRange(currentRange); }
 function setTodayChartUnit(u) { TODAY_UNIT = u; document.querySelectorAll('.tunit-btn').forEach(b => { const a = b.dataset.tunit === u; b.className = a ? 'tunit-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-white cursor-pointer' : 'tunit-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer'; }); renderTodayCharts(); }
 function renderTodaySection() { const today = getDay(0); document.getElementById('todayLabel').textContent = fmtVi(today); const newToday = RECORDS.filter(r => r._date === today), openAll = RECORDS.filter(r => !isDone(r)), openL34 = openAll.filter(isL34), openLeak = openAll.filter(isLeak), doneAll = RECORDS.filter(isDone), sumQ = arr => arr.reduce((s, r) => s + r.qty, 0); document.getElementById('todayCards').innerHTML = [['⚡ Mới hôm nay', `${fmt(newToday.length)} vụ`, `${fmt(sumQ(newToday))} SP`, 'border-slate-200 border-t-4 border-t-sky-500 bg-white', 'text-sky-700', 'NEW_TODAY'], ['⏳ Tồn chưa đóng', `${fmt(openAll.length)} vụ`, `${fmt(sumQ(openAll))} SP cần xử lý`, 'border-amber-200 border-t-4 border-t-amber-500 bg-amber-50/30', 'text-amber-700', 'OPEN_ALL'], ['🚨 Tồn L3 / L4', `${fmt(openL34.length)} vụ`, `${fmt(sumQ(openL34))} SP nghiêm trọng`, 'border-rose-200 border-t-4 border-t-rose-500 bg-rose-50/40', 'text-rose-700', 'OPEN_L34'], ['🔥 Lọt khách (Tồn)', `${fmt(openLeak.length)} vụ`, `${fmt(sumQ(openLeak))} SP lọt KH`, 'border-orange-300 border-t-4 border-t-orange-500 bg-orange-50/60', 'text-orange-700', 'OPEN_LEAK'], ['✅ Đã khắc phục', `${fmt(doneAll.length)} vụ`, `${RECORDS.length ? ((doneAll.length / RECORDS.length) * 100).toFixed(1) : 0}% toàn sổ`, 'border-slate-200 border-t-4 border-t-emerald-500 bg-white', 'text-emerald-700', 'DONE_ALL'], ['📦 Tổng sổ QC', `${fmt(RECORDS.length)} vụ`, `${fmt(sumQ(RECORDS))} SP lũy kế`, 'border-slate-200 border-t-4 border-t-indigo-500 bg-white', 'text-indigo-700', 'ALL']].map(([t, m, s, cls, txt, k]) => `<div onclick="openPresetModal('${k}')" class="p-2.5 sm:p-3 rounded-xl border shadow-xs cursor-pointer hover:shadow-md transition ${cls}"><div class="text-[10px] sm:text-xs font-semibold text-slate-600 flex justify-between"><span>${t}</span><span>↗</span></div><div class="text-base sm:text-xl font-extrabold mt-1 ${txt}">${m}</div><div class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">${s}</div></div>`).join(''); renderTodayCharts(); }
 function renderTodayCharts() { if (typeof Chart === 'undefined' || TAB !== 'exec') return; const openAll = RECORDS.filter(r => !isDone(r)), dm = new Map(); let cL34 = 0, cL2 = 0, cL1 = 0, qL34 = 0, qL2 = 0, qL1 = 0; openAll.forEach(r => { const d = r.dept || 'Khác', rca = (r.rca || '').toUpperCase(); if (!dm.has(d)) dm.set(d, { dept: d, l34C: 0, l34Q: 0, l2C: 0, l2Q: 0, l1C: 0, l1Q: 0, totC: 0, totQ: 0 }); const g = dm.get(d); g.totC++; g.totQ += r.qty; if (rca.includes('L3') || rca.includes('L4')) { g.l34C++; g.l34Q += r.qty; cL34++; qL34 += r.qty; } else if (rca.includes('L2')) { g.l2C++; g.l2Q += r.qty; cL2++; qL2 += r.qty; } else { g.l1C++; g.l1Q += r.qty; cL1++; qL1 += r.qty; } }); const isQ = TODAY_UNIT === 'qty', top8 = [...dm.values()].sort((a, b) => isQ ? b.totQ - a.totQ : b.totC - a.totC).slice(0, 8); CHART_STATE.topDepts = top8.map(x => x.dept); const ds = [top8.map(x => isQ ? x.l34Q : x.l34C), top8.map(x => isQ ? x.l2Q : x.l2C), top8.map(x => isQ ? x.l1Q : x.l1C)]; if (CHARTS.todayDept) { CHARTS.todayDept.data.labels = CHART_STATE.topDepts; ds.forEach((d, i) => { CHARTS.todayDept.data.datasets[i].data = d; }); CHARTS.todayDept.update('none'); } else CHARTS.todayDept = new Chart(document.getElementById('todayDeptChart'), { type: 'bar', data: { labels: CHART_STATE.topDepts, datasets: [{ label: 'L3/L4 Nghiêm trọng', data: ds[0], backgroundColor: '#e11d48', stack: 's', borderRadius: 2 }, { label: 'L2 Trung bình', data: ds[1], backgroundColor: '#d97706', stack: 's', borderRadius: 2 }, { label: 'L1 / Khác', data: ds[2], backgroundColor: '#0284c7', stack: 's', borderRadius: 2 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, onClick: (e, els, ch) => { const h = ch.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true)[0] || els[0]; if (h) openDrilldownWithList('🏢 Tồn chưa đóng: ' + CHART_STATE.topDepts[h.index], openAll.filter(r => (r.dept || 'Khác') === CHART_STATE.topDepts[h.index]), 'cases'); }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }, datalabels: { display: 'auto', color: '#fff', font: { size: 9, weight: '700' }, formatter: v => v > 0 ? fmt(v) : '' } }, scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } } } }); const uVals = isQ ? [qL34, qL2, qL1] : [cL34, cL2, cL1]; if (CHARTS.todayRca) { CHARTS.todayRca.data.datasets[0].data = uVals; CHARTS.todayRca.update('none'); } else CHARTS.todayRca = new Chart(document.getElementById('todayRcaChart'), { type: 'doughnut', data: { labels: ['L3 / L4', 'L2', 'L1 / Khác'], datasets: [{ data: uVals, backgroundColor: ['#e11d48', '#d97706', '#0284c7'], borderWidth: 1.5, borderColor: '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '52%', onClick: (e, els) => { if (!els[0]) return; const idx = els[0].index; openDrilldownWithList('⏱️ Tồn chưa đóng theo RCA', openAll.filter(r => { const s = (r.rca || '').toUpperCase(); return idx === 0 ? (s.includes('L3') || s.includes('L4')) : idx === 1 ? s.includes('L2') : (!s.includes('L2') && !s.includes('L3') && !s.includes('L4')); }), 'cases'); }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }, datalabels: { color: '#fff', font: { size: 9.5, weight: '700' }, formatter: (v, c) => { const s = c.dataset.data.reduce((a, b) => a + b, 0) || 1; return v > 0 && (v / s * 100) >= 5 ? `${fmt(v)}\n(${(v / s * 100).toFixed(0)}%)` : ''; } } } } }); }
